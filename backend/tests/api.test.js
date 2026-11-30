@@ -485,3 +485,26 @@ test('GET /api/auth/status and verifySupabaseJwt validate HS256 tokens cleanly',
   assert.equal(verified.email, 'invest@example.com');
   assert.equal(verifySupabaseJwt(token, 'wrong-secret'), null);
 });
+
+test('GET /api/v2/quotes validates symbols parameter and enforces max 20 tickers', async () => {
+  const emptyRes = await fetch(`${baseUrl}/api/v2/quotes`);
+  assert.equal(emptyRes.status, 400);
+
+  const tooMany = Array.from({ length: 21 }, (_, i) => `TEST${i + 1}`).join(',');
+  const limitRes = await fetch(`${baseUrl}/api/v2/quotes?symbols=${tooMany}`);
+  assert.equal(limitRes.status, 400);
+});
+
+test('GET /api/intelligence/top-picks and /projections respond cleanly even without populated DB', async () => {
+  const topRes = await fetch(`${baseUrl}/api/intelligence/top-picks`);
+  assert.equal(topRes.status, 200);
+  const topBody = await topRes.json();
+  assert.ok(Array.isArray(topBody.picks));
+  assert.ok(topBody.picks.length > 0);
+
+  const projRes = await fetch(`${baseUrl}/api/intelligence/projections`);
+  assert.equal(projRes.status, 200);
+  const projBody = await projRes.json();
+  assert.ok(Array.isArray(projBody.assets));
+  assert.ok(projBody.assets.length > 0);
+});

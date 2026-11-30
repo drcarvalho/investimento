@@ -132,7 +132,18 @@ async function fetchBrapiJson(url, options = {}) {
 
       if (res.status === 429) {
         const retryAfterHeader = res.headers.get('Retry-After') || res.headers.get('ratelimit-reset');
-        const retryAfterSec = parseInt(retryAfterHeader, 10) || 60;
+        let retryAfterSec = 60;
+        if (retryAfterHeader) {
+          const parsedInt = parseInt(retryAfterHeader, 10);
+          if (Number.isFinite(parsedInt) && parsedInt > 0) {
+            retryAfterSec = parsedInt;
+          } else {
+            const parsedDate = Date.parse(retryAfterHeader);
+            if (Number.isFinite(parsedDate)) {
+              retryAfterSec = Math.max(1, Math.ceil((parsedDate - Date.now()) / 1000));
+            }
+          }
+        }
         const err = new Error(
           errorBody.message ||
             `Limite de requisições na brapi.dev atingido (HTTP 429). Tente novamente em ${retryAfterSec}s.`
@@ -205,7 +216,7 @@ async function getQuotesV2(symbols) {
   const validSymbols = [...new Set(symbolList.map(normalizeTicker).filter(Boolean))];
   if (validSymbols.length === 0) return [];
 
-  const key = `v2_quotes_${validSymbols.sort().join(',')}`;
+  const key = `v2_quotes_${[...validSymbols].sort().join(',')}`;
 
   return fetchWithCoalescing(key, CACHE_TTL, async () => {
     const encodedSymbols = validSymbols.map(encodeURIComponent).join(',');

@@ -2,15 +2,20 @@ const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
 const { getStockList, getDetailedQuotes, getIndexes } = require('../services/brapi');
+const { withTimeout } = require('../utils/async');
 
 async function loadStocksFallback(limit = 20) {
-  return db.allAsync(
-    `SELECT symbol AS stock, name, logo, sector, price AS close, change_pct AS change, volume, market_cap
-     FROM assets
-     WHERE asset_type = 'stock' AND price IS NOT NULL
-     ORDER BY COALESCE(market_cap, 0) DESC, COALESCE(volume, 0) DESC
-     LIMIT ?`,
-    [limit]
+  return withTimeout(
+    db.allAsync(
+      `SELECT symbol AS stock, name, logo, sector, price AS close, change_pct AS change, volume, market_cap
+       FROM assets
+       WHERE asset_type = 'stock' AND price IS NOT NULL
+       ORDER BY COALESCE(market_cap, 0) DESC, COALESCE(volume, 0) DESC
+       LIMIT ?`,
+      [limit]
+    ),
+    3000,
+    []
   );
 }
 

@@ -10,13 +10,22 @@ const { withTimeout } = require('../utils/async');
 router.get('/v2/quotes', async (req, res) => {
   try {
     const rawSymbols = req.query.symbols || req.query.tickers || '';
-    const symbols = (typeof rawSymbols === 'string' ? rawSymbols.split(',') : Array.isArray(rawSymbols) ? rawSymbols : [])
-      .map(normalizeTicker)
-      .filter(Boolean);
+    const symbols = [
+      ...new Set(
+        (typeof rawSymbols === 'string' ? rawSymbols.split(',') : Array.isArray(rawSymbols) ? rawSymbols : [])
+          .map(normalizeTicker)
+          .filter(Boolean)
+      ),
+    ];
 
     if (symbols.length === 0) {
       return res.status(400).json({
         error: 'Informe ao menos um ticker válido no parâmetro symbols (ex: ?symbols=PETR4,VALE3)',
+      });
+    }
+    if (symbols.length > 20) {
+      return res.status(400).json({
+        error: 'Limite máximo de 20 ativos por consulta no parâmetro symbols.',
       });
     }
 
@@ -158,9 +167,13 @@ router.get('/assets/:symbol/dividends', async (req, res) => {
     const symbol = normalizeTicker(req.params.symbol);
     if (!symbol) return res.status(400).json({ error: 'Ticker inválido' });
 
-    let rows = await db.allAsync(
-      'SELECT symbol, pay_date, amount, type, source FROM dividends WHERE symbol = ? ORDER BY pay_date DESC LIMIT 120',
-      [symbol]
+    let rows = await withTimeout(
+      db.allAsync(
+        'SELECT symbol, pay_date, amount, type, source FROM dividends WHERE symbol = ? ORDER BY pay_date DESC LIMIT 120',
+        [symbol]
+      ),
+      3000,
+      []
     );
 
     // On-demand live fetch from brapi if empty and symbol is free or BRAPI_TOKEN is configured
@@ -187,11 +200,16 @@ router.get('/assets/:symbol/dividends', async (req, res) => {
                 };
               })
               .filter(Boolean);
-            await db.upsertDividends(symbol, parsedDividends);
-            rows = await db.allAsync(
-              'SELECT symbol, pay_date, amount, type, source FROM dividends WHERE symbol = ? ORDER BY pay_date DESC LIMIT 120',
-              [symbol]
+            await withTimeout(db.upsertDividends(symbol, parsedDividends), 3000, null);
+            const dbRows = await withTimeout(
+              db.allAsync(
+                'SELECT symbol, pay_date, amount, type, source FROM dividends WHERE symbol = ? ORDER BY pay_date DESC LIMIT 120',
+                [symbol]
+              ),
+              3000,
+              []
             );
+            rows = dbRows.length > 0 ? dbRows : parsedDividends.map((d) => ({ symbol, ...d }));
           }
         }
       } catch (e) {
@@ -238,13 +256,17 @@ router.get('/assets/:symbol/events', async (req, res) => {
     const symbol = normalizeTicker(req.params.symbol);
     if (!symbol) return res.status(400).json({ error: 'Ticker inválido' });
 
-    const rows = await db.allAsync(
-      `SELECT symbol, event_date, category, subject, link, source, updated_at
-       FROM corporate_events
-       WHERE symbol = ?
-       ORDER BY event_date DESC
-       LIMIT 30`,
-      [symbol]
+    const rows = await withTimeout(
+      db.allAsync(
+        `SELECT symbol, event_date, category, subject, link, source, updated_at
+         FROM corporate_events
+         WHERE symbol = ?
+         ORDER BY event_date DESC
+         LIMIT 30`,
+        [symbol]
+      ),
+      3000,
+      []
     );
 
     res.json({

@@ -332,6 +332,53 @@ class EngineTests(unittest.TestCase):
                 conn.close()
 
 
+
+    def test_fetch_v2_quotes_handles_429_retry_after_and_non_finite_values(self):
+        import email.message
+        import io
+        import urllib.error
+        from unittest import mock
+        from engine.collectors.market_collector import BrapiError, fetch_v2_quotes
+
+        # 1. Non-finite values (inf, nan) and duplicate symbols
+        fake_payload = {
+            "results": [
+                {
+                    "symbol": "PETR4",
+                    "data": {
+                        "regularMarketPrice": "38.5",
+                        "regularMarketChange": float("inf"),
+                        "regularMarketVolume": float("nan"),
+                    },
+                }
+            ]
+        }
+        with mock.patch("engine.collectors.market_collector._fetch_json", return_value=fake_payload) as m_fetch:
+            quotes = fetch_v2_quotes(["petr4", "PETR4", "vale3"])
+            called_url = m_fetch.call_args[0][0]
+            self.assertIn("symbols=PETR4,VALE3", called_url)
+            self.assertEqual(len(quotes), 1)
+            self.assertEqual(quotes[0]["price"], 38.5)
+            self.assertIsNone(quotes[0]["change"])
+            self.assertIsNone(quotes[0]["volume"])
+
+        # 2. HTTP 429 with Retry-After header raises BrapiError(status_code=429, retry_after=45)
+        hdrs = email.message.Message()
+        hdrs["Retry-After"] = "45"
+        http_429 = urllib.error.HTTPError(
+            url="https://brapi.dev/api/v2/stocks/quote?symbols=PETR4",
+            code=429,
+            msg="Too Many Requests",
+            hdrs=hdrs,
+            fp=io.BytesIO(b'{"message":"rate limit"}'),
+        )
+        with mock.patch("urllib.request.urlopen", side_effect=http_429):
+            with self.assertRaises(BrapiError) as ctx:
+                fetch_v2_quotes(["PETR4"])
+            self.assertEqual(ctx.exception.status_code, 429)
+            self.assertEqual(ctx.exception.retry_after, 45)
+
+
 if __name__ == "__main__":
     unittest.main()
 

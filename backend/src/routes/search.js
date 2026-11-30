@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../models/db');
 const { getFullStockList, getFundsList } = require('../services/brapi');
 const { sanitizeSearchQuery } = require('../utils/validation');
+const { withTimeout } = require('../utils/async');
 const staticIndicators = require('../data/indicators-static.json');
 
 // GET /api/search?q=TERM — Searches Stocks, FIIs and ETFs on B3 (with SQLite fallback)
@@ -16,9 +17,9 @@ router.get('/', async (req, res) => {
     }
 
     const [stocks, funds, fundSymbolsRows] = await Promise.all([
-      getFullStockList(150).catch(() => []),
-      getFundsList('all', 120).catch(() => []),
-      db.allAsync('SELECT symbol FROM fundamentals').catch(() => []),
+      withTimeout(getFullStockList(150), 6500, []),
+      withTimeout(getFundsList('all', 120), 6500, []),
+      withTimeout(db.allAsync('SELECT symbol FROM fundamentals'), 2500, []),
     ]);
 
     const dbFundSet = new Set(fundSymbolsRows.map((r) => String(r.symbol).toUpperCase()));
@@ -58,11 +59,15 @@ router.get('/', async (req, res) => {
 
     // Fallback to persisted SQLite assets when live upstream is temporarily unavailable
     if (normalized.length === 0) {
-      const dbAssets = await db.allAsync(
-        `SELECT symbol, name, asset_type, logo, sector, price, change_pct, market_cap, volume
-         FROM assets
-         ORDER BY COALESCE(market_cap, 0) DESC, COALESCE(volume, 0) DESC
-         LIMIT 300`
+      const dbAssets = await withTimeout(
+        db.allAsync(
+          `SELECT symbol, name, asset_type, logo, sector, price, change_pct, market_cap, volume
+           FROM assets
+           ORDER BY COALESCE(market_cap, 0) DESC, COALESCE(volume, 0) DESC
+           LIMIT 300`
+        ),
+        3000,
+        []
       );
       normalized = dbAssets.map((a) => {
         const sym = (a.symbol || '').toUpperCase();

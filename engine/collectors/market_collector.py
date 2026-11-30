@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sqlite3
+import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -74,11 +77,11 @@ def _fetch_json(url: str, timeout: int = 12) -> dict:
 
 def fetch_v2_quotes(symbols: list[str]) -> list[dict]:
     """Fetch live stock quotes via brapi.dev API v2 using the symbols query parameter."""
-    valid_symbols = [s.strip().upper() for s in symbols if s and s.strip()]
+    valid_symbols = list(dict.fromkeys(s.strip().upper() for s in symbols if isinstance(s, str) and s.strip()))
     if not valid_symbols:
         return []
 
-    encoded_symbols = ",".join(valid_symbols)
+    encoded_symbols = ",".join(urllib.parse.quote(sym, safe="") for sym in valid_symbols)
     url = f"{BRAPI_V2_BASE}/stocks/quote?symbols={encoded_symbols}"
     data = _fetch_json(url)
 
@@ -92,11 +95,11 @@ def fetch_v2_quotes(symbols: list[str]) -> list[dict]:
             continue
 
         def _to_num(val):
-            if val is None:
+            if val is None or isinstance(val, bool):
                 return None
             try:
                 f = float(val)
-                return f if f == f else None
+                return f if math.isfinite(f) else None
             except (ValueError, TypeError):
                 return None
 

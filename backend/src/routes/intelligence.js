@@ -445,23 +445,25 @@ router.get('/fii-rankings', async (req, res) => {
 // GET /api/intelligence/top-picks — Top 10 educational buy recommendations
 router.get('/top-picks', async (req, res) => {
   try {
-    // Try DB rankings first; fall back to buildFallbackRankings()
-    const rows = await db.allAsync(`
-      SELECT q.*, a.name, a.logo, a.price, a.change_pct,
-             f.pl, f.pvp, f.dy, f.roe, f.roic, f.margem_liquida,
-             f.divida_liquida_ebitda, f.crescimento_receita, f.crescimento_lucro, f.source AS fund_source
-      FROM quant_rankings q
-      LEFT JOIN assets a ON a.symbol = q.symbol
-      LEFT JOIN fundamentals f ON f.symbol = q.symbol
-      ORDER BY q.score DESC
-      LIMIT 10
-    `);
-
-    let liveMap = new Map();
-    try {
-      const liveList = await getFullStockList(150);
-      liveMap = new Map(liveList.map((s) => [s.stock.toUpperCase(), s]));
-    } catch { }
+    // Try DB rankings first (with strict timeout); fall back to buildFallbackRankings()
+    const [rows, liveList] = await Promise.all([
+      withTimeout(
+        db.allAsync(`
+          SELECT q.*, a.name, a.logo, a.price, a.change_pct,
+                 f.pl, f.pvp, f.dy, f.roe, f.roic, f.margem_liquida,
+                 f.divida_liquida_ebitda, f.crescimento_receita, f.crescimento_lucro, f.source AS fund_source
+          FROM quant_rankings q
+          LEFT JOIN assets a ON a.symbol = q.symbol
+          LEFT JOIN fundamentals f ON f.symbol = q.symbol
+          ORDER BY q.score DESC
+          LIMIT 10
+        `),
+        3000,
+        []
+      ),
+      withTimeout(getFullStockList(150), 6500, []),
+    ]);
+    const liveMap = new Map(liveList.map((s) => [s.stock.toUpperCase(), s]));
 
     let picks = [];
 
@@ -726,23 +728,25 @@ function buildProjections(price, metrics, st) {
 // GET /api/intelligence/projections — Fundamental-based price projections
 router.get('/projections', async (req, res) => {
   try {
-    // Fetch top-ranked assets
-    const rows = await db.allAsync(`
-      SELECT q.*, a.name, a.logo, a.price, a.change_pct,
-             f.pl, f.pvp, f.dy, f.roe, f.roic, f.margem_liquida,
-             f.divida_liquida_ebitda, f.crescimento_receita, f.crescimento_lucro, f.source AS fund_source
-      FROM quant_rankings q
-      LEFT JOIN assets a ON a.symbol = q.symbol
-      LEFT JOIN fundamentals f ON f.symbol = q.symbol
-      ORDER BY q.score DESC
-      LIMIT 10
-    `);
-
-    let liveMap = new Map();
-    try {
-      const liveList = await getFullStockList(150);
-      liveMap = new Map(liveList.map((s) => [s.stock.toUpperCase(), s]));
-    } catch { }
+    // Fetch top-ranked assets in parallel with strict timeouts
+    const [rows, liveList] = await Promise.all([
+      withTimeout(
+        db.allAsync(`
+          SELECT q.*, a.name, a.logo, a.price, a.change_pct,
+                 f.pl, f.pvp, f.dy, f.roe, f.roic, f.margem_liquida,
+                 f.divida_liquida_ebitda, f.crescimento_receita, f.crescimento_lucro, f.source AS fund_source
+          FROM quant_rankings q
+          LEFT JOIN assets a ON a.symbol = q.symbol
+          LEFT JOIN fundamentals f ON f.symbol = q.symbol
+          ORDER BY q.score DESC
+          LIMIT 10
+        `),
+        3000,
+        []
+      ),
+      withTimeout(getFullStockList(150), 6500, []),
+    ]);
+    const liveMap = new Map(liveList.map((s) => [s.stock.toUpperCase(), s]));
 
     let assets = [];
 
@@ -825,15 +829,15 @@ router.get('/projections', async (req, res) => {
 // GET /api/intelligence/recommendations — Daily bot history & performance tracking
 router.get('/recommendations', async (req, res) => {
   try {
-    const rows = await db.allAsync(
-      'SELECT * FROM bot_recommendations ORDER BY run_date DESC, score DESC LIMIT 100'
-    );
-
-    let liveMap = new Map();
-    try {
-      const liveList = await getFullStockList(150);
-      liveMap = new Map(liveList.map((s) => [s.stock.toUpperCase(), s]));
-    } catch { }
+    const [rows, liveList] = await Promise.all([
+      withTimeout(
+        db.allAsync('SELECT * FROM bot_recommendations ORDER BY run_date DESC, score DESC LIMIT 100'),
+        3000,
+        []
+      ),
+      withTimeout(getFullStockList(150), 6500, []),
+    ]);
+    const liveMap = new Map(liveList.map((s) => [s.stock.toUpperCase(), s]));
 
     const recommendations = rows.map((r) => {
       const livePrice = liveMap.get(r.symbol.toUpperCase())?.close ?? r.current_price;
@@ -894,16 +898,24 @@ router.get('/sector-peers/:symbol', async (req, res) => {
     if (!symbol) return res.status(400).json({ error: 'Ticker inválido' });
 
     // Look in SQLite assets/quant_rankings first, fallback to staticIndicators
-    const targetRow = await db.getAsync('SELECT sector FROM assets WHERE symbol = ?', [symbol]);
+    const targetRow = await withTimeout(
+      db.getAsync('SELECT sector FROM assets WHERE symbol = ?', [symbol]),
+      2500,
+      null
+    );
     const targetSector = targetRow?.sector || staticIndicators[symbol]?.sector;
 
     if (!targetSector) {
       return res.json({ symbol, sector: null, peers: [] });
     }
 
-    const dbPeers = await db.allAsync(
-      'SELECT symbol, name FROM assets WHERE sector = ? AND symbol != ? ORDER BY COALESCE(market_cap, 0) DESC LIMIT 6',
-      [targetSector, symbol]
+    const dbPeers = await withTimeout(
+      db.allAsync(
+        'SELECT symbol, name FROM assets WHERE sector = ? AND symbol != ? ORDER BY COALESCE(market_cap, 0) DESC LIMIT 6',
+        [targetSector, symbol]
+      ),
+      2500,
+      []
     );
 
     const staticPeers = Object.values(staticIndicators)

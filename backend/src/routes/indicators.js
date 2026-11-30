@@ -389,9 +389,13 @@ router.get('/:symbol/history', async (req, res) => {
 
     // 2. Check SQLite real cached history (populated by Python collector or prior brapi fetches)
     const cutoff = new Date(Date.now() - daysMap[range] * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const dbRows = await db.allAsync(
-      'SELECT date, open, high, low, close, volume, source FROM price_history WHERE symbol = ? AND date >= ? ORDER BY date ASC',
-      [symbol, cutoff]
+    const dbRows = await withTimeout(
+      db.allAsync(
+        'SELECT date, open, high, low, close, volume, source FROM price_history WHERE symbol = ? AND date >= ? ORDER BY date ASC',
+        [symbol, cutoff]
+      ),
+      3000,
+      []
     );
     if (dbRows.length > 1) {
       return res.json({
@@ -499,10 +503,14 @@ router.get('/:symbol', async (req, res) => {
 
     // 3b. Fallback to persisted DB assets table when live upstream is unreachable
     if (!liveItem) {
-      const dbAsset = await db.getAsync(
-        'SELECT symbol, name, asset_type, sector, subsector, logo, price, change_pct, volume, market_cap FROM assets WHERE symbol = ?',
-        [symbol]
-      ).catch(() => null);
+      const dbAsset = await withTimeout(
+        db.getAsync(
+          'SELECT symbol, name, asset_type, sector, subsector, logo, price, change_pct, volume, market_cap FROM assets WHERE symbol = ?',
+          [symbol]
+        ),
+        3000,
+        null
+      );
       if (dbAsset) {
         liveItem = {
           symbol: dbAsset.symbol,

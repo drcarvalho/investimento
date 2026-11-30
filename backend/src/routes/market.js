@@ -2,17 +2,21 @@ const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
 const { getStockList, getIndexes } = require('../services/brapi');
+const { withTimeout } = require('../utils/async');
 
 async function loadStocksFromDb(limit = 50) {
-  const rows = await db.allAsync(
-    `SELECT symbol AS stock, name, logo, sector, price AS close, change_pct AS change, volume, market_cap
-     FROM assets
-     WHERE asset_type = 'stock' AND price IS NOT NULL
-     ORDER BY COALESCE(market_cap, 0) DESC, COALESCE(volume, 0) DESC
-     LIMIT ?`,
-    [limit]
+  return withTimeout(
+    db.allAsync(
+      `SELECT symbol AS stock, name, logo, sector, price AS close, change_pct AS change, volume, market_cap
+       FROM assets
+       WHERE asset_type = 'stock' AND price IS NOT NULL
+       ORDER BY COALESCE(market_cap, 0) DESC, COALESCE(volume, 0) DESC
+       LIMIT ?`,
+      [limit]
+    ),
+    3000,
+    []
   );
-  return rows;
 }
 
 // GET /api/market — Market overview (with SQLite fallback if live upstream is unavailable)
