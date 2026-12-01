@@ -10,6 +10,7 @@ import {
 import StockLogo from '../components/StockLogo';
 import PortfolioImportPanel from '../components/PortfolioImportPanel';
 import PortfolioDividendCalendar from '../components/PortfolioDividendCalendar';
+import PortfolioRebalancePanel from '../components/PortfolioRebalancePanel';
 import { showToast } from '../components/Toast';
 import { apiFetch } from '../api';
 import { escapeCsvCell, sanitizeTicker } from '../utils/security';
@@ -109,6 +110,7 @@ function Portfolio() {
   const [sortBy, setSortBy] = React.useState('value_desc');
   const [selicRate, setSelicRate] = React.useState(null);
   const [importOpen, setImportOpen] = React.useState(false);
+  const [rebalanceOpen, setRebalanceOpen] = React.useState(false);
 
   const toggleHideValues = () => {
     setHideValues((prev) => {
@@ -300,6 +302,16 @@ function Portfolio() {
               <ScaleIcon size={14} /> Comparar carteira
             </button>
           )}
+          {positions.length > 0 && (
+            <button
+              type="button"
+              className="btn btn-ghost no-print"
+              onClick={() => setRebalanceOpen((v) => !v)}
+              style={{ fontSize: '0.8rem' }}
+            >
+              {rebalanceOpen ? 'Fechar Aporte & IRPF' : 'Aporte Inteligente & IRPF'}
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-ghost no-print"
@@ -419,6 +431,11 @@ function Portfolio() {
           onImported={loadPortfolio}
           onClose={() => setImportOpen(false)}
         />
+      )}
+
+      {/* Smart Rebalance & IRPF Helper */}
+      {rebalanceOpen && positions.length > 0 && (
+        <PortfolioRebalancePanel positions={positions} summary={summary} />
       )}
 
       {/* Add Position Form */}

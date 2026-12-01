@@ -30,6 +30,7 @@ const Portfolio = lazy(() => import('./pages/Portfolio'));
 const Studies = lazy(() => import('./pages/Studies'));
 const Search = lazy(() => import('./pages/Search'));
 const Sobre = lazy(() => import('./pages/Sobre'));
+const DividendAgenda = lazy(() => import('./pages/DividendAgenda'));
 const Recomendacoes = lazy(() => import('./pages/Recomendacoes'));
 const Projecoes = lazy(() => import('./pages/Projecoes'));
 
@@ -43,6 +44,7 @@ const PRIMARY_NAV_ITEMS = [
 ];
 
 const MORE_NAV_ITEMS = [
+  { path: '/agenda-dividendos', label: 'Agenda de Dividendos', desc: 'Pagamentos e JCP recentes na B3' },
   { path: '/recomendacoes', label: 'Destaques Diários', desc: 'Seleção quantitativa e histórico' },
   { path: '/projecoes', label: 'Projeções', desc: 'Cenários de preço em 3M, 6M e 1A' },
   { path: '/estudos', label: 'Caderno de Teses', desc: 'Anotações e listas salvas' },
@@ -67,6 +69,7 @@ function getPageTitle(pathname) {
   if (pathname === '/carteira') return 'Minha Carteira';
   if (pathname === '/estudos') return 'Meus Estudos';
   if (pathname === '/buscar') return 'Buscar Ativos';
+  if (pathname === '/agenda-dividendos') return 'Agenda de Dividendos';
   if (pathname === '/sobre') return 'Guia do Investidor';
   if (pathname.startsWith('/acoes/')) {
     const sym = decodeURIComponent(pathname.slice('/acoes/'.length).split('/')[0] || '').toUpperCase();
@@ -387,6 +390,7 @@ function AppShell({ theme, toggleTheme }) {
               <Route path="/carteira" element={<Portfolio />} />
               <Route path="/estudos" element={<Studies />} />
               <Route path="/buscar" element={<Search />} />
+              <Route path="/agenda-dividendos" element={<DividendAgenda />} />
               <Route path="/sobre" element={<Sobre />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

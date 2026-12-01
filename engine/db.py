@@ -226,7 +226,20 @@ PG_SCHEMA_STATEMENTS = [
         PRIMARY KEY (symbol, event_date, category, subject)
     )""",
     "CREATE INDEX IF NOT EXISTS idx_quant_rankings_score ON quant_rankings(score DESC)",
+    """CREATE TABLE IF NOT EXISTS fundamentals_history (
+        symbol TEXT NOT NULL,
+        fiscal_year INTEGER NOT NULL,
+        receita_liquida DOUBLE PRECISION,
+        lucro_liquido DOUBLE PRECISION,
+        patrimonio_liquido DOUBLE PRECISION,
+        roe DOUBLE PRECISION,
+        margem_liquida DOUBLE PRECISION,
+        source TEXT DEFAULT 'CVM DFP',
+        updated_at TEXT,
+        PRIMARY KEY (symbol, fiscal_year)
+    )""",
     "CREATE INDEX IF NOT EXISTS idx_corporate_events_symbol_date ON corporate_events(symbol, event_date DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history(symbol, fiscal_year DESC)",
 ]
 
 
@@ -390,7 +403,21 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         );
 
         CREATE INDEX IF NOT EXISTS idx_quant_rankings_score ON quant_rankings(score DESC);
+        CREATE TABLE IF NOT EXISTS fundamentals_history (
+            symbol TEXT NOT NULL,
+            fiscal_year INTEGER NOT NULL,
+            receita_liquida REAL,
+            lucro_liquido REAL,
+            patrimonio_liquido REAL,
+            roe REAL,
+            margem_liquida REAL,
+            source TEXT DEFAULT 'CVM DFP',
+            updated_at TEXT,
+            PRIMARY KEY (symbol, fiscal_year)
+        );
+
         CREATE INDEX IF NOT EXISTS idx_corporate_events_symbol_date ON corporate_events(symbol, event_date DESC);
+        CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history(symbol, fiscal_year DESC);
         """
     )
     conn.commit()

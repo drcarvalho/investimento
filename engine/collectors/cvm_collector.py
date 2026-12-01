@@ -220,10 +220,49 @@ def _parse_and_persist_cvm(conn: sqlite3.Connection, raw_zip: bytes, doc_type: s
                 now,
             ),
         )
+        if doc_upper == "DFP":
+            conn.execute(
+                """
+                INSERT INTO fundamentals_history (
+                    symbol, fiscal_year, receita_liquida, lucro_liquido, patrimonio_liquido,
+                    roe, margem_liquida, source, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(symbol, fiscal_year) DO UPDATE SET
+                    receita_liquida = COALESCE(excluded.receita_liquida, fundamentals_history.receita_liquida),
+                    lucro_liquido = COALESCE(excluded.lucro_liquido, fundamentals_history.lucro_liquido),
+                    patrimonio_liquido = COALESCE(excluded.patrimonio_liquido, fundamentals_history.patrimonio_liquido),
+                    roe = COALESCE(excluded.roe, fundamentals_history.roe),
+                    margem_liquida = COALESCE(excluded.margem_liquida, fundamentals_history.margem_liquida),
+                    source = excluded.source,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    ticker,
+                    int(target_year),
+                    rev_curr,
+                    ni_curr,
+                    eq,
+                    roe,
+                    net_margin,
+                    f"CVM DFP {target_year}",
+                    now,
+                ),
+            )
         updated += 1
 
     conn.commit()
     return updated
+
+
+def sync_cvm_dfp_history(conn: sqlite3.Connection, years: int = 5) -> int:
+    """Download and persist multi-year annual DFP statements (up to 5 years)."""
+    latest_year = datetime.now().year - 1
+    total = 0
+    for y in range(latest_year - max(1, years) + 1, latest_year + 1):
+        raw_zip, actual_y = _download_cvm_zip("DFP", y)
+        if raw_zip and actual_y == y:
+            total += _parse_and_persist_cvm(conn, raw_zip, "DFP", actual_y)
+    return total
 
 
 def sync_cvm_dfp(conn: sqlite3.Connection, year: int | None = None) -> int:

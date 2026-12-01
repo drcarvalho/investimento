@@ -202,7 +202,20 @@ const PG_SCHEMA_STATEMENTS = [
     PRIMARY KEY (symbol, event_date, category, subject)
   )`,
   'CREATE INDEX IF NOT EXISTS idx_quant_rankings_score ON quant_rankings(score DESC)',
+  `CREATE TABLE IF NOT EXISTS fundamentals_history (
+    symbol TEXT NOT NULL,
+    fiscal_year INTEGER NOT NULL,
+    receita_liquida DOUBLE PRECISION,
+    lucro_liquido DOUBLE PRECISION,
+    patrimonio_liquido DOUBLE PRECISION,
+    roe DOUBLE PRECISION,
+    margem_liquida DOUBLE PRECISION,
+    source TEXT DEFAULT 'CVM DFP',
+    updated_at TEXT,
+    PRIMARY KEY (symbol, fiscal_year)
+  )`,
   'CREATE INDEX IF NOT EXISTS idx_corporate_events_symbol_date ON corporate_events(symbol, event_date DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history(symbol, fiscal_year DESC)',
 ];
 
 function createPostgresDb(rawConnectionString) {
@@ -555,7 +568,21 @@ function createSqliteDb() {
         );`);
 
         db.run('CREATE INDEX IF NOT EXISTS idx_quant_rankings_score ON quant_rankings(score DESC);');
+        db.run(`CREATE TABLE IF NOT EXISTS fundamentals_history (
+          symbol TEXT NOT NULL,
+          fiscal_year INTEGER NOT NULL,
+          receita_liquida REAL,
+          lucro_liquido REAL,
+          patrimonio_liquido REAL,
+          roe REAL,
+          margem_liquida REAL,
+          source TEXT DEFAULT 'CVM DFP',
+          updated_at TEXT,
+          PRIMARY KEY (symbol, fiscal_year)
+        );`);
+
         db.run('CREATE INDEX IF NOT EXISTS idx_corporate_events_symbol_date ON corporate_events(symbol, event_date DESC);');
+        db.run('CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history(symbol, fiscal_year DESC);');
 
         db.run(
           `INSERT OR IGNORE INTO watchlists (id, name, created_at) VALUES (1, 'Minha Lista Principal', ?)`,

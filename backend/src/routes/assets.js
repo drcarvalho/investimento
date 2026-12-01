@@ -286,5 +286,96 @@ router.get('/assets/:symbol/events', async (req, res) => {
   }
 });
 
+// GET /api/assets/:symbol/fundamentals-history — Multi-year CVM DFP balance history
+router.get('/assets/:symbol/fundamentals-history', async (req, res) => {
+  try {
+    const symbol = normalizeTicker(req.params.symbol);
+    if (!symbol) return res.status(400).json({ error: 'Ticker inválido' });
+
+    const rows = await withTimeout(
+      db.allAsync(
+        `SELECT fiscal_year, receita_liquida, lucro_liquido, patrimonio_liquido, roe, margem_liquida, source
+         FROM fundamentals_history
+         WHERE symbol = ?
+         ORDER BY fiscal_year ASC
+         LIMIT 10`,
+        [symbol]
+      ),
+      3000,
+      []
+    );
+
+    res.json({
+      symbol,
+      count: rows.length,
+      history: rows.map((r) => ({
+        year: Number(r.fiscal_year),
+        revenue: r.receita_liquida ?? null,
+        netIncome: r.lucro_liquido ?? null,
+        equity: r.patrimonio_liquido ?? null,
+        roe: r.roe ?? null,
+        netMargin: r.margem_liquida ?? null,
+        source: r.source || 'CVM DFP',
+      })),
+    });
+  } catch (err) {
+    console.error('Error loading fundamentals history:', err.message);
+    res.status(500).json({ error: 'Falha ao consultar histórico de balanços da CVM' });
+  }
+});
+
+// GET /api/dividends/calendar — Global dividend agenda across B3 stocks & FIIs
+router.get('/dividends/calendar', async (req, res) => {
+  try {
+    const typeFilter = ['all', 'stock', 'fii'].includes(req.query.type) ? req.query.type : 'all';
+    const rows = await withTimeout(
+      db.allAsync(
+        `SELECT d.symbol, d.pay_date, d.amount, d.type, d.source,
+                a.name, a.asset_type, a.sector, a.price, a.logo
+         FROM dividends d
+         LEFT JOIN assets a ON UPPER(a.symbol) = UPPER(d.symbol)
+         ORDER BY d.pay_date DESC
+         LIMIT 150`
+      ),
+      3000,
+      []
+    );
+
+    let items = rows.map((r) => {
+      const sym = String(r.symbol || '').toUpperCase();
+      const assetType = r.asset_type || (sym.endsWith('11') ? 'fii' : 'stock');
+      const price = Number(r.price) > 0 ? Number(r.price) : null;
+      const amount = Number(r.amount) || 0;
+      const yieldOnPay = price && amount > 0 ? Number(((amount / price) * 100).toFixed(2)) : null;
+      return {
+        symbol: sym,
+        name: r.name || sym,
+        assetType,
+        sector: r.sector || (assetType === 'fii' ? 'Fundos Imobiliários' : 'Ações B3'),
+        logo: r.logo || `https://icons.brapi.dev/icons/${sym}.svg`,
+        payDate: r.pay_date,
+        amount,
+        eventType: r.type || 'DIVIDENDO',
+        price,
+        yieldOnPay,
+        source: r.source || 'B3 / CVM',
+      };
+    });
+
+    if (typeFilter !== 'all') {
+      items = items.filter((i) => i.assetType === typeFilter);
+    }
+
+    res.json({
+      count: items.length,
+      updatedAt: new Date().toISOString(),
+      events: items,
+    });
+  } catch (err) {
+    console.error('Error loading dividend calendar:', err.message);
+    res.status(500).json({ error: 'Falha ao carregar agenda global de dividendos' });
+  }
+});
+
 module.exports = router;
 

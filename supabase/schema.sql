@@ -171,3 +171,18 @@ CREATE TABLE IF NOT EXISTS corporate_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_corporate_events_symbol_date ON corporate_events (symbol, event_date DESC);
+
+CREATE TABLE IF NOT EXISTS fundamentals_history (
+  symbol TEXT NOT NULL,
+  fiscal_year INTEGER NOT NULL,
+  receita_liquida DOUBLE PRECISION,
+  lucro_liquido DOUBLE PRECISION,
+  patrimonio_liquido DOUBLE PRECISION,
+  roe DOUBLE PRECISION,
+  margem_liquida DOUBLE PRECISION,
+  source TEXT DEFAULT 'CVM DFP',
+  updated_at TEXT,
+  PRIMARY KEY (symbol, fiscal_year)
+);
+
+CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history (symbol, fiscal_year DESC);

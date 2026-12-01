@@ -5,6 +5,7 @@ import ViabilityBadge, { getViabilityColor } from '../components/ViabilityBadge'
 import PriceChart from '../components/PriceChart';
 import DividendsPanel from '../components/DividendsPanel';
 import CorporateEventsPanel from '../components/CorporateEventsPanel';
+import FundamentalsHistoryPanel from '../components/FundamentalsHistoryPanel';
 import { DividendSimulator, StudyNotes } from '../components/StudyTools';
 import { showToast } from '../components/Toast';
 import {
@@ -793,6 +794,8 @@ function StockDetail() {
               <IndicatorCard title="Faixa 52 Semanas" value={stock.fiftyTwoWeekLow && stock.fiftyTwoWeekHigh ? `R$ ${fmtNum(stock.fiftyTwoWeekLow)} – ${fmtNum(stock.fiftyTwoWeekHigh)}` : '—'} subtitle={pos52 != null ? `Posição atual: ${Math.round(pos52)}% da faixa` : 'Mínima e máxima anual'} color="#475569" />
             </div>
           </section>
+
+          <FundamentalsHistoryPanel symbol={stock.symbol} />
 
           {(fin.totalRevenue || fin.ebitda || fin.freeCashflow) && (
             <section style={styles.section}>
