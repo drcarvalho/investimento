@@ -2570,3 +2570,116 @@ textarea:focus-visible {
     padding-bottom: 5.25rem;
   }
 }
+
+/* === Editorial Design System v13: Masthead Signature, Edge Fades, Table Ergonomics & Footer === */
+.navbar {
+  border-top: 3px solid var(--brand);
+}
+
+/* Smooth fade-edge mask on scrolling ticker tape */
+.ticker-viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+}
+
+/* Market session badge states */
+.editorial-live-tag.is-closed {
+  color: var(--text-muted);
+  border-color: var(--border-strong);
+  background: var(--bg-surface-subtle);
+}
+
+.closed-dot {
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--text-subtle);
+}
+
+/* Sticky column subtle separation cue on horizontal scroll tables */
+.data-table .sticky-col {
+  box-shadow: 4px 0 10px -6px rgba(20, 20, 19, 0.14);
+}
+
+[data-theme='dark'] .data-table .sticky-col {
+  box-shadow: 4px 0 12px -6px rgba(0, 0, 0, 0.55);
+}
+
+/* Comfortable table density mode */
+.data-table.comfortable th {
+  padding-top: 0.78rem;
+  padding-bottom: 0.78rem;
+}
+
+.data-table.comfortable td {
+  padding-top: 0.78rem;
+  padding-bottom: 0.78rem;
+}
+
+/* Subtle editorial page reveal */
+@keyframes editorialPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-main > div {
+  animation: editorialPageIn 0.2s ease-out;
+}
+
+/* Institutional 3-column editorial footer */
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.3fr) minmax(200px, 1fr) minmax(220px, 1.2fr);
+  gap: 1.5rem;
+  align-items: start;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.footer-brand {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.footer-heading {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-subtle);
+}
+
+.footer-copy {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.footer-links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.75rem;
+}
+
+@media (max-width: 820px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+}

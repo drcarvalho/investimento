@@ -17,6 +17,7 @@ import { useWatchlist } from '../hooks/useWatchlist';
 import { useRecentStocks } from '../hooks/useRecentStocks';
 import { apiFetch } from '../api';
 import { fmtNum, fmtVol, fmtMacroVal } from '../utils/format';
+import { getB3SessionStatus } from '../utils/marketHours';
 
 const MARKET_TABS = [
   { key: 'acoes', label: 'Ações B3' },
@@ -96,6 +97,14 @@ function Home() {
   const [stockFilter, setStockFilter] = React.useState('all');
   const [sortCol, setSortCol] = React.useState('default');
   const [sortDir, setSortDir] = React.useState('desc');
+  const [tableDensity, setTableDensity] = React.useState(() => {
+    try {
+      return localStorage.getItem('investanalytics_density') === 'comfortable' ? 'comfortable' : 'compact';
+    } catch {
+      return 'compact';
+    }
+  });
+  const sessionStatus = React.useMemo(() => getB3SessionStatus(), [lastUpdate]);
 
 
   const fetchAll = React.useCallback((manual = false) => {
@@ -260,9 +269,15 @@ function Home() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
             <h1 style={styles.pageTitle}>Mercado Brasileiro</h1>
-            <span className="editorial-live-tag">
-              <span className="live-dot" style={{ width: 6, height: 6 }} />
-              B3 Ao vivo
+            <span
+              className={`editorial-live-tag ${sessionStatus.open ? 'is-open' : 'is-closed'}`}
+              title={sessionStatus.detail}
+            >
+              <span
+                className={sessionStatus.open ? 'live-dot' : 'closed-dot'}
+                style={{ width: 6, height: 6 }}
+              />
+              {sessionStatus.label}
             </span>
             {lastUpdate && (
               <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>
@@ -562,13 +577,28 @@ function Home() {
                       </button>
                     ))}
                   </div>
-                  <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-subtle)' }}>
-                    Clique nas colunas para ordenar · {visibleStocks.length} exibidas
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                    <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-subtle)' }}>
+                      {visibleStocks.length} exibidas
+                    </span>
+                    <button
+                      type="button"
+                      className="chip-btn"
+                      style={{ padding: '0.2rem 0.52rem', fontSize: '0.69rem' }}
+                      onClick={() => {
+                        const next = tableDensity === 'compact' ? 'comfortable' : 'compact';
+                        setTableDensity(next);
+                        try { localStorage.setItem('investanalytics_density', next); } catch {}
+                      }}
+                      title="Alternar densidade das linhas da tabela"
+                    >
+                      {tableDensity === 'compact' ? 'Visão: Compacta' : 'Visão: Confortável'}
+                    </button>
+                  </div>
                 </div>
 
                 <div style={{ overflowX: 'auto' }}>
-                  <table className="data-table compact" style={{ minWidth: '760px' }}>
+                  <table className={`data-table ${tableDensity}`} style={{ minWidth: '760px' }}>
                     <thead>
                       <tr>
                         <th className="sticky-col" style={{ minWidth: 185 }}>

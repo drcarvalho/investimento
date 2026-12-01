@@ -243,7 +243,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
                 <SearchIcon size={14} />
                 <span>Buscar ativo...</span>
               </span>
-              <span className="cmd-kbd">Ctrl K</span>
+              <span className="cmd-kbd">{typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘ K' : 'Ctrl K'}</span>
             </button>
 
             {watchlist.length > 0 && (
@@ -367,6 +367,8 @@ function AppShell({ theme, toggleTheme }) {
         theme={theme}
         toggleTheme={toggleTheme}
         onOpenPalette={() => setPaletteOpen(true)}
+        auth={auth}
+        onOpenAuth={() => setAuthOpen(true)}
       />
       <TickerTape />
       <main id="main-content" className="app-main" tabIndex={-1}>
@@ -392,15 +394,29 @@ function AppShell({ theme, toggleTheme }) {
         </ErrorBoundary>
       </main>
       <footer className="app-footer">
-        <div className="footer-inner">
-          <div>
-            <strong style={{ color: 'var(--text-primary)' }}>Investimento Flash</strong>
-            <span> · Dados e análise fundamentalista da B3</span>
+        <div className="footer-inner footer-grid">
+          <div className="footer-col">
+            <div className="footer-brand">Investimento Flash</div>
+            <p className="footer-copy">
+              Portal independente de cotações, indicadores fundamentalistas, ranking quantitativo e acompanhamento patrimonial da B3.
+            </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <span>Fontes oficiais: BCB (SGS), CVM e brapi.dev</span>
-            <Link to="/sobre" className="footer-link">Metodologia</Link>
-            <span style={{ color: 'var(--text-subtle)' }}>Uso informativo — não constitui recomendação</span>
+          <div className="footer-col">
+            <div className="footer-heading">Explorar</div>
+            <div className="footer-links-grid">
+              <Link to="/acoes" className="footer-link">Filtro de Ações</Link>
+              <Link to="/ativos" className="footer-link">FIIs e ETFs</Link>
+              <Link to="/inteligencia" className="footer-link">Ranking Quantitativo</Link>
+              <Link to="/comparar" className="footer-link">Comparador</Link>
+              <Link to="/carteira" className="footer-link">Minha Carteira</Link>
+              <Link to="/sobre" className="footer-link">Metodologia</Link>
+            </div>
+          </div>
+          <div className="footer-col">
+            <div className="footer-heading">Fontes &amp; Transparência</div>
+            <p className="footer-copy">
+              Dados públicos oficiais do Banco Central (SGS), CVM (DFP, ITR, IPE, FIIs) e brapi.dev. Conteúdo estritamente informativo — não constitui recomendação de investimento.
+            </p>
           </div>
         </div>
       </footer>
