@@ -4,7 +4,7 @@
   "private": true,
   "description": "Investimento Flash — Portal de Inteligência Financeira da B3 (Vercel + Supabase + Local SQLite)",
   "engines": {
-    "node": ">=20 <23"
+    "node": "26.x"
   },
   "dependencies": {
     "cors": "^2.8.5",

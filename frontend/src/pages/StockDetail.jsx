@@ -231,6 +231,13 @@ function StockDetail() {
         setStock(json);
         setQuickPrice(typeof json.price === 'number' ? json.price.toFixed(2) : '');
         recordRecentStock(json.symbol);
+        if (json?.symbol) {
+          const priceStr = typeof json.price === 'number' ? ` · R$ ${fmtNum(json.price)}` : '';
+          const chgStr = typeof json.change === 'number'
+            ? ` (${json.change >= 0 ? '+' : ''}${fmtNum(json.change)}%)`
+            : '';
+          document.title = `${json.symbol}${priceStr}${chgStr} | Investimento Flash`;
+        }
         setLoading(false);
       })
       .catch((err) => {
@@ -240,6 +247,24 @@ function StockDetail() {
       });
     return () => controller.abort();
   }, [symbol, searchParams]);
+
+  const handleShare = async () => {
+    if (!stock?.symbol) return;
+    const shareUrl = window.location.href;
+    const shareTitle = `${stock.symbol} — ${stock.name || 'Análise B3'} | Investimento Flash`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, url: shareUrl });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast(`Link de ${stock.symbol} copiado para a área de transferência.`, 'success');
+    } catch {
+      showToast('Não foi possível copiar o link.', 'error');
+    }
+  };
 
   const handleSmartCompare = async () => {
     if (!stock?.symbol) return;
@@ -396,7 +421,15 @@ function StockDetail() {
           </button>
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-ghost no-print"
+            onClick={handleShare}
+            title="Copiar link ou compartilhar ficha do ativo"
+          >
+            <ExternalLinkIcon size={15} /> Compartilhar
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost no-print"
             onClick={() => window.print()}
             title="Imprimir ou salvar ficha em PDF"
           >

@@ -34,8 +34,21 @@ function createApp() {
   app.use(securityHeaders);
   app.use(cors(getCorsOptions()));
   app.use('/api', (req, res, next) => {
+    // Keep private, write, auth, health and metrics endpoints strictly uncached.
+    // Allow Vercel CDN / Edge caching on public read-only market & quantitative endpoints.
+    if (req.method === 'GET') {
+      const p = req.path || '';
+      if (p === '/market' || p === '/rankings' || p === '/assets' || p.startsWith('/indicators')) {
+        res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+        return next();
+      }
+      if (p === '/macro' || p.startsWith('/intelligence/')) {
+        res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=900');
+        return next();
+      }
+    }
     res.setHeader('Cache-Control', 'no-store');
-    next();
+    return next();
   });
   app.use(express.json({ limit: '32kb' }));
 
