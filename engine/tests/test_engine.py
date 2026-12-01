@@ -407,6 +407,38 @@ class EngineTests(unittest.TestCase):
                 conn.close()
 
 
+
+    def test_build_dynamic_cnpj_map_matches_b3_assets_from_cvm_cad(self):
+        import io
+        from unittest import mock
+        from engine.collectors.cvm_collector import build_dynamic_cnpj_map
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            conn = get_connection(Path(tmpdir) / "cad.db")
+            try:
+                conn.execute(
+                    "INSERT INTO assets (symbol, name, asset_type, price) VALUES ('FLRY3', 'FLEURY S.A.', 'stock', 15.0)"
+                )
+                conn.commit()
+                fake_csv = (
+                    "CNPJ_CIA;DENOM_SOCIAL;DENOM_COMERC;SIT\n"
+                    "60.840.055/0001-31;FLEURY S.A.;FLEURY;ATIVO\n"
+                    "99.999.999/0001-99;INATIVA S.A.;INATIVA;CANCELADA\n"
+                ).encode("latin-1")
+
+                class FakeResp:
+                    def __enter__(self): return self
+                    def __exit__(self, *a): return False
+                    def read(self): return fake_csv
+
+                with mock.patch("urllib.request.urlopen", return_value=FakeResp()):
+                    mapping = build_dynamic_cnpj_map(conn)
+                self.assertEqual(mapping.get("60840055000131"), "FLRY3")
+                self.assertNotIn("99999999000199", mapping)
+            finally:
+                conn.close()
+
+
 if __name__ == "__main__":
     unittest.main()
 

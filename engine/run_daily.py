@@ -22,7 +22,7 @@ from engine.db import get_connection, load_env
 from engine.collectors.bcb_collector import sync_bcb_macro
 from engine.collectors.market_collector import sync_brapi_assets
 from engine.collectors.cvm_fii_collector import sync_cvm_fiis
-from engine.collectors.cvm_collector import sync_cvm_dfp, sync_cvm_itr
+from engine.collectors.cvm_collector import sync_cvm_dfp, sync_cvm_dfp_history, sync_cvm_itr
 from engine.collectors.cvm_events_collector import sync_cvm_events
 from engine.analyzer import run_quantitative_analysis
 from engine.bot.daily_bot import run_daily_bot
@@ -46,6 +46,8 @@ def safe_step(label: str, fn: Callable[[], T], default: T, warnings: list[str]) 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Investimento Flash — Motor Quantitativo & Bot Diario")
     parser.add_argument("--with-cvm", action="store_true", help="Baixar DFP anual + ITR trimestral + IPE eventos oficiais da CVM")
+    parser.add_argument("--with-history", action="store_true", help="Baixar historico de 5 anos de balancos anuais (CVM DFP)")
+    parser.add_argument("--history-years", type=int, default=5, help="Quantidade de anos do historico DFP (padrao: 5)")
     parser.add_argument("--with-events", action="store_true", help="Baixar Fatos Relevantes e Comunicados (CVM IPE)")
     parser.add_argument("--skip-cvm-fiis", action="store_true", help="Pular download do Informe Mensal de FIIs da CVM")
     parser.add_argument("--with-ai", action="store_true", help="Adicionar resumo executivo via Gemini 2.5 Flash (requer GEMINI_API_KEY)")
@@ -81,7 +83,12 @@ def main() -> int:
                 fii_count = safe_step("CVM FIIs", lambda: sync_cvm_fiis(conn), 0, warnings)
                 print(f"    -> {fii_count} FIIs enriquecidos com dados oficiais da CVM.")
 
-            if args.with_cvm:
+            if args.with_history:
+                print(f"3b/6 Baixando historico de {args.history_years} anos de balancos anuais da CVM (DFP)...")
+                hist_count = safe_step("CVM DFP History", lambda: sync_cvm_dfp_history(conn, years=args.history_years), 0, warnings)
+                itr_count = safe_step("CVM ITR", lambda: sync_cvm_itr(conn), 0, warnings)
+                print(f"    -> CVM DFP ({args.history_years}A): {hist_count} registros | CVM ITR: {itr_count} empresas.")
+            elif args.with_cvm:
                 print("3b/6 Baixando DFP anual + ITR trimestral da CVM...")
                 dfp_count = safe_step("CVM DFP", lambda: sync_cvm_dfp(conn), 0, warnings)
                 itr_count = safe_step("CVM ITR", lambda: sync_cvm_itr(conn), 0, warnings)

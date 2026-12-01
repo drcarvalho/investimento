@@ -13,6 +13,10 @@ on:
         description: 'Baixar também DFP anual + ITR trimestral da CVM'
         type: boolean
         default: false
+      with_history:
+        description: 'Baixar histórico de 5 anos de balanços anuais (CVM DFP)'
+        type: boolean
+        default: false
       send_telegram:
         description: 'Enviar relatório diário para o Telegram'
         type: boolean
@@ -45,6 +49,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           INPUT_WITH_CVM: ${{ inputs.with_cvm }}
+          INPUT_WITH_HISTORY: ${{ inputs.with_history }}
           INPUT_SEND_TELEGRAM: ${{ inputs.send_telegram }}
           INPUT_WITH_AI: ${{ inputs.with_ai }}
         run: |
@@ -54,6 +59,7 @@ jobs:
           fi
           FLAGS=""
           if [ "$INPUT_WITH_CVM" = "true" ]; then FLAGS="$FLAGS --with-cvm"; fi
+          if [ "$INPUT_WITH_HISTORY" = "true" ]; then FLAGS="$FLAGS --with-history"; fi
           if [ "$INPUT_SEND_TELEGRAM" = "true" ]; then FLAGS="$FLAGS --send-telegram"; fi
           if [ "$INPUT_WITH_AI" = "true" ]; then FLAGS="$FLAGS --with-ai"; fi
           python3 engine/run_daily.py $FLAGS

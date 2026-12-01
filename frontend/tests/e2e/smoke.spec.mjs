@@ -12,6 +12,7 @@ const CRITICAL_ROUTES = [
   '/recomendacoes',
   '/projecoes',
   '/carteira',
+  '/agenda-dividendos',
   '/sobre',
 ];
 

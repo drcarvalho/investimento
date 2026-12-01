@@ -4,6 +4,11 @@ const db = require('../models/db');
 const staticIndicators = require('../data/indicators-static.json');
 const { getFullStockList, getFundsList } = require('../services/brapi');
 const { normalizeTicker } = require('../utils/validation');
+const { withTimeout } = require('../utils/async');
+
+function resolveUserId(req) {
+  return req.user?.id ? String(req.user.id) : 'default';
+}
 
 function validatePositionFields(body) {
   const quantity = Number(body?.quantity);
@@ -171,8 +176,10 @@ async function enrichPositions(rows) {
 // GET /api/investments — Backward-compatible list of positions enriched with live prices
 router.get('/', async (req, res) => {
   try {
+    const userId = resolveUserId(req);
     const rows = await db.allAsync(
-      'SELECT id, symbol, quantity, avg_price, current_price FROM investments ORDER BY symbol ASC'
+      'SELECT id, symbol, quantity, avg_price, current_price FROM investments WHERE user_id = ? ORDER BY symbol ASC',
+      [userId]
     );
     const { positions } = await enrichPositions(rows);
     res.json(positions);
@@ -185,17 +192,87 @@ router.get('/', async (req, res) => {
 // GET /api/investments/summary — Consolidated portfolio metrics, positions, and sector allocation
 router.get('/summary', async (req, res) => {
   try {
+    const userId = resolveUserId(req);
     const rows = await db.allAsync(
-      'SELECT id, symbol, quantity, avg_price, current_price FROM investments ORDER BY symbol ASC'
+      'SELECT id, symbol, quantity, avg_price, current_price FROM investments WHERE user_id = ? ORDER BY symbol ASC',
+      [userId]
     );
     const enriched = await enrichPositions(rows);
+    const nowIso = new Date().toISOString();
+
+    // Best-effort daily equity snapshot for historical evolution chart
+    if (enriched.summary.totalValue > 0) {
+      const today = nowIso.slice(0, 10);
+      withTimeout(
+        db.runAsync(
+          `INSERT INTO portfolio_snapshots (user_id, snap_date, total_cost, total_value, profit_loss_pct, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(user_id, snap_date) DO UPDATE SET
+             total_cost = excluded.total_cost,
+             total_value = excluded.total_value,
+             profit_loss_pct = excluded.profit_loss_pct,
+             updated_at = excluded.updated_at`,
+          [
+            userId,
+            today,
+            enriched.summary.totalCost,
+            enriched.summary.totalValue,
+            enriched.summary.totalProfitLossPct,
+            nowIso,
+          ]
+        ),
+        2000,
+        null
+      ).catch(() => {});
+    }
+
     res.json({
       ...enriched,
-      updatedAt: new Date().toISOString(),
+      updatedAt: nowIso,
     });
   } catch (err) {
     console.error('DB error loading portfolio summary:', err.message);
     res.status(500).json({ error: 'Falha ao calcular resumo da carteira' });
+  }
+});
+
+// GET /api/investments/history — Historical portfolio snapshots for equity curve chart
+router.get('/history', async (req, res) => {
+  try {
+    const userId = resolveUserId(req);
+    const [rows, selicRow] = await Promise.all([
+      withTimeout(
+        db.allAsync(
+          `SELECT snap_date, total_cost, total_value, profit_loss_pct
+           FROM portfolio_snapshots
+           WHERE user_id = ?
+           ORDER BY snap_date ASC
+           LIMIT 90`,
+          [userId]
+        ),
+        3000,
+        []
+      ),
+      withTimeout(
+        db.getAsync("SELECT value FROM macro_indicators WHERE key = 'selic'"),
+        2000,
+        null
+      ),
+    ]);
+
+    res.json({
+      count: rows.length,
+      selicAnnualPct: selicRow && Number.isFinite(Number(selicRow.value)) ? Number(selicRow.value) : null,
+      snapshots: rows.map((r) => ({
+        date: r.snap_date,
+        totalCost: Number(r.total_cost) || 0,
+        totalValue: Number(r.total_value) || 0,
+        profitLossPct: r.profit_loss_pct != null ? Number(r.profit_loss_pct) : null,
+      })),
+    });
+  } catch (err) {
+    console.error('DB error loading portfolio history:', err.message);
+    res.status(500).json({ error: 'Falha ao carregar histórico patrimonial' });
   }
 });
 
@@ -211,11 +288,12 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: validated.error });
     }
 
+    const userId = resolveUserId(req);
     const consolidate = req.body?.consolidate !== false;
     const existing = consolidate
       ? await db.getAsync(
-          'SELECT id, symbol, quantity, avg_price FROM investments WHERE UPPER(symbol) = ? ORDER BY id ASC LIMIT 1',
-          [symbol]
+          'SELECT id, symbol, quantity, avg_price FROM investments WHERE user_id = ? AND UPPER(symbol) = ? ORDER BY id ASC LIMIT 1',
+          [userId, symbol]
         )
       : null;
 
@@ -227,10 +305,11 @@ router.post('/', async (req, res) => {
           newQty
         ).toFixed(4)
       );
-      await db.runAsync('UPDATE investments SET quantity = ?, avg_price = ? WHERE id = ?', [
+      await db.runAsync('UPDATE investments SET quantity = ?, avg_price = ? WHERE id = ? AND user_id = ?', [
         newQty,
         newAvg,
         existing.id,
+        userId,
       ]);
       return res.status(200).json({
         id: existing.id,
@@ -242,8 +321,8 @@ router.post('/', async (req, res) => {
     }
 
     const result = await db.runAsync(
-      'INSERT INTO investments (symbol, quantity, avg_price, current_price) VALUES (?, ?, ?, NULL)',
-      [symbol, validated.quantity, validated.avgPrice]
+      'INSERT INTO investments (user_id, symbol, quantity, avg_price, current_price) VALUES (?, ?, ?, ?, NULL)',
+      [userId, symbol, validated.quantity, validated.avgPrice]
     );
     res.status(201).json({
       id: result.lastID,
@@ -270,9 +349,10 @@ router.put('/:id', async (req, res) => {
       return res.status(400).json({ error: validated.error });
     }
 
+    const userId = resolveUserId(req);
     const result = await db.runAsync(
-      'UPDATE investments SET quantity = ?, avg_price = ? WHERE id = ?',
-      [validated.quantity, validated.avgPrice, id]
+      'UPDATE investments SET quantity = ?, avg_price = ? WHERE id = ? AND user_id = ?',
+      [validated.quantity, validated.avgPrice, id, userId]
     );
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Posição não encontrada.' });
@@ -291,7 +371,8 @@ router.delete('/:id', async (req, res) => {
     if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({ error: 'ID de posição inválido.' });
     }
-    const result = await db.runAsync('DELETE FROM investments WHERE id = ?', [id]);
+    const userId = resolveUserId(req);
+    const result = await db.runAsync('DELETE FROM investments WHERE id = ? AND user_id = ?', [id, userId]);
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Posição não encontrada.' });
     }

@@ -11,6 +11,7 @@ import StockLogo from '../components/StockLogo';
 import PortfolioImportPanel from '../components/PortfolioImportPanel';
 import PortfolioDividendCalendar from '../components/PortfolioDividendCalendar';
 import PortfolioRebalancePanel from '../components/PortfolioRebalancePanel';
+import PortfolioEvolutionChart from '../components/PortfolioEvolutionChart';
 import { showToast } from '../components/Toast';
 import { apiFetch } from '../api';
 import { escapeCsvCell, sanitizeTicker } from '../utils/security';
@@ -537,6 +538,11 @@ function Portfolio() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Historical Portfolio Equity Curve */}
+      {!loading && positions.length > 0 && (
+        <PortfolioEvolutionChart refreshKey={data?.updatedAt || positions.length} displayBrl={displayBrl} />
       )}
 
       {/* Monthly Estimated Dividends Calendar & Selic Benchmark */}

@@ -186,3 +186,23 @@ CREATE TABLE IF NOT EXISTS fundamentals_history (
 );
 
 CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history (symbol, fiscal_year DESC);
+
+ALTER TABLE investments ADD COLUMN IF NOT EXISTS user_id TEXT NOT NULL DEFAULT 'default';
+ALTER TABLE stock_notes ADD COLUMN IF NOT EXISTS user_id TEXT NOT NULL DEFAULT 'default';
+ALTER TABLE watchlists ADD COLUMN IF NOT EXISTS user_id TEXT NOT NULL DEFAULT 'default';
+
+CREATE INDEX IF NOT EXISTS idx_investments_user ON investments (user_id);
+CREATE INDEX IF NOT EXISTS idx_watchlists_user ON watchlists (user_id);
+CREATE INDEX IF NOT EXISTS idx_stock_notes_user ON stock_notes (user_id);
+
+CREATE TABLE IF NOT EXISTS portfolio_snapshots (
+  user_id TEXT NOT NULL DEFAULT 'default',
+  snap_date TEXT NOT NULL,
+  total_cost DOUBLE PRECISION NOT NULL,
+  total_value DOUBLE PRECISION NOT NULL,
+  profit_loss_pct DOUBLE PRECISION,
+  updated_at TEXT,
+  PRIMARY KEY (user_id, snap_date)
+);
+
+CREATE INDEX IF NOT EXISTS idx_portfolio_snapshots_user_date ON portfolio_snapshots (user_id, snap_date DESC);

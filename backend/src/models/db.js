@@ -216,6 +216,22 @@ const PG_SCHEMA_STATEMENTS = [
   )`,
   'CREATE INDEX IF NOT EXISTS idx_corporate_events_symbol_date ON corporate_events(symbol, event_date DESC)',
   'CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history(symbol, fiscal_year DESC)',
+  "ALTER TABLE investments ADD COLUMN IF NOT EXISTS user_id TEXT NOT NULL DEFAULT 'default'",
+  "ALTER TABLE stock_notes ADD COLUMN IF NOT EXISTS user_id TEXT NOT NULL DEFAULT 'default'",
+  "ALTER TABLE watchlists ADD COLUMN IF NOT EXISTS user_id TEXT NOT NULL DEFAULT 'default'",
+  'CREATE INDEX IF NOT EXISTS idx_investments_user ON investments(user_id)',
+  'CREATE INDEX IF NOT EXISTS idx_watchlists_user ON watchlists(user_id)',
+  'CREATE INDEX IF NOT EXISTS idx_stock_notes_user ON stock_notes(user_id)',
+  `CREATE TABLE IF NOT EXISTS portfolio_snapshots (
+    user_id TEXT NOT NULL DEFAULT 'default',
+    snap_date TEXT NOT NULL,
+    total_cost DOUBLE PRECISION NOT NULL,
+    total_value DOUBLE PRECISION NOT NULL,
+    profit_loss_pct DOUBLE PRECISION,
+    updated_at TEXT,
+    PRIMARY KEY (user_id, snap_date)
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_portfolio_snapshots_user_date ON portfolio_snapshots(user_id, snap_date DESC)',
 ];
 
 function createPostgresDb(rawConnectionString) {
@@ -583,6 +599,19 @@ function createSqliteDb() {
 
         db.run('CREATE INDEX IF NOT EXISTS idx_corporate_events_symbol_date ON corporate_events(symbol, event_date DESC);');
         db.run('CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history(symbol, fiscal_year DESC);');
+        db.run(`CREATE TABLE IF NOT EXISTS portfolio_snapshots (
+          user_id TEXT NOT NULL DEFAULT 'default',
+          snap_date TEXT NOT NULL,
+          total_cost REAL NOT NULL,
+          total_value REAL NOT NULL,
+          profit_loss_pct REAL,
+          updated_at TEXT,
+          PRIMARY KEY (user_id, snap_date)
+        );`);
+        db.run('CREATE INDEX IF NOT EXISTS idx_portfolio_snapshots_user_date ON portfolio_snapshots(user_id, snap_date DESC);');
+        for (const tbl of ['investments', 'stock_notes', 'watchlists']) {
+          db.run(`ALTER TABLE ${tbl} ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default'`, () => {});
+        }
 
         db.run(
           `INSERT OR IGNORE INTO watchlists (id, name, created_at) VALUES (1, 'Minha Lista Principal', ?)`,

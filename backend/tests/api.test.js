@@ -508,3 +508,11 @@ test('GET /api/intelligence/top-picks and /projections respond cleanly even with
   assert.ok(Array.isArray(projBody.assets));
   assert.ok(projBody.assets.length > 0);
 });
+
+test('GET /api/investments/history returns valid portfolio snapshots schema', async () => {
+  const res = await fetch(`${baseUrl}/api/investments/history`);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.ok(Array.isArray(body.snapshots));
+  assert.equal(typeof body.count, 'number');
+});

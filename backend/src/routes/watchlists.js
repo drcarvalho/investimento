@@ -3,13 +3,35 @@ const router = express.Router();
 const db = require('../models/db');
 const { normalizeTicker } = require('../utils/validation');
 
+function resolveUserId(req) {
+  return req.user?.id ? String(req.user.id) : 'default';
+}
+
 // GET /api/watchlists — List all watchlists with their tickers
 router.get('/', async (req, res) => {
   try {
-    const lists = await db.allAsync('SELECT id, name, created_at FROM watchlists ORDER BY id ASC');
-    const items = await db.allAsync(
-      'SELECT watchlist_id, symbol, added_at FROM watchlist_items ORDER BY added_at DESC'
+    const userId = resolveUserId(req);
+    let lists = await db.allAsync(
+      'SELECT id, name, created_at FROM watchlists WHERE user_id = ? ORDER BY id ASC',
+      [userId]
     );
+    if (lists.length === 0 && userId !== 'default') {
+      const now = new Date().toISOString();
+      const created = await db.runAsync(
+        'INSERT INTO watchlists (user_id, name, created_at) VALUES (?, ?, ?)',
+        [userId, `Minha Lista (${userId.slice(0, 6)})`, now]
+      ).catch(() => null);
+      if (created?.lastID) {
+        lists = [{ id: created.lastID, name: 'Minha Lista Principal', created_at: now }];
+      }
+    }
+    const listIds = lists.map((l) => l.id);
+    const items = listIds.length > 0
+      ? await db.allAsync(
+          `SELECT watchlist_id, symbol, added_at FROM watchlist_items WHERE watchlist_id IN (${listIds.map(() => '?').join(',')}) ORDER BY added_at DESC`,
+          listIds
+        )
+      : [];
 
     const byList = new Map();
     for (const item of items) {
@@ -39,14 +61,15 @@ router.post('/', async (req, res) => {
     if (!rawName || rawName.length < 2) {
       return res.status(400).json({ error: 'Nome da lista deve ter entre 2 e 60 caracteres' });
     }
-    const countRow = await db.getAsync('SELECT COUNT(*) AS total FROM watchlists');
+    const userId = resolveUserId(req);
+    const countRow = await db.getAsync('SELECT COUNT(*) AS total FROM watchlists WHERE user_id = ?', [userId]);
     if (Number(countRow?.total || 0) >= MAX_WATCHLISTS) {
       return res.status(400).json({ error: `Limite máximo de ${MAX_WATCHLISTS} listas atingido.` });
     }
     const now = new Date().toISOString();
     const result = await db.runAsync(
-      'INSERT INTO watchlists (name, created_at) VALUES (?, ?)',
-      [rawName, now]
+      'INSERT INTO watchlists (user_id, name, created_at) VALUES (?, ?, ?)',
+      [userId, rawName, now]
     );
     res.status(201).json({ id: result.lastID, name: rawName, created_at: now, symbols: [] });
   } catch (err) {
@@ -64,7 +87,8 @@ router.delete('/:id', async (req, res) => {
     if (!Number.isInteger(id) || id <= 1) {
       return res.status(400).json({ error: 'A lista principal não pode ser removida' });
     }
-    const result = await db.runAsync('DELETE FROM watchlists WHERE id = ?', [id]);
+    const userId = resolveUserId(req);
+    const result = await db.runAsync('DELETE FROM watchlists WHERE id = ? AND user_id = ?', [id, userId]);
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Lista não encontrada' });
     }
@@ -82,7 +106,8 @@ router.post('/:id/items', async (req, res) => {
     if (!Number.isInteger(id) || id < 1 || !symbol) {
       return res.status(400).json({ error: 'Lista ou ticker inválido' });
     }
-    const list = await db.getAsync('SELECT id FROM watchlists WHERE id = ?', [id]);
+    const userId = resolveUserId(req);
+    const list = await db.getAsync('SELECT id FROM watchlists WHERE id = ? AND user_id = ?', [id, userId]);
     if (!list) return res.status(404).json({ error: 'Lista não encontrada' });
 
     const itemCount = await db.getAsync(
@@ -113,6 +138,9 @@ router.delete('/:id/items/:symbol', async (req, res) => {
     if (!Number.isInteger(id) || id < 1 || !symbol) {
       return res.status(400).json({ error: 'Lista ou ticker inválido' });
     }
+    const userId = resolveUserId(req);
+    const list = await db.getAsync('SELECT id FROM watchlists WHERE id = ? AND user_id = ?', [id, userId]);
+    if (!list) return res.status(404).json({ error: 'Lista não encontrada' });
     await db.runAsync(
       'DELETE FROM watchlist_items WHERE watchlist_id = ? AND symbol = ?',
       [id, symbol]

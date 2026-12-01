@@ -6,6 +6,7 @@ import PriceChart from '../components/PriceChart';
 import DividendsPanel from '../components/DividendsPanel';
 import CorporateEventsPanel from '../components/CorporateEventsPanel';
 import FundamentalsHistoryPanel from '../components/FundamentalsHistoryPanel';
+import StockValuationPanel from '../components/StockValuationPanel';
 import { DividendSimulator, StudyNotes } from '../components/StudyTools';
 import { showToast } from '../components/Toast';
 import {
@@ -13,7 +14,6 @@ import {
   ScaleIcon,
   FilterIcon,
   StarIcon,
-  ShieldCheckIcon,
   CalculatorIcon,
   TrendingUpIcon,
   BuildingIcon,
@@ -648,62 +648,12 @@ function StockDetail() {
           </div>
 
           {/* Viability + Fair Value */}
-          <div style={styles.twoColGrid}>
-            <div className="card" style={{ padding: '1.35rem' }}>
-              <div style={styles.panelHeader}>
-                <h2 className="section-title" style={{ fontSize: '0.98rem' }}>
-                  <span style={{ color: viabDotColor, display: 'flex' }}><ShieldCheckIcon size={18} /></span>
-                  Saúde Fundamentalista
-                </h2>
-                <ViabilityBadge viability={viab} />
-              </div>
-
-              {viab.reasons && viab.reasons.length > 0 ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
-                  <RadialScore score={viab.score} color={viabDotColor} />
-                  <ul style={styles.reasonsList}>
-                    {viab.reasons.map((reason, i) => (
-                      <li key={i} style={styles.reasonItem}>
-                        <span style={{ color: viabDotColor, display: 'flex', flexShrink: 0 }}>
-                          <CheckCircleIcon size={14} />
-                        </span>
-                        <span>{reason}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', margin: 0 }}>
-                  Indicadores fundamentalistas completos indisponíveis para cálculo automático deste ativo.
-                </p>
-              )}
-            </div>
-
-            <div className="card" style={{ padding: '1.35rem' }}>
-              <div style={styles.panelHeader}>
-                <h2 className="section-title" style={{ fontSize: '0.98rem' }}>
-                  <span style={{ color: 'var(--brand)', display: 'flex' }}><CalculatorIcon size={18} /></span>
-                  Preço Justo (Graham & Bazin)
-                </h2>
-              </div>
-              <div style={styles.fairGrid}>
-                <FairPriceBox
-                  title="Fórmula de Graham"
-                  formula="√(22,5 × LPA × VPA)"
-                  fairPrice={fv.grahamPrice}
-                  currentPrice={stock.price}
-                  upside={fv.grahamUpside}
-                />
-                <FairPriceBox
-                  title="Preço Teto Bazin"
-                  formula="Dividendo Anual ÷ 6%"
-                  fairPrice={fv.bazinPrice}
-                  currentPrice={stock.price}
-                  upside={fv.bazinUpside}
-                />
-              </div>
-            </div>
-          </div>
+          <StockValuationPanel
+            viab={viab}
+            viabDotColor={viabDotColor}
+            fv={fv}
+            currentPrice={stock.price}
+          />
 
           {/* Company Profile */}
           {prof.summary && (

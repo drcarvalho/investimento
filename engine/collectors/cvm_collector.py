@@ -85,7 +85,60 @@ def _download_cvm_zip(doc_type: str, year: int) -> tuple[bytes | None, int]:
     return None, year
 
 
-def _parse_and_persist_cvm(conn: sqlite3.Connection, raw_zip: bytes, doc_type: str, target_year: int) -> int:
+def _normalize_company_name(raw: str) -> str:
+    txt = (raw or "").upper()
+    for noise in (" S.A.", " S/A", " S.A", " SA", " ON", " PN", " PNA", " PNB", " UNT", " PARTICIPACOES", " PARTICIPAÇÕES", " HOLDING", " BRASIL", ".", ",", "-"):
+        txt = txt.replace(noise, " ")
+    return " ".join(txt.split())
+
+
+def build_dynamic_cnpj_map(conn: sqlite3.Connection) -> dict[str, str]:
+    """Expand CNPJ_TO_TICKER dynamically using official CVM cad_cia_aberta.csv matched against B3 assets."""
+    mapping = dict(CNPJ_TO_TICKER)
+    try:
+        asset_rows = conn.execute(
+            "SELECT symbol, name FROM assets WHERE asset_type = 'stock' AND name IS NOT NULL"
+        ).fetchall()
+    except Exception:
+        return mapping
+
+    if not asset_rows:
+        return mapping
+
+    # Index B3 assets by normalized first 2 tokens of company name
+    name_to_symbol: dict[str, str] = {}
+    for row in asset_rows:
+        sym = str(row["symbol"]).upper()
+        norm = _normalize_company_name(row["name"])
+        if len(norm) >= 4:
+            key = " ".join(norm.split()[:2])
+            name_to_symbol.setdefault(key, sym)
+
+    url = "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "InvestAnalytics/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            text = resp.read().decode("latin-1", errors="ignore")
+        reader = csv.DictReader(io.StringIO(text), delimiter=";")
+        for row in reader:
+            if (row.get("SIT") or "").strip().upper() != "ATIVO":
+                continue
+            cnpj = _clean_cnpj(row.get("CNPJ_CIA", ""))
+            if not cnpj or cnpj in mapping:
+                continue
+            denom = _normalize_company_name(row.get("DENOM_COMERC") or row.get("DENOM_SOCIAL") or "")
+            if not denom:
+                continue
+            key = " ".join(denom.split()[:2])
+            matched = name_to_symbol.get(key)
+            if matched:
+                mapping[cnpj] = matched
+    except Exception as exc:
+        print(f"[CVM CAD] Cadastro dinamico indisponivel ({type(exc).__name__}); usando mapa base ({len(mapping)} empresas).")
+    return mapping
+
+
+def _parse_and_persist_cvm(conn: sqlite3.Connection, raw_zip: bytes, doc_type: str, target_year: int, cnpj_map: dict[str, str] | None = None) -> int:
     doc_lower = doc_type.lower()
     doc_upper = doc_type.upper()
 
@@ -108,7 +161,8 @@ def _parse_and_persist_cvm(conn: sqlite3.Connection, raw_zip: bytes, doc_type: s
                 reader = csv.DictReader(io.TextIOWrapper(fp, encoding="latin-1"), delimiter=";")
                 for row in reader:
                     cnpj = _clean_cnpj(row.get("CNPJ_CIA", ""))
-                    ticker = CNPJ_TO_TICKER.get(cnpj)
+                    active_map = cnpj_map or CNPJ_TO_TICKER
+                    ticker = active_map.get(cnpj)
                     if not ticker:
                         continue
                     cd = (row.get("CD_CONTA") or "").strip()
@@ -141,7 +195,8 @@ def _parse_and_persist_cvm(conn: sqlite3.Connection, raw_zip: bytes, doc_type: s
                 reader = csv.DictReader(io.TextIOWrapper(fp, encoding="latin-1"), delimiter=";")
                 for row in reader:
                     cnpj = _clean_cnpj(row.get("CNPJ_CIA", ""))
-                    ticker = CNPJ_TO_TICKER.get(cnpj)
+                    active_map = cnpj_map or CNPJ_TO_TICKER
+                    ticker = active_map.get(cnpj)
                     if not ticker:
                         continue
                     if (row.get("CD_CONTA") or "").strip() != "2.03":
@@ -256,26 +311,29 @@ def _parse_and_persist_cvm(conn: sqlite3.Connection, raw_zip: bytes, doc_type: s
 
 def sync_cvm_dfp_history(conn: sqlite3.Connection, years: int = 5) -> int:
     """Download and persist multi-year annual DFP statements (up to 5 years)."""
+    cnpj_map = build_dynamic_cnpj_map(conn)
     latest_year = datetime.now().year - 1
     total = 0
     for y in range(latest_year - max(1, years) + 1, latest_year + 1):
         raw_zip, actual_y = _download_cvm_zip("DFP", y)
         if raw_zip and actual_y == y:
-            total += _parse_and_persist_cvm(conn, raw_zip, "DFP", actual_y)
+            total += _parse_and_persist_cvm(conn, raw_zip, "DFP", actual_y, cnpj_map=cnpj_map)
     return total
 
 
 def sync_cvm_dfp(conn: sqlite3.Connection, year: int | None = None) -> int:
     """Download and persist official annual DFP statements."""
+    cnpj_map = build_dynamic_cnpj_map(conn)
     raw_zip, y = _download_cvm_zip("DFP", year or (datetime.now().year - 1))
     if not raw_zip:
         return 0
-    return _parse_and_persist_cvm(conn, raw_zip, "DFP", y)
+    return _parse_and_persist_cvm(conn, raw_zip, "DFP", y, cnpj_map=cnpj_map)
 
 
 def sync_cvm_itr(conn: sqlite3.Connection, year: int | None = None) -> int:
     """Download and persist official quarterly ITR statements."""
+    cnpj_map = build_dynamic_cnpj_map(conn)
     raw_zip, y = _download_cvm_zip("ITR", year or datetime.now().year)
     if not raw_zip:
         return 0
-    return _parse_and_persist_cvm(conn, raw_zip, "ITR", y)
+    return _parse_and_persist_cvm(conn, raw_zip, "ITR", y, cnpj_map=cnpj_map)

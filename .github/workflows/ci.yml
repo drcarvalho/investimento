@@ -80,8 +80,10 @@ jobs:
           npm --prefix backend ci
           npm --prefix frontend ci
           npm --prefix frontend run build
-      - name: Install Playwright Chromium
-        run: npx --yes playwright@1.51.0 install --with-deps chromium
+      - name: Install Playwright Test runner & Chromium
+        run: |
+          npm install --no-save @playwright/test@1.51.0
+          npx playwright install --with-deps chromium
       - name: Run E2E smoke tests against live backend + Vite preview
         env:
           E2E_BASE_URL: http://127.0.0.1:4173
@@ -90,7 +92,14 @@ jobs:
           BACK_PID=$!
           npx --prefix frontend vite preview --host 127.0.0.1 --port 4173 &
           FRONT_PID=$!
-          sleep 3
-          npx --yes playwright@1.51.0 test frontend/tests/e2e/smoke.spec.mjs
-          kill $BACK_PID $FRONT_PID 2>/dev/null || true
+          trap "kill $BACK_PID $FRONT_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4000/api/health >/dev/null && curl -sf http://127.0.0.1:4173 >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          npx playwright test frontend/tests/e2e/smoke.spec.mjs
 
