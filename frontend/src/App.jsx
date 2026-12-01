@@ -16,6 +16,8 @@ import {
   WalletIcon,
 } from './components/Icons';
 import { ToastContainer } from './components/Toast';
+import AuthModal from './components/AuthModal';
+import { useAuth } from './hooks/useAuth';
 import { useWatchlist } from './hooks/useWatchlist';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -135,7 +137,7 @@ function ScrollToTopButton() {
   );
 }
 
-function Navbar({ theme, toggleTheme, onOpenPalette }) {
+function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { watchlist } = useWatchlist();
@@ -258,6 +260,16 @@ function Navbar({ theme, toggleTheme, onOpenPalette }) {
                 <span className="num">{watchlist.length}</span>
               </button>
             )}
+            {auth?.multiUserEnabled && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                style={{ padding: '0.32rem 0.65rem', fontSize: '0.76rem' }}
+                onClick={onOpenAuth}
+              >
+                {auth.authenticated ? (auth.user?.email?.split('@')[0] || 'Conta') : 'Entrar'}
+              </button>
+            )}
 
             <button
               className="icon-btn"
@@ -306,6 +318,8 @@ function Navbar({ theme, toggleTheme, onOpenPalette }) {
 
 function AppShell({ theme, toggleTheme }) {
   const [paletteOpen, setPaletteOpen] = React.useState(false);
+  const [authOpen, setAuthOpen] = React.useState(false);
+  const auth = useAuth();
   const location = useLocation();
   const pageTitle = getPageTitle(location.pathname);
   const hasMountedRef = React.useRef(false);
@@ -397,6 +411,7 @@ function AppShell({ theme, toggleTheme }) {
         toggleTheme={toggleTheme}
       />
       <ScrollToTopButton />
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} auth={auth} />
       <ToastContainer />
     </div>
   );

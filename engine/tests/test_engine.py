@@ -379,6 +379,34 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(ctx.exception.retry_after, 45)
 
 
+
+    def test_target_price_alerts_detect_discount_and_format_telegram_html(self):
+        from engine.bot.target_alerts import check_target_price_alerts, format_target_alerts_html
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            conn = get_connection(Path(tmpdir) / "alerts.db")
+            try:
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS stock_notes (symbol TEXT PRIMARY KEY, thesis TEXT, risks TEXT, target_price REAL, checklist TEXT, updated_at TEXT)"
+                )
+                conn.execute(
+                    "INSERT INTO assets (symbol, name, asset_type, price) VALUES ('PETR4', 'Petrobras', 'stock', 35.0)"
+                )
+                conn.execute(
+                    "INSERT INTO stock_notes (symbol, thesis, target_price) VALUES ('PETR4', 'Entrada abaixo de 38', 38.0)"
+                )
+                conn.commit()
+                alerts = check_target_price_alerts(conn)
+                self.assertEqual(len(alerts), 1)
+                self.assertEqual(alerts[0]["symbol"], "PETR4")
+                self.assertGreater(alerts[0]["discount_pct"], 7.0)
+                html_block = format_target_alerts_html(alerts)
+                self.assertIn("PETR4", html_block)
+                self.assertIn("35,00", html_block)
+            finally:
+                conn.close()
+
+
 if __name__ == "__main__":
     unittest.main()
 

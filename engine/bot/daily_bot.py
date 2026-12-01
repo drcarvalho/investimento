@@ -10,6 +10,8 @@ import urllib.request
 from datetime import date, datetime, timezone
 from typing import Any
 
+from engine.bot.target_alerts import check_target_price_alerts, format_target_alerts_html
+
 
 DISCLAIMER = (
     "Aviso: Relatorio estritamente informativo baseado em dados publicos e criterios "
@@ -147,7 +149,11 @@ def run_daily_bot(
     alerts = [x for x in all_items if x["deterioration_flags"]]
     macro_rows = [dict(r) for r in conn.execute("SELECT name, value, unit FROM macro_indicators").fetchall()]
 
+    target_alerts = check_target_price_alerts(conn)
     report_text = format_telegram_report(today, top_picks, alerts, macro_rows, ai_summary=ai_summary)
+    target_section = format_target_alerts_html(target_alerts)
+    if target_section:
+        report_text = f"{report_text}\n{target_section}"
     delivered = send_telegram_message(report_text) if send_telegram else False
 
     # Avoid duplicating entries for the same run_date + symbol
@@ -183,6 +189,7 @@ def run_daily_bot(
         "run_date": today,
         "count": len(top_picks),
         "alerts_count": len(alerts),
+        "target_alerts_count": len(target_alerts),
         "delivered_telegram": delivered,
         "report": report_text,
     }

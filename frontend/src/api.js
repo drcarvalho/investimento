@@ -48,6 +48,12 @@ async function performFetch(url, options) {
     const { timeoutMs, ...fetchOpts } = options;
     const headers = new Headers(fetchOpts.headers || {});
     if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    if (!headers.has('Authorization')) {
+      try {
+        const token = localStorage.getItem('investanalytics_auth_token');
+        if (token) headers.set('Authorization', `Bearer ${token}`);
+      } catch {}
+    }
     const res = await fetch(url, {
       ...fetchOpts,
       signal: controller.signal,

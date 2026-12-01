@@ -12,6 +12,19 @@ class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     console.error('UI ErrorBoundary caught:', error, info?.componentStack);
+    const webhook = import.meta.env.VITE_ERROR_WEBHOOK_URL;
+    if (webhook && typeof navigator !== 'undefined' && navigator.sendBeacon) {
+      try {
+        const payload = JSON.stringify({
+          app: 'investimento-flash',
+          url: window.location.href,
+          message: String(error?.message || error),
+          stack: String(info?.componentStack || '').slice(0, 1000),
+          ts: new Date().toISOString(),
+        });
+        navigator.sendBeacon(webhook, new Blob([payload], { type: 'application/json' }));
+      } catch {}
+    }
   }
 
   render() {

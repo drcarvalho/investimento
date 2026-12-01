@@ -131,6 +131,7 @@ def main() -> int:
 
         print(
             f"    -> {bot_result['count']} destaques salvos | Alertas: {bot_result['alerts_count']} | "
+            f"Preços-alvo: {bot_result.get('target_alerts_count', 0)} | "
             f"Telegram enviado: {bot_result['delivered_telegram']}"
         )
         if warnings:
