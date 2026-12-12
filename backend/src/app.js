@@ -9,7 +9,7 @@ const {
   isLoopbackIp,
 } = require('./middleware/security');
 const { requestObservability, getRequestMetrics } = require('./middleware/observability');
-const { attachOptionalUser, getAuthStatus } = require('./middleware/auth');
+const { attachOptionalUser, requireAuthIfEnabled, getAuthStatus } = require('./middleware/auth');
 const { getCacheStats } = require('./services/brapi');
 const { getBcbStats } = require('./services/bcb');
 const db = require('./models/db');
@@ -67,8 +67,9 @@ function createApp() {
       return next();
     });
   }
-  for (const protectedWrite of ['/api/notes', '/api/watchlists', '/api/investments']) {
-    app.use(protectedWrite, writeAccessGuard);
+  for (const protectedRoute of ['/api/notes', '/api/watchlists', '/api/investments']) {
+    app.use(protectedRoute, requireAuthIfEnabled);
+    app.use(protectedRoute, writeAccessGuard);
   }
 
   app.use('/api/investments', investmentsRouter);

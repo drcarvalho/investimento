@@ -1,9 +1,18 @@
 const crypto = require('crypto');
 
+const JWKS_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+let jwksCache = { url: '', keys: [], fetchedAt: 0 };
+
 function base64UrlDecode(segment) {
   const padded = segment.replace(/-/g, '+').replace(/_/g, '/');
   const padLen = (4 - (padded.length % 4)) % 4;
   return Buffer.from(padded + '='.repeat(padLen), 'base64').toString('utf8');
+}
+
+function base64UrlToBuffer(segment) {
+  const padded = segment.replace(/-/g, '+').replace(/_/g, '/');
+  const padLen = (4 - (padded.length % 4)) % 4;
+  return Buffer.from(padded + '='.repeat(padLen), 'base64');
 }
 
 function base64UrlSignHmacSha256(input, secret) {
@@ -14,6 +23,18 @@ function base64UrlSignHmacSha256(input, secret) {
     .replace(/=/g, '')
     .replace(/\+/g, '-')
     .replace(/\//g, '_');
+}
+
+function validateJwtClaims(payload) {
+  if (!payload || typeof payload !== 'object' || !payload.sub) return null;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (typeof payload.exp === 'number' && payload.exp < nowSec) return null;
+  if (typeof payload.nbf === 'number' && payload.nbf > nowSec) return null;
+  return {
+    id: String(payload.sub),
+    email: payload.email || null,
+    role: payload.role || 'authenticated',
+  };
 }
 
 // Zero-dependency HS256 JWT verification compatible with Supabase Auth access tokens
@@ -37,43 +58,123 @@ function verifySupabaseJwt(token, secret) {
     }
 
     const payload = JSON.parse(base64UrlDecode(payloadB64));
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (typeof payload.exp === 'number' && payload.exp < nowSec) {
-      return null;
-    }
-    if (typeof payload.nbf === 'number' && payload.nbf > nowSec) {
-      return null;
-    }
-    if (!payload.sub) return null;
-
-    return {
-      id: String(payload.sub),
-      email: payload.email || null,
-      role: payload.role || 'authenticated',
-    };
+    return validateJwtClaims(payload);
   } catch {
     return null;
   }
 }
 
+// Zero-dependency asymmetric JWT verification (RS256 / ES256 / EdDSA) using a JWK object
+function verifyJwtWithJwk(token, jwk) {
+  if (typeof token !== 'string' || !jwk || typeof jwk !== 'object') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  const [headerB64, payloadB64, signatureB64] = parts;
+  try {
+    const header = JSON.parse(base64UrlDecode(headerB64));
+    const signingInput = Buffer.from(`${headerB64}.${payloadB64}`, 'utf8');
+    const signature = base64UrlToBuffer(signatureB64);
+    const publicKey = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+
+    let valid = false;
+    if (header.alg === 'RS256') {
+      valid = crypto.verify('sha256', signingInput, publicKey, signature);
+    } else if (header.alg === 'ES256') {
+      valid = crypto.verify('sha256', signingInput, { key: publicKey, dsaEncoding: 'ieee-p1363' }, signature);
+    } else if (header.alg === 'EdDSA') {
+      valid = crypto.verify(null, signingInput, publicKey, signature);
+    } else {
+      return null;
+    }
+
+    if (!valid) return null;
+    const payload = JSON.parse(base64UrlDecode(payloadB64));
+    return validateJwtClaims(payload);
+  } catch {
+    return null;
+  }
+}
+
+function resolveJwksUrl() {
+  const explicit = (process.env.AUTH_JWKS_URL || process.env.NEON_AUTH_JWKS_URL || '').trim();
+  if (explicit) return explicit;
+  const neonBase = (process.env.NEON_AUTH_URL || process.env.VITE_NEON_AUTH_URL || '').trim().replace(/\/+$/, '');
+  if (neonBase) return `${neonBase}/.well-known/jwks.json`;
+  return '';
+}
+
+async function getJwksKeys(jwksUrl) {
+  const now = Date.now();
+  if (jwksCache.url === jwksUrl && jwksCache.keys.length > 0 && now - jwksCache.fetchedAt < JWKS_CACHE_TTL_MS) {
+    return jwksCache.keys;
+  }
+  try {
+    const res = await fetch(jwksUrl, {
+      signal: AbortSignal.timeout(3000),
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return jwksCache.url === jwksUrl ? jwksCache.keys : [];
+    const json = await res.json();
+    const keys = Array.isArray(json?.keys) ? json.keys : [];
+    if (keys.length > 0) {
+      jwksCache = { url: jwksUrl, keys, fetchedAt: now };
+    }
+    return keys;
+  } catch {
+    return jwksCache.url === jwksUrl ? jwksCache.keys : [];
+  }
+}
+
+async function verifyAccessToken(token) {
+  const secret = (process.env.SUPABASE_JWT_SECRET || '').trim();
+  if (secret) {
+    const hsUser = verifySupabaseJwt(token, secret);
+    if (hsUser) return hsUser;
+  }
+
+  const jwksUrl = resolveJwksUrl();
+  if (!jwksUrl) return null;
+
+  try {
+    const parts = String(token || '').split('.');
+    if (parts.length !== 3) return null;
+    const header = JSON.parse(base64UrlDecode(parts[0]));
+    if (!['RS256', 'ES256', 'EdDSA'].includes(header.alg)) return null;
+
+    const keys = await getJwksKeys(jwksUrl);
+    const candidates = header.kid ? keys.filter((k) => k.kid === header.kid) : keys;
+    for (const jwk of candidates) {
+      const user = verifyJwtWithJwk(token, jwk);
+      if (user) return user;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function getAuthStatus() {
   const jwtSecret = (process.env.SUPABASE_JWT_SECRET || '').trim();
+  const jwksUrl = resolveJwksUrl();
+  const multiUserEnabled = Boolean(jwtSecret || jwksUrl);
   const requireAuth = String(process.env.REQUIRE_USER_AUTH || '').toLowerCase() === 'true';
   return {
-    multiUserEnabled: Boolean(jwtSecret),
-    enforced: Boolean(jwtSecret && requireAuth),
-    provider: 'supabase',
+    multiUserEnabled,
+    enforced: Boolean(multiUserEnabled && requireAuth),
+    provider: jwksUrl && !jwtSecret ? 'neon-jwks' : 'supabase',
+    jwksEnabled: Boolean(jwksUrl),
   };
 }
 
-function attachOptionalUser(req, res, next) {
-  const secret = (process.env.SUPABASE_JWT_SECRET || '').trim();
-  if (!secret) return next();
+async function attachOptionalUser(req, res, next) {
+  const status = getAuthStatus();
+  if (!status.multiUserEnabled) return next();
 
   const authHeader = req.headers.authorization || '';
   if (authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice(7).trim();
-    const user = verifySupabaseJwt(token, secret);
+    const user = await verifyAccessToken(token);
     if (user) {
       req.user = user;
     }
@@ -92,6 +193,9 @@ function requireAuthIfEnabled(req, res, next) {
 
 module.exports = {
   verifySupabaseJwt,
+  verifyJwtWithJwk,
+  verifyAccessToken,
+  resolveJwksUrl,
   attachOptionalUser,
   requireAuthIfEnabled,
   getAuthStatus,

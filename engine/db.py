@@ -240,6 +240,41 @@ PG_SCHEMA_STATEMENTS = [
     )""",
     "CREATE INDEX IF NOT EXISTS idx_corporate_events_symbol_date ON corporate_events(symbol, event_date DESC)",
     "CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history(symbol, fiscal_year DESC)",
+    """CREATE TABLE IF NOT EXISTS investments (
+        id SERIAL PRIMARY KEY,
+        user_id TEXT NOT NULL DEFAULT 'default',
+        symbol TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        avg_price DOUBLE PRECISION NOT NULL,
+        current_price DOUBLE PRECISION
+    )""",
+    """CREATE TABLE IF NOT EXISTS stock_notes (
+        user_id TEXT NOT NULL DEFAULT 'default',
+        symbol TEXT NOT NULL,
+        thesis TEXT DEFAULT '',
+        risks TEXT DEFAULT '',
+        target_price DOUBLE PRECISION,
+        checklist TEXT DEFAULT '[]',
+        updated_at TEXT,
+        PRIMARY KEY (user_id, symbol)
+    )""",
+    """CREATE TABLE IF NOT EXISTS watchlists (
+        id SERIAL PRIMARY KEY,
+        user_id TEXT NOT NULL DEFAULT 'default',
+        name TEXT NOT NULL,
+        created_at TEXT,
+        UNIQUE (user_id, name)
+    )""",
+    """CREATE TABLE IF NOT EXISTS portfolio_snapshots (
+        user_id TEXT NOT NULL DEFAULT 'default',
+        snap_date TEXT NOT NULL,
+        total_cost DOUBLE PRECISION NOT NULL,
+        total_value DOUBLE PRECISION NOT NULL,
+        profit_loss_pct DOUBLE PRECISION,
+        updated_at TEXT,
+        PRIMARY KEY (user_id, snap_date)
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_portfolio_snapshots_user_date ON portfolio_snapshots(user_id, snap_date DESC)",
 ]
 
 
@@ -418,6 +453,46 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
 
         CREATE INDEX IF NOT EXISTS idx_corporate_events_symbol_date ON corporate_events(symbol, event_date DESC);
         CREATE INDEX IF NOT EXISTS idx_fund_hist_symbol_year ON fundamentals_history(symbol, fiscal_year DESC);
+
+        CREATE TABLE IF NOT EXISTS investments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL DEFAULT 'default',
+            symbol TEXT NOT NULL,
+            quantity INTEGER NOT NULL,
+            avg_price REAL NOT NULL,
+            current_price REAL
+        );
+
+        CREATE TABLE IF NOT EXISTS stock_notes (
+            user_id TEXT NOT NULL DEFAULT 'default',
+            symbol TEXT NOT NULL,
+            thesis TEXT DEFAULT '',
+            risks TEXT DEFAULT '',
+            target_price REAL,
+            checklist TEXT DEFAULT '[]',
+            updated_at TEXT,
+            PRIMARY KEY (user_id, symbol)
+        );
+
+        CREATE TABLE IF NOT EXISTS watchlists (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL DEFAULT 'default',
+            name TEXT NOT NULL,
+            created_at TEXT,
+            UNIQUE (user_id, name)
+        );
+
+        CREATE TABLE IF NOT EXISTS portfolio_snapshots (
+            user_id TEXT NOT NULL DEFAULT 'default',
+            snap_date TEXT NOT NULL,
+            total_cost REAL NOT NULL,
+            total_value REAL NOT NULL,
+            profit_loss_pct REAL,
+            updated_at TEXT,
+            PRIMARY KEY (user_id, snap_date)
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_portfolio_snapshots_user_date ON portfolio_snapshots(user_id, snap_date DESC);
         """
     )
     conn.commit()

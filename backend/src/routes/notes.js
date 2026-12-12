@@ -80,8 +80,7 @@ router.put('/:symbol', async (req, res) => {
     await db.runAsync(
       `INSERT INTO stock_notes (user_id, symbol, thesis, risks, target_price, checklist, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(symbol) DO UPDATE SET
-         user_id = excluded.user_id,
+       ON CONFLICT(user_id, symbol) DO UPDATE SET
          thesis = excluded.thesis,
          risks = excluded.risks,
          target_price = excluded.target_price,

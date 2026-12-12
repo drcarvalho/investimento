@@ -70,12 +70,14 @@ const PG_SCHEMA_STATEMENTS = [
     current_price DOUBLE PRECISION
   )`,
   `CREATE TABLE IF NOT EXISTS stock_notes (
-    symbol TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL DEFAULT 'default',
+    symbol TEXT NOT NULL,
     thesis TEXT DEFAULT '',
     risks TEXT DEFAULT '',
     target_price DOUBLE PRECISION,
     checklist TEXT DEFAULT '[]',
-    updated_at TEXT
+    updated_at TEXT,
+    PRIMARY KEY (user_id, symbol)
   )`,
   `CREATE TABLE IF NOT EXISTS assets (
     symbol TEXT PRIMARY KEY,
@@ -145,8 +147,10 @@ const PG_SCHEMA_STATEMENTS = [
   )`,
   `CREATE TABLE IF NOT EXISTS watchlists (
     id SERIAL PRIMARY KEY,
-    name TEXT UNIQUE NOT NULL,
-    created_at TEXT
+    user_id TEXT NOT NULL DEFAULT 'default',
+    name TEXT NOT NULL,
+    created_at TEXT,
+    UNIQUE (user_id, name)
   )`,
   `CREATE TABLE IF NOT EXISTS watchlist_items (
     watchlist_id INTEGER NOT NULL REFERENCES watchlists(id) ON DELETE CASCADE,
@@ -222,6 +226,23 @@ const PG_SCHEMA_STATEMENTS = [
   'CREATE INDEX IF NOT EXISTS idx_investments_user ON investments(user_id)',
   'CREATE INDEX IF NOT EXISTS idx_watchlists_user ON watchlists(user_id)',
   'CREATE INDEX IF NOT EXISTS idx_stock_notes_user ON stock_notes(user_id)',
+  `DO $$
+  BEGIN
+    IF EXISTS (
+      SELECT 1 FROM pg_constraint
+      WHERE conname = 'stock_notes_pkey'
+        AND array_length(conkey, 1) = 1
+    ) THEN
+      ALTER TABLE stock_notes DROP CONSTRAINT stock_notes_pkey;
+      ALTER TABLE stock_notes ADD PRIMARY KEY (user_id, symbol);
+    END IF;
+    IF EXISTS (
+      SELECT 1 FROM pg_constraint WHERE conname = 'watchlists_name_key'
+    ) THEN
+      ALTER TABLE watchlists DROP CONSTRAINT watchlists_name_key;
+    END IF;
+  END $$`,
+  'CREATE UNIQUE INDEX IF NOT EXISTS idx_watchlists_user_name ON watchlists(user_id, name)',
   `CREATE TABLE IF NOT EXISTS portfolio_snapshots (
     user_id TEXT NOT NULL DEFAULT 'default',
     snap_date TEXT NOT NULL,
@@ -440,12 +461,14 @@ function createSqliteDb() {
         );`);
 
         db.run(`CREATE TABLE IF NOT EXISTS stock_notes (
-          symbol TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL DEFAULT 'default',
+          symbol TEXT NOT NULL,
           thesis TEXT DEFAULT '',
           risks TEXT DEFAULT '',
           target_price REAL,
           checklist TEXT DEFAULT '[]',
-          updated_at TEXT
+          updated_at TEXT,
+          PRIMARY KEY (user_id, symbol)
         );`);
 
         db.run(`CREATE TABLE IF NOT EXISTS assets (
@@ -521,8 +544,10 @@ function createSqliteDb() {
 
         db.run(`CREATE TABLE IF NOT EXISTS watchlists (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
-          name TEXT UNIQUE NOT NULL,
-          created_at TEXT
+          user_id TEXT NOT NULL DEFAULT 'default',
+          name TEXT NOT NULL,
+          created_at TEXT,
+          UNIQUE (user_id, name)
         );`);
 
         db.run(`CREATE TABLE IF NOT EXISTS watchlist_items (

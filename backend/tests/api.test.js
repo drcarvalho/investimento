@@ -516,3 +516,115 @@ test('GET /api/investments/history returns valid portfolio snapshots schema', as
   assert.ok(Array.isArray(body.snapshots));
   assert.equal(typeof body.count, 'number');
 });
+
+test('Multi-user isolation separates investments, notes (same ticker) and watchlists (same name)', async () => {
+  const crypto = require('crypto');
+  const prevSecret = process.env.SUPABASE_JWT_SECRET;
+  const prevRequire = process.env.REQUIRE_USER_AUTH;
+  const secret = 'isolation-test-secret-key';
+  process.env.SUPABASE_JWT_SECRET = secret;
+  process.env.REQUIRE_USER_AUTH = 'true';
+
+  const signToken = (sub, email) => {
+    const b64u = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+    const head = b64u({ alg: 'HS256', typ: 'JWT' });
+    const payload = b64u({ sub, email, role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 3600 });
+    const sig = crypto.createHmac('sha256', secret).update(`${head}.${payload}`).digest('base64url');
+    return `${head}.${payload}.${sig}`;
+  };
+
+  const tokenA = signToken('user-alpha', 'alpha@example.com');
+  const tokenB = signToken('user-beta', 'beta@example.com');
+
+  try {
+    // 1. Anonymous request blocked when REQUIRE_USER_AUTH=true
+    const anonRes = await fetch(`${baseUrl}/api/investments`);
+    assert.equal(anonRes.status, 401);
+
+    // 2. Both users can save independent notes for PETR4 without overwriting each other
+    const putA = await fetch(`${baseUrl}/api/notes/PETR4`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+      body: JSON.stringify({ thesis: 'Tese do Alpha', risks: 'Risco A', target_price: 35, checklist: [] }),
+    });
+    assert.equal(putA.status, 200);
+
+    const putB = await fetch(`${baseUrl}/api/notes/PETR4`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+      body: JSON.stringify({ thesis: 'Tese do Beta', risks: 'Risco B', target_price: 42, checklist: [] }),
+    });
+    assert.equal(putB.status, 200);
+
+    const getA = await (await fetch(`${baseUrl}/api/notes/PETR4`, { headers: { Authorization: `Bearer ${tokenA}` } })).json();
+    const getB = await (await fetch(`${baseUrl}/api/notes/PETR4`, { headers: { Authorization: `Bearer ${tokenB}` } })).json();
+    assert.equal(getA.thesis, 'Tese do Alpha');
+    assert.equal(getB.thesis, 'Tese do Beta');
+
+    // 3. Both users can create a watchlist with the exact same name
+    const wlA = await fetch(`${baseUrl}/api/watchlists`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+      body: JSON.stringify({ name: 'Dividendos Top' }),
+    });
+    assert.equal(wlA.status, 201);
+
+    const wlB = await fetch(`${baseUrl}/api/watchlists`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+      body: JSON.stringify({ name: 'Dividendos Top' }),
+    });
+    assert.equal(wlB.status, 201);
+
+    // 4. User B cannot delete User A's investment
+    const invA = await (
+      await fetch(`${baseUrl}/api/investments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+        body: JSON.stringify({ symbol: 'VALE3', quantity: 10, avg_price: 60 }),
+      })
+    ).json();
+    assert.ok(invA.id);
+
+    const delByB = await fetch(`${baseUrl}/api/investments/${invA.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${tokenB}` },
+    });
+    assert.equal(delByB.status, 404);
+  } finally {
+    if (prevSecret === undefined) delete process.env.SUPABASE_JWT_SECRET;
+    else process.env.SUPABASE_JWT_SECRET = prevSecret;
+    if (prevRequire === undefined) delete process.env.REQUIRE_USER_AUTH;
+    else process.env.REQUIRE_USER_AUTH = prevRequire;
+  }
+});
+
+test('verifyJwtWithJwk validates RS256 token and cacheStore accepts KV_REST_API_* fallback', () => {
+  const crypto = require('crypto');
+  const { verifyJwtWithJwk } = require('../src/middleware/auth');
+  const { isDistributedCacheEnabled } = require('../src/services/cacheStore');
+
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = publicKey.export({ format: 'jwk' });
+  const b64u = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const head = b64u({ alg: 'RS256', typ: 'JWT', kid: 'k1' });
+  const payload = b64u({ sub: 'neon-user-1', email: 'neon@example.com', exp: Math.floor(Date.now() / 1000) + 3600 });
+  const sig = crypto.sign('sha256', Buffer.from(`${head}.${payload}`), privateKey).toString('base64url');
+
+  const user = verifyJwtWithJwk(`${head}.${payload}.${sig}`, jwk);
+  assert.equal(user.id, 'neon-user-1');
+  assert.equal(user.email, 'neon@example.com');
+
+  const prevUrl = process.env.KV_REST_API_URL;
+  const prevTok = process.env.KV_REST_API_TOKEN;
+  try {
+    process.env.KV_REST_API_URL = 'https://example.upstash.io';
+    process.env.KV_REST_API_TOKEN = 'test-token';
+    assert.equal(isDistributedCacheEnabled(), true);
+  } finally {
+    if (prevUrl === undefined) delete process.env.KV_REST_API_URL;
+    else process.env.KV_REST_API_URL = prevUrl;
+    if (prevTok === undefined) delete process.env.KV_REST_API_TOKEN;
+    else process.env.KV_REST_API_TOKEN = prevTok;
+  }
+});

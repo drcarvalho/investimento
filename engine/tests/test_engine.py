@@ -439,6 +439,34 @@ class EngineTests(unittest.TestCase):
                 conn.close()
 
 
+
+    def test_target_price_alerts_isolated_by_user_id(self):
+        from engine.bot.target_alerts import check_target_price_alerts
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            conn = get_connection(Path(tmpdir) / "alerts_user.db")
+            try:
+                conn.execute(
+                    "INSERT INTO assets (symbol, name, asset_type, price) VALUES ('ITUB4', 'Itau', 'stock', 30.0)"
+                )
+                conn.execute(
+                    "INSERT INTO assets (symbol, name, asset_type, price) VALUES ('BBAS3', 'Banco do Brasil', 'stock', 25.0)"
+                )
+                conn.execute(
+                    "INSERT INTO stock_notes (user_id, symbol, thesis, target_price) VALUES ('default', 'ITUB4', 'Alvo default', 32.0)"
+                )
+                conn.execute(
+                    "INSERT INTO stock_notes (user_id, symbol, thesis, target_price) VALUES ('other-user', 'BBAS3', 'Alvo outro', 28.0)"
+                )
+                conn.commit()
+                default_alerts = check_target_price_alerts(conn, user_id="default")
+                other_alerts = check_target_price_alerts(conn, user_id="other-user")
+                self.assertEqual([a["symbol"] for a in default_alerts], ["ITUB4"])
+                self.assertEqual([a["symbol"] for a in other_alerts], ["BBAS3"])
+            finally:
+                conn.close()
+
+
 if __name__ == "__main__":
     unittest.main()
 
