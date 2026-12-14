@@ -3,6 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { BarChartIcon, BookOpenIcon, InfoIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import { apiFetch } from '../api';
+import {
+  HORIZON_OPTIONS,
+  PORTFOLIO_PRESETS,
+  simulatePortfolio,
+} from '../utils/portfolioSimulator';
 
 function fmt(v, dec = 2) {
   if (v === null || v === undefined || isNaN(v)) return '—';
@@ -64,9 +69,157 @@ function ScenarioBar({ bear, base, bull, label }) {
   );
 }
 
+function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
+  const [capitalInput, setCapitalInput] = React.useState('10000');
+  const [presetId, setPresetId] = React.useState('3y_aggressive');
+  const [months, setMonths] = React.useState(36);
+  const [selicInput, setSelicInput] = React.useState(String(initialSelic));
+
+  React.useEffect(() => {
+    if (initialSelic && Number.isFinite(Number(initialSelic))) {
+      setSelicInput(String(Number(initialSelic).toFixed(2)));
+    }
+  }, [initialSelic]);
+
+  const activePreset = PORTFOLIO_PRESETS.find((p) => p.id === presetId) || PORTFOLIO_PRESETS[0];
+
+  const selectPreset = (preset) => {
+    setPresetId(preset.id);
+    setMonths(preset.defaultHorizonMonths);
+  };
+
+  const sim = React.useMemo(
+    () =>
+      simulatePortfolio({
+        capital: Number(capitalInput) || 0,
+        rfWeight: activePreset.rfWeight,
+        selicAnnualPct: Number(selicInput) || 0,
+        months,
+        assets,
+        topCount: activePreset.topCount,
+      }),
+    [capitalInput, activePreset, selicInput, months, assets]
+  );
+
+  const fmtBrl = (v) =>
+    `R$ ${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  return (
+    <div className="card" style={{ padding: '1.2rem 1.4rem', marginBottom: '1.2rem', borderTop: '3px solid var(--brand)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.8rem', marginBottom: '0.9rem' }}>
+        <div>
+          <span className="page-eyebrow">Simulador Educativo de Carteira</span>
+          <h2 style={{ margin: '0.15rem 0 0.2rem', fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            Simulador de Aporte (ex.: R$ 10.000)
+          </h2>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            Combina Renda Fixa (Selic/CDI) com as ações mais bem ranqueadas pelo motor quantitativo.
+          </p>
+        </div>
+      </div>
+
+      {/* Presets */}
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+        {PORTFOLIO_PRESETS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            className={`btn ${presetId === p.id ? 'btn-primary' : 'btn-ghost'}`}
+            style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
+            onClick={() => selectPreset(p)}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Controls */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+          Valor inicial (R$)
+          <input
+            type="number"
+            min="100"
+            step="500"
+            value={capitalInput}
+            onChange={(e) => setCapitalInput(e.target.value)}
+            className="field-input mono"
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+          Taxa Renda Fixa (% a.a.)
+          <input
+            type="number"
+            min="0"
+            max="30"
+            step="0.25"
+            value={selicInput}
+            onChange={(e) => setSelicInput(e.target.value)}
+            className="field-input mono"
+          />
+        </label>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+          Horizonte
+          <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+            {HORIZON_OPTIONS.map((h) => (
+              <button
+                key={h.months}
+                type="button"
+                className={`btn ${months === h.months ? 'btn-primary' : 'btn-ghost'}`}
+                style={{ fontSize: '0.75rem', padding: '0.35rem 0.6rem' }}
+                onClick={() => setMonths(h.months)}
+              >
+                {h.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Scenario summary cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '0.75rem', marginBottom: '0.9rem' }}>
+        {[
+          { key: 'bear', title: 'Pessimista (Bear)', color: '#f43f5e' },
+          { key: 'base', title: 'Base (Neutro)', color: '#0f766e' },
+          { key: 'bull', title: 'Otimista (Bull)', color: '#10b981' },
+        ].map(({ key, title, color }) => {
+          const item = sim.scenarios[key];
+          return (
+            <div key={key} style={{ padding: '0.75rem 0.9rem', background: 'var(--bg-surface-subtle)', borderRadius: 8, borderLeft: `3px solid ${color}` }}>
+              <div style={{ fontSize: '0.68rem', fontWeight: 700, color, textTransform: 'uppercase' }}>{title}</div>
+              <div className="num" style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.15rem' }}>
+                {fmtBrl(item.finalValue)}
+              </div>
+              <div className="num" style={{ fontSize: '0.76rem', color, fontWeight: 700 }}>
+                {item.gain >= 0 ? '+' : ''}{fmtBrl(item.gain)} ({item.returnPct >= 0 ? '+' : ''}{fmt(item.returnPct, 1)}%)
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Allocation pills */}
+      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+        <strong>Divisão aplicada:</strong>
+        {sim.rfWeightPct > 0 && (
+          <span className="pill pill-neutral num">
+            Renda Fixa ({sim.rfWeightPct}%): {fmtBrl(sim.rfPrincipal)}
+          </span>
+        )}
+        {sim.allocations.map((a) => (
+          <span key={a.symbol} className="pill pill-brand num">
+            {a.symbol}: {fmtBrl(a.amount)}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Projecoes() {
   const navigate = useNavigate();
   const [data, setData] = React.useState(null);
+  const [selicMacro, setSelicMacro] = React.useState(12);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
   const [expanded, setExpanded] = React.useState(null);
@@ -75,15 +228,23 @@ function Projecoes() {
   React.useEffect(() => {
     setLoading(true);
     setError(null);
-    apiFetch('/api/intelligence/projections')
-      .then((d) => {
-        setData(d);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
+    Promise.allSettled([
+      apiFetch('/api/intelligence/projections'),
+      apiFetch('/api/macro'),
+    ]).then(([projRes, macroRes]) => {
+      if (projRes.status === 'fulfilled') {
+        setData(projRes.value);
+      } else {
+        setError(projRes.reason?.message || 'Erro ao carregar projeções');
+      }
+      if (macroRes.status === 'fulfilled') {
+        const selicItem = (macroRes.value?.indicators || []).find((i) => i.key === 'selic');
+        if (selicItem && Number.isFinite(Number(selicItem.value))) {
+          setSelicMacro(Number(selicItem.value));
+        }
+      }
+      setLoading(false);
+    });
   }, []);
 
   const assets = data?.assets || [];
@@ -131,7 +292,7 @@ function Projecoes() {
               • Graham: VI = √(22,5 × LPA × VPA) — onde LPA = Preço ÷ P/L e VPA = Preço ÷ P/VP<br />
               • Bazin: Preço Teto = (DY% × Preço ÷ 100) ÷ 0,06<br />
               • Crescimento: ROE × (1 − payout ratio), composto no período<br />
-              • Risco: desconto de 5–15% a.a. por endividamento elevado (Dív/EBITDA {'>'} 2,5x)
+              • Risco (Bear): estresse sistêmico de mercado (-18% × √t) + desconto de 5–15% a.a. por endividamento (Dív/EBITDA {'>'} 2,5x) e prejuízo
             </div>
           </div>
         )}
@@ -152,7 +313,9 @@ function Projecoes() {
           Nenhum ativo disponível para projeção no momento.
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+        <>
+          <PortfolioAllocationSimulator assets={assets} initialSelic={selicMacro} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
           {assets.map((item, idx) => {
             const proj = item.projections;
             if (!proj) return null;
@@ -281,7 +444,8 @@ function Projecoes() {
               </div>
             );
           })}
-        </div>
+          </div>
+        </>
       )}
 
       {/* Footer disclaimer */}

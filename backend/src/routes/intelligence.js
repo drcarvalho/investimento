@@ -8,6 +8,7 @@ const staticIndicators = require('../data/indicators-static.json');
 const { getFullStockList, getFundsList } = require('../services/brapi');
 const { normalizeTicker } = require('../utils/validation');
 const { withTimeout } = require('../utils/async');
+const { buildProjections } = require('../utils/projections');
 const { timingSafeEqualStr, isLoopbackIp } = require('../middleware/security');
 
 let engineRunning = false;
@@ -575,155 +576,7 @@ function buildLearningPoints(r, st) {
 // Projection engine — deterministic fundamental-based scenarios
 // ─────────────────────────────────────────────────────────────
 
-/**
- * Calculates Graham Intrinsic Value: VI = √(22.5 × LPA × VPA)
- * LPA = price / P/L ; VPA = price / P/VP
- */
-function calcGraham(price, pl, pvp) {
-  if (!price || !pl || pl <= 0 || !pvp || pvp <= 0) return null;
-  const lpa = price / pl;
-  const vpa = price / pvp;
-  const vi = Math.sqrt(22.5 * lpa * vpa);
-  return Number(vi.toFixed(2));
-}
-
-/**
- * Calculates Bazin Price Ceiling: Preço Teto = (DY% / 100 × price) / 0.06
- */
-function calcBazin(price, dy) {
-  if (!price || !dy || dy <= 0) return null;
-  const annualDiv = (dy / 100) * price;
-  return Number((annualDiv / 0.06).toFixed(2));
-}
-
-/**
- * Builds 3-scenario projections for 3M / 6M / 1Y horizons.
- *
- * Methodology (fully transparent):
- * 1. Graham Fair Value → target for P/L and P/VP reversion
- * 2. Bazin Fair Value → target for income-based valuation
- * 3. ROE-based equity growth → compounds book value over time
- * 4. DY contribution → total return including dividends
- * 5. Debt risk discount → higher leverage = wider bear range
- *
- * Scenarios:
- * - Bull (otimista): full reversion to fair value + growth premium
- * - Base (neutro):   partial reversion + organic growth only
- * - Bear (pessimista): no reversion + macro/debt risk haircut
- */
-function buildProjections(price, metrics, st) {
-  if (!price || price <= 0) return null;
-
-  const val = st?.valuation || {};
-  const rent = st?.rentabilidade || {};
-  const endiv = st?.endividamento || {};
-
-  const pl = metrics?.pl ?? val.pl;
-  const pvp = metrics?.pvp ?? val.pvp;
-  const dy = metrics?.dy ?? val.dividendYield ?? 0;
-  const roe = metrics?.roe ?? rent.roe ?? 0;
-  const divEbitda = metrics?.dividaLiquidaEbitda ?? endiv.dividaLiquidaEbitda;
-
-  // 1. Fair values
-  const graham = calcGraham(price, pl, pvp);
-  const bazin = calcBazin(price, dy);
-
-  // 2. Upside/downside to fair values (keep explicit 0 upside as valid target)
-  const grahamUpside = graham != null ? (graham - price) / price : null;
-  const bazinUpside = bazin != null ? (bazin - price) / price : null;
-  const fairTargets = [grahamUpside, bazinUpside].filter((v) => v !== null);
-  const avgFairUpside = fairTargets.length > 0
-    ? fairTargets.reduce((a, b) => a + b, 0) / fairTargets.length
-    : 0;
-
-  // 3. Organic growth rate from ROE (equity compounds)
-  const annualGrowth = roe > 0 ? (roe / 100) * (1 - (dy > 0 ? Math.min(dy / roe, 0.8) : 0.3)) : 0;
-
-  // 4. Dividend contribution to total return
-  const annualDivReturn = dy / 100;
-
-  // 5. Risk factor from leverage (exempt financial/banking sector where Net Debt/EBITDA does not apply)
-  const sectorLower = String(st?.sector || '').toLowerCase();
-  const isFinancialSector = /financeir|banco|seguro|previd|intermedi/.test(sectorLower);
-  let debtRisk = 0;
-  if (!isFinancialSector && divEbitda != null) {
-    if (divEbitda > 4) debtRisk = 0.15;
-    else if (divEbitda > 3) debtRisk = 0.10;
-    else if (divEbitda > 2.5) debtRisk = 0.05;
-  }
-  // Negative P/L means company is losing money — extra risk
-  const earningsRisk = (pl != null && pl < 0) ? 0.15 : 0;
-  const totalRisk = debtRisk + earningsRisk;
-
-  // 6. Build scenarios for each horizon
-  const horizons = [
-    { label: '3 meses', months: 3 },
-    { label: '6 meses', months: 6 },
-    { label: '1 ano', months: 12 },
-  ];
-
-  const scenarios = horizons.map((h) => {
-    const t = h.months / 12; // fraction of year
-
-    // Organic equity growth contribution (compounded)
-    const organicGrowth = Math.pow(1 + annualGrowth, t) - 1;
-    // Dividend income accumulated (simple, not reinvested)
-    const divIncome = annualDivReturn * t;
-    // Fair value reversion: assumes partial convergence over time
-    // 3M → 20% reversion, 6M → 45%, 1Y → 75%
-    const reversionFactor = h.months === 3 ? 0.20 : h.months === 6 ? 0.45 : 0.75;
-    const reversionReturn = avgFairUpside * reversionFactor;
-
-    // Bull: full positive reversion (no extra penalty if overvalued) + organic + dividend + momentum
-    const rawBull = Math.max(0, reversionReturn) + organicGrowth + divIncome + (organicGrowth * 0.3);
-    // Base: half reversion + organic + dividend
-    const rawBase = (reversionReturn * 0.5) + organicGrowth + divIncome;
-    // Bear: no positive reversion + downside reversion pressure + risk discount + partial dividends
-    const rawBear = -totalRisk * t - (avgFairUpside < 0 ? Math.abs(reversionReturn) * 0.75 : 0) + (divIncome * 0.5);
-
-    // Clamp to reasonable bounds (-60% to +120% per period) and guarantee monotonic bull >= base >= bear
-    const clamp = (v) => Math.max(-0.60, Math.min(1.20, v));
-    const base = clamp(rawBase);
-    const bull = Math.max(base, clamp(rawBull));
-    const bear = Math.min(base, clamp(rawBear));
-
-    return {
-      horizon: h.label,
-      months: h.months,
-      bull: {
-        returnPct: Number((bull * 100).toFixed(1)),
-        price: Number((price * (1 + bull)).toFixed(2)),
-      },
-      base: {
-        returnPct: Number((base * 100).toFixed(1)),
-        price: Number((price * (1 + base)).toFixed(2)),
-      },
-      bear: {
-        returnPct: Number((bear * 100).toFixed(1)),
-        price: Number((price * (1 + bear)).toFixed(2)),
-      },
-    };
-  });
-
-  // Build methodology transparency
-  const methods = [];
-  if (graham) methods.push(`Graham (VI = √(22,5 × LPA × VPA)) → R$ ${graham.toFixed(2)}`);
-  if (bazin) methods.push(`Bazin (Preço Teto = Div. Anual ÷ 6%) → R$ ${bazin.toFixed(2)}`);
-  if (roe > 0) methods.push(`Crescimento orgânico via ROE de ${roe}% (retendo ${((1 - (dy > 0 ? Math.min(dy / roe, 0.8) : 0.3)) * 100).toFixed(0)}% dos lucros)`);
-  if (dy > 0) methods.push(`Dividendos projetados: ${dy}% a.a.`);
-  if (totalRisk > 0) methods.push(`Desconto de risco: ${(totalRisk * 100).toFixed(0)}% a.a. (alavancagem${earningsRisk > 0 ? ' + prejuízo' : ''})`);
-
-  return {
-    currentPrice: price,
-    fairValue: {
-      graham,
-      bazin,
-      avgUpside: Number((avgFairUpside * 100).toFixed(1)),
-    },
-    scenarios,
-    methodology: methods,
-  };
-}
+// Imported from ../utils/projections.js
 
 // GET /api/intelligence/projections — Fundamental-based price projections
 router.get('/projections', async (req, res) => {
@@ -812,7 +665,7 @@ router.get('/projections', async (req, res) => {
         'Risco: desconto proporcional ao endividamento (Dív.Líq/EBITDA) e prejuízo operacional.',
         'Cenário otimista: reversão plena ao valor justo + crescimento + dividendos.',
         'Cenário base: reversão parcial + crescimento orgânico + dividendos.',
-        'Cenário pessimista: sem reversão positiva + desconto de risco + apenas parte dos dividendos.',
+        'Cenário pessimista: estresse sistêmico de mercado (-18% × √t), sem reversão positiva, mais desconto de risco e apenas metade dos dividendos.',
       ],
       disclaimer:
         'Projeções estritamente educativas baseadas em modelos fundamentalistas clássicos (Graham, Bazin) e indicadores públicos. ' +
