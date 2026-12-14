@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SearchIcon, StarIcon, ChevronRightIcon } from '../components/Icons';
 import { useWatchlist } from '../hooks/useWatchlist';
 import { apiFetch } from '../api';
@@ -7,12 +7,20 @@ import StockLogo from '../components/StockLogo';
 
 function Search() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { isStarred, toggle } = useWatchlist();
-  const [query, setQuery] = React.useState('');
+  const [query, setQuery] = React.useState(() => searchParams.get('q') || '');
   const [results, setResults] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
   const [searched, setSearched] = React.useState(false);
   const [error, setError] = React.useState(null);
+
+  React.useEffect(() => {
+    const paramQ = searchParams.get('q') || '';
+    if (paramQ && paramQ !== query) {
+      setQuery(paramQ);
+    }
+  }, [searchParams]);
 
   React.useEffect(() => {
     const q = query.trim();
@@ -20,7 +28,11 @@ function Search() {
       setResults([]);
       setSearched(false);
       setError(null);
+      if (searchParams.has('q')) setSearchParams({}, { replace: true });
       return;
+    }
+    if (searchParams.get('q') !== q) {
+      setSearchParams({ q }, { replace: true });
     }
     const controller = new AbortController();
     setLoading(true);

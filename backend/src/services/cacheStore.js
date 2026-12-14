@@ -48,8 +48,36 @@ async function distributedSet(key, data, ttlMs) {
   }
 }
 
+async function distributedRateLimitCheck(bucketKey, max, windowMs) {
+  const cfg = getUpstashConfig();
+  if (!cfg) return null;
+  const ttlSec = Math.max(1, Math.ceil((windowMs || 60000) / 1000));
+  try {
+    const res = await fetch(`${cfg.url}/pipeline`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(1500),
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([
+        ['INCR', bucketKey],
+        ['EXPIRE', bucketKey, ttlSec, 'NX'],
+      ]),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const count = Number(json?.[0]?.result);
+    if (!Number.isFinite(count) || count <= 0) return null;
+    return { count, allowed: count <= max, remaining: Math.max(0, max - count) };
+  } catch {
+    return null;
+  }
+}
+
 module.exports = {
   isDistributedCacheEnabled,
   distributedGet,
   distributedSet,
+  distributedRateLimitCheck,
 };

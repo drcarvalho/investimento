@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Any, Callable, TypeVar
@@ -30,6 +32,8 @@ from engine.bot.evaluator import evaluate_recommendations
 from engine.ai_explainer import generate_grounded_summary
 
 T = TypeVar("T")
+_CONN_LOCK = threading.Lock()
+_WARN_LOCK = threading.Lock()
 
 
 def safe_step(label: str, fn: Callable[[], T], default: T, warnings: list[str]) -> T:
@@ -38,9 +42,20 @@ def safe_step(label: str, fn: Callable[[], T], default: T, warnings: list[str]) 
         return fn()
     except Exception as exc:  # pragma: no cover - defensive isolation for external APIs
         msg = f"{label}: {type(exc).__name__}: {exc}"
-        warnings.append(msg)
+        with _WARN_LOCK:
+            warnings.append(msg)
         print(f"    [AVISO] Falha isolada em {msg}. Continuando com dados locais...")
         return default
+
+
+def run_stage_isolated(label: str, fn: Callable[[Any], T], default: T, warnings: list[str]) -> T:
+    """Execute a collector with its own DB connection so parallel threads never share sqlite/psycopg handles."""
+    with _CONN_LOCK:
+        worker_conn = get_connection()
+    try:
+        return safe_step(label, lambda: fn(worker_conn), default, warnings)
+    finally:
+        worker_conn.close()
 
 
 def main() -> int:
@@ -62,42 +77,61 @@ def main() -> int:
     try:
         macro: list[dict[str, Any]] = []
         if not args.skip_network:
-            print("1/6 Sincronizando macro (Banco Central SGS)...")
-            macro = safe_step("BCB SGS", lambda: sync_bcb_macro(conn), [], warnings)
+            print("1-2/6 Sincronizando macro (BCB SGS) e cotações B3 (brapi.dev) em paralelo...")
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                macro_future = pool.submit(run_stage_isolated, "BCB SGS", sync_bcb_macro, [], warnings)
+                brapi_future = pool.submit(
+                    run_stage_isolated,
+                    "brapi.dev",
+                    sync_brapi_assets,
+                    {"stocks": 0, "fiis": 0, "etfs": 0, "detailed": 0},
+                    warnings,
+                )
+                macro = macro_future.result()
+                counts = brapi_future.result()
             print(f"    -> {len(macro)} indicadores macro atualizados.")
-
-            print("2/6 Sincronizando Acoes, FIIs, ETFs e Dividendos (brapi.dev)...")
-            counts = safe_step(
-                "brapi.dev",
-                lambda: sync_brapi_assets(conn),
-                {"stocks": 0, "fiis": 0, "etfs": 0, "detailed": 0},
-                warnings,
-            )
             print(
                 f"    -> Acoes: {counts['stocks']}, FIIs: {counts['fiis']}, "
                 f"ETFs: {counts['etfs']}, Detalhadas+Dividendos: {counts['detailed']}"
             )
 
-            if not args.skip_cvm_fiis:
-                print("3/6 Sincronizando Informe Mensal de FIIs da CVM (DY & P/VP reais)...")
-                fii_count = safe_step("CVM FIIs", lambda: sync_cvm_fiis(conn), 0, warnings)
-                print(f"    -> {fii_count} FIIs enriquecidos com dados oficiais da CVM.")
+            # CVM collectors depend on assets table from step 2, but are mutually independent
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                fii_future = (
+                    pool.submit(run_stage_isolated, "CVM FIIs", sync_cvm_fiis, 0, warnings)
+                    if not args.skip_cvm_fiis
+                    else None
+                )
+                events_future = (
+                    pool.submit(run_stage_isolated, "CVM IPE", sync_cvm_events, 0, warnings)
+                    if (args.with_cvm or args.with_events)
+                    else None
+                )
+                dfp_future = None
+                itr_future = None
+                if args.with_history:
+                    dfp_future = pool.submit(
+                        run_stage_isolated,
+                        "CVM DFP History",
+                        lambda c: sync_cvm_dfp_history(c, years=args.history_years),
+                        0,
+                        warnings,
+                    )
+                    itr_future = pool.submit(run_stage_isolated, "CVM ITR", sync_cvm_itr, 0, warnings)
+                elif args.with_cvm:
+                    dfp_future = pool.submit(run_stage_isolated, "CVM DFP", sync_cvm_dfp, 0, warnings)
+                    itr_future = pool.submit(run_stage_isolated, "CVM ITR", sync_cvm_itr, 0, warnings)
 
-            if args.with_history:
-                print(f"3b/6 Baixando historico de {args.history_years} anos de balancos anuais da CVM (DFP)...")
-                hist_count = safe_step("CVM DFP History", lambda: sync_cvm_dfp_history(conn, years=args.history_years), 0, warnings)
-                itr_count = safe_step("CVM ITR", lambda: sync_cvm_itr(conn), 0, warnings)
-                print(f"    -> CVM DFP ({args.history_years}A): {hist_count} registros | CVM ITR: {itr_count} empresas.")
-            elif args.with_cvm:
-                print("3b/6 Baixando DFP anual + ITR trimestral da CVM...")
-                dfp_count = safe_step("CVM DFP", lambda: sync_cvm_dfp(conn), 0, warnings)
-                itr_count = safe_step("CVM ITR", lambda: sync_cvm_itr(conn), 0, warnings)
-                print(f"    -> CVM DFP: {dfp_count} empresas | CVM ITR: {itr_count} empresas.")
-
-            if args.with_cvm or args.with_events:
-                print("3c/6 Baixando Fatos Relevantes e Comunicados da CVM (IPE)...")
-                ev_count = safe_step("CVM IPE", lambda: sync_cvm_events(conn), 0, warnings)
-                print(f"    -> CVM IPE: {ev_count} comunicados oficiais sincronizados.")
+                if fii_future is not None:
+                    fii_count = fii_future.result()
+                    print(f"3/6 CVM FIIs -> {fii_count} FIIs enriquecidos com dados oficiais da CVM.")
+                if dfp_future is not None and itr_future is not None:
+                    dfp_count = dfp_future.result()
+                    itr_count = itr_future.result()
+                    print(f"3b/6 CVM DFP/ITR -> DFP: {dfp_count} | ITR: {itr_count} registros.")
+                if events_future is not None:
+                    ev_count = events_future.result()
+                    print(f"3c/6 CVM IPE -> {ev_count} comunicados oficiais sincronizados.")
 
         print("4/6 Executando motor quantitativo e comparacao setorial...")
         rankings = run_quantitative_analysis(conn)

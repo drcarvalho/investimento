@@ -628,3 +628,110 @@ test('verifyJwtWithJwk validates RS256 token and cacheStore accepts KV_REST_API_
     else process.env.KV_REST_API_TOKEN = prevTok;
   }
 });
+
+test('GET /api/openapi.json returns OpenAPI 3.1 specification with core paths', async () => {
+  const res = await fetch(`${baseUrl}/api/openapi.json`);
+  assert.equal(res.status, 200);
+  const spec = await res.json();
+  assert.equal(spec.openapi, '3.1.0');
+  assert.ok(spec.paths['/api/health']);
+  assert.ok(spec.paths['/api/indicators']);
+  assert.ok(spec.paths['/api/investments/transactions']);
+});
+
+test('GET /api/indicators and /api/intelligence/rankings support optional limit/offset pagination', async () => {
+  const indRes = await fetch(`${baseUrl}/api/indicators?limit=3&offset=1`);
+  assert.equal(indRes.status, 200);
+  const indBody = await indRes.json();
+  assert.equal(indBody.stocks.length, 3);
+  assert.equal(indBody.pagination.limit, 3);
+  assert.equal(indBody.pagination.offset, 1);
+  assert.ok(indBody.pagination.total >= 4);
+
+  const rkRes = await fetch(`${baseUrl}/api/intelligence/rankings?limit=4&offset=0`);
+  assert.equal(rkRes.status, 200);
+  const rkBody = await rkRes.json();
+  assert.equal(rkBody.rankings.length, 4);
+  assert.equal(rkBody.pagination.limit, 4);
+  assert.equal(rkBody.pagination.hasMore, true);
+});
+
+test('Portfolio transactions handle BUY, SELL with realized PnL, DIVIDEND, and ETF classification', async () => {
+  const buy = await fetch(`${baseUrl}/api/investments/transactions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol: 'BOVA11', tx_type: 'BUY', quantity: 10, price: 120, tx_date: '2026-10-01' }),
+  });
+  assert.equal(buy.status, 201);
+
+  const oversell = await fetch(`${baseUrl}/api/investments/transactions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol: 'BOVA11', tx_type: 'SELL', quantity: 20, price: 130 }),
+  });
+  assert.equal(oversell.status, 400);
+
+  const sell = await fetch(`${baseUrl}/api/investments/transactions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol: 'BOVA11', tx_type: 'SELL', quantity: 4, price: 135, tx_date: '2026-10-05' }),
+  });
+  assert.equal(sell.status, 201);
+  const sellBody = await sell.json();
+  assert.equal(sellBody.realized_pnl, 60);
+
+  const divTx = await fetch(`${baseUrl}/api/investments/transactions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol: 'BOVA11', tx_type: 'DIVIDEND', quantity: 1, price: 25.5 }),
+  });
+  assert.equal(divTx.status, 201);
+
+  const summaryRes = await fetch(`${baseUrl}/api/investments/summary`);
+  assert.equal(summaryRes.status, 200);
+  const summary = await summaryRes.json();
+  const bova = summary.positions.find((p) => p.symbol === 'BOVA11');
+  assert.ok(bova);
+  assert.equal(bova.quantity, 6);
+  assert.equal(bova.asset_type, 'etf');
+  assert.ok(Array.isArray(summary.byClass) && summary.byClass.some((c) => c.assetType === 'etf'));
+
+  const txListRes = await fetch(`${baseUrl}/api/investments/transactions`);
+  assert.equal(txListRes.status, 200);
+  const txList = await txListRes.json();
+  assert.ok(txList.count >= 3);
+});
+
+test('Multi-user default watchlist is marked isDefault and protected from deletion', async () => {
+  const crypto = require('crypto');
+  const prevSecret = process.env.SUPABASE_JWT_SECRET;
+  const prevRequire = process.env.REQUIRE_USER_AUTH;
+  const secret = 'default-list-protect-secret';
+  process.env.SUPABASE_JWT_SECRET = secret;
+  process.env.REQUIRE_USER_AUTH = 'true';
+
+  const b64u = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const head = b64u({ alg: 'HS256', typ: 'JWT' });
+  const payload = b64u({ sub: 'user-wl-guard', email: 'wl@example.com', exp: Math.floor(Date.now() / 1000) + 3600 });
+  const sig = crypto.createHmac('sha256', secret).update(`${head}.${payload}`).digest('base64url');
+  const token = `${head}.${payload}.${sig}`;
+
+  try {
+    const listsRes = await fetch(`${baseUrl}/api/watchlists`, { headers: { Authorization: `Bearer ${token}` } });
+    assert.equal(listsRes.status, 200);
+    const lists = await listsRes.json();
+    assert.equal(lists.length, 1);
+    assert.equal(lists[0].isDefault, true);
+
+    const delRes = await fetch(`${baseUrl}/api/watchlists/${lists[0].id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(delRes.status, 400);
+  } finally {
+    if (prevSecret === undefined) delete process.env.SUPABASE_JWT_SECRET;
+    else process.env.SUPABASE_JWT_SECRET = prevSecret;
+    if (prevRequire === undefined) delete process.env.REQUIRE_USER_AUTH;
+    else process.env.REQUIRE_USER_AUTH = prevRequire;
+  }
+});

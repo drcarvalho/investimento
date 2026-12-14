@@ -8,11 +8,15 @@ import {
   ScaleIcon,
   StarIcon,
   ShieldCheckIcon,
+  SearchIcon,
+  XIcon,
+  WalletIcon,
 } from '../components/Icons';
 import { useWatchlist } from '../hooks/useWatchlist';
 import { useRecentStocks } from '../hooks/useRecentStocks';
 import { apiFetch } from '../api';
 import { fmtNum } from '../utils/format';
+import { sanitizeTicker } from '../utils/security';
 import HomeMacroStrip from '../components/HomeMacroStrip';
 import HomeMarketTable from '../components/HomeMarketTable';
 import { getB3SessionStatus } from '../utils/marketHours';
@@ -93,8 +97,10 @@ function Home() {
   const [marketTab, setMarketTab] = React.useState('acoes');
   const [moverTab, setMoverTab] = React.useState('altas');
   const [stockFilter, setStockFilter] = React.useState('all');
+  const [tableQuery, setTableQuery] = React.useState('');
   const [sortCol, setSortCol] = React.useState('default');
   const [sortDir, setSortDir] = React.useState('desc');
+  const spotlightRef = React.useRef(null);
   const [tableDensity, setTableDensity] = React.useState(() => {
     try {
       return localStorage.getItem('investanalytics_density') === 'comfortable' ? 'comfortable' : 'compact';
@@ -115,12 +121,14 @@ function Home() {
     }
     setError(null);
 
+    const opts = manual ? { bypassCache: true } : {};
+
     Promise.all([
-      apiFetch('/api/market'),
-      apiFetch('/api/rankings'),
-      apiFetch('/api/indicators').catch(() => ({ stocks: [] })),
-      apiFetch('/api/macro').catch(() => ({ indicators: [] })),
-      apiFetch('/api/intelligence/rankings').catch(() => ({ rankings: [] })),
+      apiFetch('/api/market', opts),
+      apiFetch('/api/rankings', opts),
+      apiFetch('/api/indicators', opts).catch(() => ({ stocks: [] })),
+      apiFetch('/api/macro', opts).catch(() => ({ indicators: [] })),
+      apiFetch('/api/intelligence/rankings', opts).catch(() => ({ rankings: [] })),
     ])
       .then(([marketData, rankingsData, indData, macroData, quantData]) => {
         setMarket(marketData);
@@ -141,9 +149,24 @@ function Home() {
   }, []);
 
   React.useEffect(() => {
+    let lastFetchedAt = Date.now();
     fetchAll();
-    const interval = setInterval(() => fetchAll(false), 60000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      lastFetchedAt = Date.now();
+      fetchAll(false);
+    }, 60000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchedAt >= 60000) {
+        lastFetchedAt = Date.now();
+        fetchAll(false);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [fetchAll]);
 
   // Lazy load FIIs / ETFs when user selects those tabs (with retry support on failure)
@@ -213,9 +236,18 @@ function Home() {
     ? SPOTLIGHT_DEFAULT_TICKERS
     : [spotlightSymbol, ...SPOTLIGHT_DEFAULT_TICKERS.slice(0, 3)];
 
-  // Filtered + sorted stocks for Oceans14/UOL main table
-  const visibleStocks = React.useMemo(() => {
+  // Filtered + sorted stocks for main table
+  const filteredStocks = React.useMemo(() => {
     let list = [...allStocks];
+    if (tableQuery.trim()) {
+      const q = tableQuery.trim().toUpperCase();
+      list = list.filter(
+        (s) =>
+          String(s.symbol || '').toUpperCase().includes(q) ||
+          String(s.name || '').toUpperCase().includes(q) ||
+          String(s.sector || '').toUpperCase().includes(q)
+      );
+    }
     if (stockFilter === 'dy') list = list.filter((s) => (s.valuation?.dividendYield ?? 0) >= 6);
     else if (stockFilter === 'pl') list = list.filter((s) => s.valuation?.pl > 0 && s.valuation.pl <= 12);
     else if (stockFilter === 'roe') list = list.filter((s) => (s.rentabilidade?.roe ?? 0) >= 15);
@@ -231,8 +263,31 @@ function Home() {
         return sortDir === 'asc' ? va - vb : vb - va;
       });
     }
-    return list.slice(0, 15);
-  }, [allStocks, stockFilter, sortCol, sortDir]);
+    return list;
+  }, [allStocks, tableQuery, stockFilter, sortCol, sortDir]);
+
+  const visibleStocks = React.useMemo(() => filteredStocks.slice(0, 15), [filteredStocks]);
+
+  const handleSelectSpotlight = React.useCallback((sym) => {
+    setSpotlightSymbol(sym);
+    spotlightRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, []);
+
+  const handleQuickSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = tableQuery.trim();
+    if (!q) return;
+    if (filteredStocks.length === 1) {
+      navigate(`/acoes/${filteredStocks[0].symbol}`);
+      return;
+    }
+    const direct = sanitizeTicker(q);
+    if (direct && stockBySymbol[direct]) {
+      navigate(`/acoes/${direct}`);
+      return;
+    }
+    navigate(`/buscar?q=${encodeURIComponent(q)}`);
+  };
 
   // Top Dividend Yield movers derived from real fundamentals
   const topDyMovers = React.useMemo(
@@ -288,7 +343,16 @@ function Home() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ padding: '0.45rem 0.75rem', fontSize: '0.78rem', gap: '0.4rem' }}
+            onClick={() => navigate('/carteira')}
+          >
+            <WalletIcon size={14} />
+            <span>Minha Carteira</span>
+          </button>
           <button
             type="button"
             className="btn btn-ghost"
@@ -303,6 +367,50 @@ function Home() {
           </button>
         </div>
       </div>
+
+      {/* Inline Quick Search & Popular Tickers Strip */}
+      <form className="home-search-strip" onSubmit={handleQuickSearchSubmit} role="search" aria-label="Filtrar tabela ou abrir ativo da B3">
+        <div className="home-search-box">
+          <span className="home-search-icon" aria-hidden="true">
+            <SearchIcon size={15} />
+          </span>
+          <input
+            type="text"
+            value={tableQuery}
+            onChange={(e) => setTableQuery(e.target.value)}
+            placeholder="Filtrar ou abrir ativo (ex: PETR4, Itaú, Bancos...)"
+            aria-label="Filtrar ações ou buscar ativo por ticker"
+            className="home-search-input"
+          />
+          {tableQuery && (
+            <button
+              type="button"
+              className="home-search-clear"
+              onClick={() => setTableQuery('')}
+              aria-label="Limpar busca"
+              title="Limpar busca"
+            >
+              <XIcon size={14} />
+            </button>
+          )}
+        </div>
+        <div className="home-quick-tickers">
+          <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-subtle)', marginRight: '0.15rem' }}>
+            Populares:
+          </span>
+          {['PETR4', 'VALE3', 'ITUB4', 'WEGE3', 'MXRF11'].map((sym) => (
+            <button
+              key={sym}
+              type="button"
+              className="chip-btn mono"
+              style={{ padding: '0.2rem 0.54rem', fontSize: '0.72rem' }}
+              onClick={() => navigate(`/acoes/${sym}`)}
+            >
+              {sym}
+            </button>
+          ))}
+        </div>
+      </form>
 
       {/* ADVFN-style Recently Viewed Quotes Strip */}
       {recentStocks.length > 0 && (
@@ -358,7 +466,7 @@ function Home() {
         {/* LEFT COLUMN: TradingView Spotlight Chart + Oceans14/UOL/ADVFN Tabbed Market Table */}
         <div style={{ minWidth: 0 }}>
           {/* TradingView-style Interactive Market Spotlight Chart */}
-          <section className="spotlight-card" aria-label="Gráfico interativo em destaque">
+          <section ref={spotlightRef} className="spotlight-card" aria-label="Gráfico interativo em destaque">
             <div className="spotlight-topbar">
               <div className="spotlight-tickers" role="group" aria-label="Selecionar ativo para o gráfico">
                 {spotlightTickers.map((sym) => {
@@ -435,6 +543,10 @@ function Home() {
             loading={loading}
             allStocks={allStocks}
             visibleStocks={visibleStocks}
+            totalMatchingCount={filteredStocks.length}
+            tableQuery={tableQuery}
+            setTableQuery={setTableQuery}
+            spotlightSymbol={spotlightSymbol}
             stockFilter={stockFilter}
             setStockFilter={setStockFilter}
             tableDensity={tableDensity}
@@ -444,7 +556,7 @@ function Home() {
             sortArrow={sortArrow}
             isStarred={isStarred}
             toggle={toggle}
-            setSpotlightSymbol={setSpotlightSymbol}
+            setSpotlightSymbol={handleSelectSpotlight}
             fetchAll={fetchAll}
             fiis={fiis}
             fiisLoaded={fiisLoaded}

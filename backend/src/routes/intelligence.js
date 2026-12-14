@@ -274,14 +274,33 @@ router.get('/rankings', async (req, res) => {
 
     const deteriorationAlerts = rankings.filter((r) => r.deteriorationFlags.length > 0);
     const sectors = [...new Set(rankings.map((r) => r.sector))].sort();
+    const total = rankings.length;
+    const rawLimit = req.query.limit !== undefined ? parseInt(req.query.limit, 10) : null;
+    const rawOffset = req.query.offset !== undefined ? parseInt(req.query.offset, 10) : 0;
+    const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
+
+    let slicedRankings = rankings;
+    let pagination;
+    if (Number.isInteger(rawLimit) && rawLimit > 0) {
+      const limit = Math.min(rawLimit, 200);
+      slicedRankings = rankings.slice(offset, offset + limit);
+      pagination = {
+        total,
+        limit,
+        offset,
+        hasMore: offset + slicedRankings.length < total,
+      };
+    }
 
     res.json({
-      count: rankings.length,
+      count: slicedRankings.length,
+      totalCount: total,
       sectors,
       updatedAt: rankings[0]?.updatedAt || null,
       disclaimer:
         'Análise quantitativa estritamente informativa baseada em indicadores históricos e cotações públicas. Não constitui recomendação personalizada de compra ou venda nem garantia de rentabilidade.',
-      rankings,
+      ...(pagination ? { pagination } : {}),
+      rankings: slicedRankings,
       deteriorationAlerts,
     });
   } catch (err) {

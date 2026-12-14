@@ -466,6 +466,41 @@ class EngineTests(unittest.TestCase):
             finally:
                 conn.close()
 
+    def test_run_stage_isolated_executes_concurrently_without_locking(self):
+        import os
+        from concurrent.futures import ThreadPoolExecutor
+        from engine.run_daily import run_stage_isolated
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            prev_db = os.environ.get("DB_PATH")
+            os.environ["DB_PATH"] = str(Path(tmpdir) / "parallel.db")
+            try:
+                warnings: list[str] = []
+
+                def stage_ok(worker_conn):
+                    worker_conn.execute(
+                        "INSERT OR REPLACE INTO macro_indicators (key, name, value, unit, ref_date, source, updated_at) "
+                        "VALUES ('test_k', 'Test', 1.0, '%', '2026-10-01', 'UNIT', '2026-10-01')"
+                    )
+                    worker_conn.commit()
+                    return "ok"
+
+                def stage_fail(_worker_conn):
+                    raise TimeoutError("upstream timeout")
+
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    f1 = pool.submit(run_stage_isolated, "StageOK", stage_ok, None, warnings)
+                    f2 = pool.submit(run_stage_isolated, "StageFail", stage_fail, "fallback", warnings)
+                    self.assertEqual(f1.result(), "ok")
+                    self.assertEqual(f2.result(), "fallback")
+                self.assertEqual(len(warnings), 1)
+                self.assertIn("StageFail", warnings[0])
+            finally:
+                if prev_db is None:
+                    os.environ.pop("DB_PATH", None)
+                else:
+                    os.environ["DB_PATH"] = prev_db
+
 
 if __name__ == "__main__":
     unittest.main()

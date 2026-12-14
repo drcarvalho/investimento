@@ -92,16 +92,35 @@ export default function PortfolioImportPanel({ onImported, onClose }) {
             Envie um arquivo <code>.csv</code> ou cole linhas no formato <code>TICKER;QUANTIDADE;PRECO_MEDIO</code> (ex.: <code>PETR4;100;34,50</code>).
           </div>
         </div>
-        <label className="btn btn-ghost" style={{ fontSize: '0.78rem', cursor: 'pointer' }}>
-          Escolher arquivo CSV
-          <input type="file" accept=".csv,.txt" onChange={handleImportFile} style={{ display: 'none' }} />
-        </label>
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ fontSize: '0.78rem' }}
+            onClick={() => setCsvText('PETR4;100;34,50\nITUB4;200;31,20\nMXRF11;150;10,15')}
+          >
+            Usar exemplo
+          </button>
+          <label className="btn btn-ghost" style={{ fontSize: '0.78rem', cursor: 'pointer' }}>
+            Escolher arquivo CSV
+            <input type="file" accept=".csv,.txt" onChange={handleImportFile} style={{ display: 'none' }} />
+          </label>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ fontSize: '0.78rem' }}
+            onClick={onClose}
+          >
+            Fechar
+          </button>
+        </div>
       </div>
       <textarea
         className="field-input mono"
         rows={4}
         value={csvText}
         onChange={(e) => setCsvText(e.target.value)}
+        aria-label="Conteúdo CSV para importar posições"
         placeholder={'PETR4;100;34,50\nITUB4;200;31,20\nMXRF11;150;10,15'}
         style={{ width: '100%', fontSize: '0.8rem', padding: '0.6rem', marginBottom: '0.75rem' }}
       />

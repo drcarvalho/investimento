@@ -3,6 +3,8 @@ import React from 'react';
 const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 export default function PortfolioDividendCalendar({ positions, summary, selicRate, displayBrl }) {
+  const [selectedMonth, setSelectedMonth] = React.useState(null);
+
   const monthly = React.useMemo(() => {
     const arr = new Array(12).fill(0);
     for (const p of positions) {
@@ -18,6 +20,7 @@ export default function PortfolioDividendCalendar({ positions, summary, selicRat
   }, [positions]);
 
   const maxVal = Math.max(...monthly, 1);
+  const activeIdx = selectedMonth ?? new Date().getMonth();
 
   return (
     <div className="card" style={{ padding: '1.25rem 1.35rem', marginBottom: '1.25rem' }}>
@@ -27,36 +30,52 @@ export default function PortfolioDividendCalendar({ positions, summary, selicRat
             Calendário Estimado de Proventos &amp; Benchmark Selic
           </h2>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>
-            FIIs distribuídos mensalmente; ações estimadas em ciclos trimestrais (base DY 12m).
+            FIIs distribuídos mensalmente; ações estimadas em ciclos trimestrais (base DY 12m). Toque ou passe o mouse em um mês.
           </div>
         </div>
-        {selicRate != null && (
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <span className="pill pill-neutral num" style={{ fontSize: '0.74rem' }}>
-              Selic (BCB): {selicRate.toFixed(2).replace('.', ',')}% a.a.
-            </span>
-            {summary.totalProfitLossPct != null && (
-              <span
-                className={`pill num ${summary.totalProfitLossPct >= selicRate ? 'pill-pos' : 'pill-warn'}`}
-                style={{ fontSize: '0.74rem' }}
-              >
-                Carteira vs. Selic: {summary.totalProfitLossPct >= selicRate ? '+' : ''}
-                {(summary.totalProfitLossPct - selicRate).toFixed(2).replace('.', ',')} p.p.
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <span className="pill pill-brand num" style={{ fontSize: '0.74rem' }}>
+            {MONTHS[activeIdx]}: {displayBrl(monthly[activeIdx])}
+          </span>
+          {selicRate != null && (
+            <>
+              <span className="pill pill-neutral num" style={{ fontSize: '0.74rem' }}>
+                Selic (BCB): {selicRate.toFixed(2).replace('.', ',')}% a.a.
               </span>
-            )}
-          </div>
-        )}
+              {summary.totalProfitLossPct != null && (
+                <span
+                  className={`pill num ${summary.totalProfitLossPct >= selicRate ? 'pill-pos' : 'pill-warn'}`}
+                  style={{ fontSize: '0.74rem' }}
+                >
+                  Carteira vs. Selic: {summary.totalProfitLossPct >= selicRate ? '+' : ''}
+                  {(summary.totalProfitLossPct - selicRate).toFixed(2).replace('.', ',')} p.p.
+                </span>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
-      <div className="pf-monthly-bars" aria-label="Projeção mensal de dividendos">
+      <div className="pf-monthly-bars" role="group" aria-label="Projeção mensal de dividendos">
         {MONTHS.map((label, idx) => {
           const val = monthly[idx];
           const pctH = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 4;
+          const isActive = activeIdx === idx;
           return (
-            <div key={label} className="pf-month-col" title={`${label}: ${displayBrl(val)}`}>
+            <button
+              key={label}
+              type="button"
+              className={`pf-month-col ${isActive ? 'active' : ''}`}
+              style={{ border: 'none', background: 'transparent', padding: 0 }}
+              onClick={() => setSelectedMonth(idx)}
+              onMouseEnter={() => setSelectedMonth(idx)}
+              title={`${label}: ${displayBrl(val)}`}
+              aria-label={`${label}: ${displayBrl(val)}`}
+              aria-pressed={isActive}
+            >
               <div className="pf-month-bar" style={{ height: `${pctH}%`, opacity: val > 0 ? 0.88 : 0.2 }} />
               <span className="pf-month-label">{label}</span>
-            </div>
+            </button>
           );
         })}
       </div>

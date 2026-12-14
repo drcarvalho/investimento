@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheckIcon, TrendingDownIcon, BarChartIcon, CheckCircleIcon, RefreshIcon, ScaleIcon, BuildingIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import { showToast } from '../components/Toast';
@@ -247,12 +247,17 @@ function Intelligence() {
           {tab === 'oportunidades' && (
             <div id="intel-panel-oportunidades" role="tabpanel" aria-labelledby="intel-tab-oportunidades" className="tab-panel-animate">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)' }}>Setor:</label>
-                  <select value={sectorFilter} onChange={(e) => setSectorFilter(e.target.value)} className="field-input" style={{ width: 'auto' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <label htmlFor="intel-sector-select" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)' }}>Setor:</label>
+                  <select id="intel-sector-select" value={sectorFilter} onChange={(e) => setSectorFilter(e.target.value)} className="field-input" style={{ width: 'auto' }}>
                     <option value="Todos">Todos os setores</option>
                     {(rankData?.sectors || []).map((sec) => <option key={sec} value={sec}>{sec}</option>)}
                   </select>
+                  {sectorFilter !== 'Todos' && (
+                    <button type="button" className="chip-btn" style={{ padding: '0.2rem 0.55rem', fontSize: '0.72rem' }} onClick={() => setSectorFilter('Todos')}>
+                      Limpar filtro
+                    </button>
+                  )}
                 </div>
                 {rankData?.updatedAt && (
                   <span style={{ fontSize: '0.76rem', color: 'var(--text-subtle)' }}>
@@ -270,17 +275,16 @@ function Intelligence() {
                   {rankings.map((item, idx) => (
                     <div key={item.symbol} className="card" style={{ padding: '1.2rem 1.35rem' }}>
                       <div style={styles.rankTop}>
-                        <div
-                          style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }}
-                          onClick={() => navigate(`/acoes/${item.symbol}`)}
-                        >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                           <span className={`rank-medal ${idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : 'rank-other'}`}>
                             {idx + 1}
                           </span>
                           <StockLogo src={item.logo} symbol={item.symbol} size={40} radius={9} />
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                              <strong style={{ fontSize: '1.05rem', color: 'var(--text-primary)' }}>{item.symbol}</strong>
+                              <Link to={`/acoes/${item.symbol}`} className="ticker-link" style={{ fontSize: '1.05rem' }}>
+                                {item.symbol}
+                              </Link>
                               <span className="pill pill-brand">{item.sector} · #{item.sectorRank} do setor</span>
                               <span className="pill pill-neutral" style={{ fontSize: '0.68rem' }}>{humanSource(item.source)}</span>
                             </div>
@@ -394,7 +398,9 @@ function Intelligence() {
                           <StockLogo src={item.logo} symbol={item.symbol} size={38} radius={6} />
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                              <strong className="mono" style={{ fontSize: '1.02rem', color: 'var(--text-primary)' }}>{item.symbol}</strong>
+                              <Link to={`/acoes/${item.symbol}`} className="ticker-link mono" style={{ fontSize: '1.02rem' }}>
+                                {item.symbol}
+                              </Link>
                               <span className="pill pill-neutral" style={{ fontSize: '0.68rem' }}>{item.sector}</span>
                               <span className="pill pill-brand" style={{ fontSize: '0.68rem' }}>{item.classification}</span>
                             </div>

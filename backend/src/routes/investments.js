@@ -6,6 +6,25 @@ const { getFullStockList, getFundsList } = require('../services/brapi');
 const { normalizeTicker } = require('../utils/validation');
 const { withTimeout } = require('../utils/async');
 
+const ETF_SYMBOLS = new Set([
+  'BOVA11', 'BOVV11', 'BOVB11', 'SMAL11', 'IVVB11', 'SPXI11', 'NASD11', 'GOLD11',
+  'HASH11', 'DIVO11', 'XFIX11', 'IMAB11', 'IRFM11', 'TECK11', 'EURP11', 'XINA11',
+  'ACWI11', 'QBTC11', 'ETHE11', 'DEFI11', 'FIND11', 'MATB11', 'PIBB11', 'BRAX11',
+  'ECOO11', 'ISUS11', 'USTK11', 'WRLD11', 'CHIP11', 'NDIV11', 'SPYI11',
+]);
+
+function resolveAssetType(sym, dbAsset, liveItem) {
+  if (dbAsset?.asset_type) return String(dbAsset.asset_type).toLowerCase();
+  if (liveItem?.type) {
+    const t = String(liveItem.type).toLowerCase();
+    if (t === 'fund' || t === 'fii') return 'fii';
+    if (t === 'etf') return 'etf';
+  }
+  if (ETF_SYMBOLS.has(sym)) return 'etf';
+  if (sym.endsWith('11')) return 'fii';
+  return 'stock';
+}
+
 function resolveUserId(req) {
   return req.user?.id ? String(req.user.id) : 'default';
 }
@@ -40,6 +59,7 @@ async function enrichPositions(rows) {
         estimatedMonthlyDividends: 0,
       },
       bySector: [],
+      byClass: [],
     };
   }
 
@@ -60,18 +80,18 @@ async function enrichPositions(rows) {
   const assetMap = new Map(assetRows.map((a) => [a.symbol.toUpperCase(), a]));
   const fundMap = new Map(fundRows.map((f) => [f.symbol.toUpperCase(), f]));
 
-  // Best-effort live market quotes (never blocks if offline)
+  // Best-effort live market quotes with strict timeout (never blocks if offline)
   const liveMap = new Map();
   try {
     const [stocks, funds] = await Promise.all([
-      getFullStockList(150).catch(() => []),
-      getFundsList('all', 100).catch(() => []),
+      withTimeout(getFullStockList(150), 5000, []),
+      withTimeout(getFundsList('all', 100), 5000, []),
     ]);
     for (const s of stocks) {
-      if (s?.stock) liveMap.set(s.stock.toUpperCase(), { price: s.close, change: s.change, name: s.name, sector: s.sector, logo: s.logo });
+      if (s?.stock) liveMap.set(s.stock.toUpperCase(), { price: s.close, change: s.change, name: s.name, sector: s.sector, logo: s.logo, type: s.type });
     }
     for (const f of funds) {
-      if (f?.symbol) liveMap.set(f.symbol.toUpperCase(), { price: f.price, change: f.change, name: f.name, sector: f.sector, logo: f.logo });
+      if (f?.symbol) liveMap.set(f.symbol.toUpperCase(), { price: f.price, change: f.change, name: f.name, sector: f.sector, logo: f.logo, type: f.assetType });
     }
   } catch {}
 
@@ -80,6 +100,7 @@ async function enrichPositions(rows) {
   let valuedCost = 0;
   let estimatedAnnualDividends = 0;
   const sectorTotals = new Map();
+  const classTotals = new Map();
 
   const positions = rows.map((r) => {
     const sym = String(r.symbol).toUpperCase();
@@ -109,16 +130,17 @@ async function enrichPositions(rows) {
         ? Number(((currentValue * dy) / 100).toFixed(2))
         : null;
 
-    const sector = asset?.sector || live?.sector || st.sector || 'Outros';
+    const assetType = resolveAssetType(sym, asset, live);
+    const sector = asset?.sector || live?.sector || st.sector || (assetType === 'etf' ? 'ETFs de Índice' : assetType === 'fii' ? 'Fundos Imobiliários' : 'Outros');
 
     totalCost += cost;
+    const basisValue = currentValue != null ? currentValue : cost;
     if (currentValue != null) {
       totalValue += currentValue;
       valuedCost += cost;
-      sectorTotals.set(sector, (sectorTotals.get(sector) || 0) + currentValue);
-    } else {
-      sectorTotals.set(sector, (sectorTotals.get(sector) || 0) + cost);
     }
+    sectorTotals.set(sector, (sectorTotals.get(sector) || 0) + basisValue);
+    classTotals.set(assetType, (classTotals.get(assetType) || 0) + basisValue);
     if (estAnnualDiv != null) {
       estimatedAnnualDividends += estAnnualDiv;
     }
@@ -127,7 +149,7 @@ async function enrichPositions(rows) {
       id: r.id,
       symbol: sym,
       name: asset?.name || live?.name || st.name || sym,
-      asset_type: asset?.asset_type || (sym.endsWith('11') ? 'fii' : 'stock'),
+      asset_type: assetType,
       sector,
       logo: asset?.logo || live?.logo || `https://icons.brapi.dev/icons/${sym}.svg`,
       quantity: r.quantity,
@@ -152,6 +174,16 @@ async function enrichPositions(rows) {
     }))
     .sort((a, b) => b.value - a.value);
 
+  const CLASS_LABELS = { stock: 'Ações', fii: 'FIIs', etf: 'ETFs' };
+  const byClass = [...classTotals.entries()]
+    .map(([assetType, value]) => ({
+      assetType,
+      label: CLASS_LABELS[assetType] || assetType.toUpperCase(),
+      value: Number(value.toFixed(2)),
+      pct: Number(((value / totalSectorBasis) * 100).toFixed(1)),
+    }))
+    .sort((a, b) => b.value - a.value);
+
   const totalProfitLoss = valuedCost > 0 ? Number((totalValue - valuedCost).toFixed(2)) : null;
   const totalProfitLossPct =
     totalProfitLoss != null && valuedCost > 0
@@ -170,6 +202,7 @@ async function enrichPositions(rows) {
       estimatedMonthlyDividends: Number((estimatedAnnualDividends / 12).toFixed(2)),
     },
     bySector,
+    byClass,
   };
 }
 
@@ -273,6 +306,127 @@ router.get('/history', async (req, res) => {
   } catch (err) {
     console.error('DB error loading portfolio history:', err.message);
     res.status(500).json({ error: 'Falha ao carregar histórico patrimonial' });
+  }
+});
+
+// GET /api/investments/transactions — List portfolio buy/sell/dividend movement log
+router.get('/transactions', async (req, res) => {
+  try {
+    const userId = resolveUserId(req);
+    const rows = await withTimeout(
+      db.allAsync(
+        `SELECT id, symbol, tx_type, quantity, price, total_amount, realized_pnl, tx_date, notes, created_at
+         FROM portfolio_transactions
+         WHERE user_id = ?
+         ORDER BY tx_date DESC, id DESC
+         LIMIT 100`,
+        [userId]
+      ),
+      3000,
+      []
+    );
+    res.json({ count: rows.length, transactions: rows });
+  } catch (err) {
+    console.error('Error listing portfolio transactions:', err.message);
+    res.status(500).json({ error: 'Falha ao carregar histórico de movimentações' });
+  }
+});
+
+// POST /api/investments/transactions — Record BUY, SELL or DIVIDEND and keep consolidated position synced
+router.post('/transactions', async (req, res) => {
+  try {
+    const symbol = normalizeTicker(req.body?.symbol);
+    if (!symbol) {
+      return res.status(400).json({ error: 'Ticker inválido (ex: PETR4, ITUB4, MXRF11).' });
+    }
+    const txType = String(req.body?.tx_type || '').trim().toUpperCase();
+    if (!['BUY', 'SELL', 'DIVIDEND'].includes(txType)) {
+      return res.status(400).json({ error: 'Tipo de movimentação inválido (use BUY, SELL ou DIVIDEND).' });
+    }
+    const validated = validatePositionFields({
+      quantity: txType === 'DIVIDEND' ? (req.body?.quantity || 1) : req.body?.quantity,
+      avg_price: req.body?.price,
+    });
+    if (validated.error) {
+      return res.status(400).json({ error: validated.error });
+    }
+
+    const rawDate = typeof req.body?.tx_date === 'string' ? req.body.tx_date.trim() : '';
+    const txDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : new Date().toISOString().slice(0, 10);
+    const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 200) : '';
+    const userId = resolveUserId(req);
+    const nowIso = new Date().toISOString();
+    const totalAmount = Number((validated.quantity * validated.avgPrice).toFixed(2));
+    let realizedPnl = null;
+
+    if (txType === 'BUY') {
+      const existing = await db.getAsync(
+        'SELECT id, quantity, avg_price FROM investments WHERE user_id = ? AND UPPER(symbol) = ? ORDER BY id ASC LIMIT 1',
+        [userId, symbol]
+      );
+      if (existing) {
+        const newQty = existing.quantity + validated.quantity;
+        const newAvg = Number(
+          ((existing.quantity * existing.avg_price + validated.quantity * validated.avgPrice) / newQty).toFixed(4)
+        );
+        await db.runAsync('UPDATE investments SET quantity = ?, avg_price = ? WHERE id = ? AND user_id = ?', [
+          newQty,
+          newAvg,
+          existing.id,
+          userId,
+        ]);
+      } else {
+        await db.runAsync(
+          'INSERT INTO investments (user_id, symbol, quantity, avg_price, current_price) VALUES (?, ?, ?, ?, NULL)',
+          [userId, symbol, validated.quantity, validated.avgPrice]
+        );
+      }
+    } else if (txType === 'SELL') {
+      const existing = await db.getAsync(
+        'SELECT id, quantity, avg_price FROM investments WHERE user_id = ? AND UPPER(symbol) = ? ORDER BY id ASC LIMIT 1',
+        [userId, symbol]
+      );
+      if (!existing) {
+        return res.status(400).json({ error: `Você não possui posição de ${symbol} para registrar venda.` });
+      }
+      if (validated.quantity > existing.quantity) {
+        return res.status(400).json({
+          error: `Quantidade vendida (${validated.quantity}) excede a posição atual (${existing.quantity}) em ${symbol}.`,
+        });
+      }
+      realizedPnl = Number(((validated.avgPrice - existing.avg_price) * validated.quantity).toFixed(2));
+      const remainingQty = existing.quantity - validated.quantity;
+      if (remainingQty === 0) {
+        await db.runAsync('DELETE FROM investments WHERE id = ? AND user_id = ?', [existing.id, userId]);
+      } else {
+        await db.runAsync('UPDATE investments SET quantity = ? WHERE id = ? AND user_id = ?', [
+          remainingQty,
+          existing.id,
+          userId,
+        ]);
+      }
+    }
+
+    const txInsert = await db.runAsync(
+      `INSERT INTO portfolio_transactions (user_id, symbol, tx_type, quantity, price, total_amount, realized_pnl, tx_date, notes, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [userId, symbol, txType, validated.quantity, validated.avgPrice, totalAmount, realizedPnl, txDate, notes, nowIso]
+    );
+
+    res.status(201).json({
+      id: txInsert.lastID,
+      symbol,
+      tx_type: txType,
+      quantity: validated.quantity,
+      price: validated.avgPrice,
+      total_amount: totalAmount,
+      realized_pnl: realizedPnl,
+      tx_date: txDate,
+      notes,
+    });
+  } catch (err) {
+    console.error('Error recording portfolio transaction:', err.message);
+    res.status(500).json({ error: 'Falha ao registrar movimentação na carteira' });
   }
 });
 

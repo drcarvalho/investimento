@@ -3,8 +3,56 @@ export const API_BASE =
     ? import.meta.env.VITE_API_URL
     : '';
 
-// Coalesce identical concurrent GET requests (e.g., TickerTape + Home fetching /api/market at the same time)
+// Coalesce identical concurrent GET requests and keep a bounded short-lived SWR cache
 const inFlightGets = new Map();
+const clientCache = new Map();
+const MAX_CLIENT_CACHE = 60;
+const DEFAULT_CACHE_TTL_MS = 45 * 1000;
+
+const CACHEABLE_PREFIXES = [
+  '/api/market',
+  '/api/macro',
+  '/api/indicators',
+  '/api/rankings',
+  '/api/assets',
+  '/api/intelligence/',
+  '/api/dividends/',
+  '/api/search',
+];
+
+function isCacheableGet(path) {
+  return CACHEABLE_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
+
+export function invalidateApiCache(prefix = '') {
+  if (!prefix) {
+    clientCache.clear();
+    return;
+  }
+  for (const key of clientCache.keys()) {
+    if (key.includes(prefix)) {
+      clientCache.delete(key);
+    }
+  }
+}
+
+function getCachedResponse(url, ttlMs = DEFAULT_CACHE_TTL_MS) {
+  const entry = clientCache.get(url);
+  if (!entry) return null;
+  if (Date.now() - entry.timestamp >= ttlMs) {
+    clientCache.delete(url);
+    return null;
+  }
+  return entry.data;
+}
+
+function setCachedResponse(url, data) {
+  if (clientCache.size >= MAX_CLIENT_CACHE) {
+    const oldestKey = clientCache.keys().next().value;
+    if (oldestKey !== undefined) clientCache.delete(oldestKey);
+  }
+  clientCache.set(url, { data, timestamp: Date.now() });
+}
 
 function raceWithSignal(promise, signal) {
   if (!signal) return promise;
@@ -27,7 +75,7 @@ function raceWithSignal(promise, signal) {
   });
 }
 
-async function performFetch(url, options) {
+async function performFetch(url, path, options) {
   const controller = new AbortController();
   let timedOut = false;
   const timeoutId = setTimeout(() => {
@@ -45,7 +93,7 @@ async function performFetch(url, options) {
   }
 
   try {
-    const { timeoutMs, ...fetchOpts } = options;
+    const { timeoutMs, bypassCache, cacheTtlMs, skipAuthPrompt, ...fetchOpts } = options;
     const headers = new Headers(fetchOpts.headers || {});
     if (!headers.has('Accept')) headers.set('Accept', 'application/json');
     if (!headers.has('Authorization')) {
@@ -65,7 +113,12 @@ async function performFetch(url, options) {
         typeof data.error === 'string'
           ? data.error
           : (data.error?.message || data.message || `Erro HTTP ${res.status}`);
-      throw new Error(msg);
+      if (res.status === 401 && !skipAuthPrompt && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('auth-required', { detail: { path, message: msg } }));
+      }
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
     }
     return data;
   } catch (err) {
@@ -79,9 +132,23 @@ async function performFetch(url, options) {
 }
 
 export async function apiFetch(path, options = {}) {
-  const url = `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const url = `${API_BASE}${normalizedPath}`;
   const method = (options.method || 'GET').toUpperCase();
   const canCoalesce = method === 'GET' && !options.headers && !options.body;
+  const canCache = canCoalesce && !options.bypassCache && isCacheableGet(normalizedPath);
+
+  if (method !== 'GET' && method !== 'HEAD') {
+    const domainPrefix = normalizedPath.split('/').slice(0, 3).join('/');
+    invalidateApiCache(domainPrefix);
+  }
+
+  if (canCache) {
+    const hit = getCachedResponse(url, options.cacheTtlMs);
+    if (hit !== null) {
+      return hit;
+    }
+  }
 
   if (canCoalesce) {
     const existing = inFlightGets.get(url);
@@ -90,12 +157,17 @@ export async function apiFetch(path, options = {}) {
     }
     // Shared fetch runs without caller's AbortSignal so one unmounting component never cancels another consumer
     const { signal, ...sharedOpts } = options;
-    const sharedPromise = performFetch(url, sharedOpts).finally(() => {
-      inFlightGets.delete(url);
-    });
+    const sharedPromise = performFetch(url, normalizedPath, sharedOpts)
+      .then((data) => {
+        if (canCache) setCachedResponse(url, data);
+        return data;
+      })
+      .finally(() => {
+        inFlightGets.delete(url);
+      });
     inFlightGets.set(url, sharedPromise);
     return raceWithSignal(sharedPromise, signal);
   }
 
-  return performFetch(url, options);
+  return performFetch(url, normalizedPath, options);
 }

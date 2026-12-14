@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import MarketHeatmap from './MarketHeatmap';
 import SectorPerformance from './SectorPerformance';
 import ViabilityBadge from './ViabilityBadge';
@@ -15,6 +15,10 @@ export default function HomeMarketTable({
   loading,
   allStocks,
   visibleStocks,
+  totalMatchingCount,
+  tableQuery,
+  setTableQuery,
+  spotlightSymbol,
   stockFilter,
   setStockFilter,
   tableDensity,
@@ -40,8 +44,8 @@ export default function HomeMarketTable({
   const MARKET_TABS = marketTabs;
   const QUICK_FILTERS = quickFilters;
 
+  // Tabbed Market Quotes, Fundamentals, Sectors & Heatmap
   return (
-          {/* Tabbed Market Quotes, Fundamentals, Sectors & Heatmap */}
           <section className="card" style={{ overflow: 'hidden' }} aria-label="Cotações e fundamentos da B3">
             <div style={styles.mainCardHeader}>
               <div
@@ -118,7 +122,7 @@ export default function HomeMarketTable({
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                     <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-subtle)' }}>
-                      {visibleStocks.length} exibidas
+                      {visibleStocks.length} de {totalMatchingCount ?? visibleStocks.length}
                     </span>
                     <button
                       type="button"
@@ -204,7 +208,34 @@ export default function HomeMarketTable({
                                 </button>
                               </div>
                             ) : (
-                              'Nenhuma ação atende a este filtro rápido.'
+                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                                <span>Nenhuma ação atende aos filtros selecionados.</span>
+                                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                                  {(stockFilter !== 'all' || tableQuery) && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-ghost"
+                                      style={{ fontSize: '0.78rem' }}
+                                      onClick={() => {
+                                        setStockFilter('all');
+                                        setTableQuery?.('');
+                                      }}
+                                    >
+                                      Limpar filtros
+                                    </button>
+                                  )}
+                                  {tableQuery && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-primary"
+                                      style={{ fontSize: '0.78rem' }}
+                                      onClick={() => navigate(`/buscar?q=${encodeURIComponent(tableQuery)}`)}
+                                    >
+                                      Buscar “{tableQuery}” na B3 →
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
                             )}
                           </td>
                         </tr>
@@ -213,9 +244,11 @@ export default function HomeMarketTable({
                           const isPos = (s.change ?? 0) >= 0;
                           const starred = isStarred(s.symbol);
                           const gUp = s.fairValue?.grahamUpside;
+                          const isSpotlight = s.symbol === spotlightSymbol;
                           return (
                             <tr
                               key={s.symbol}
+                              className={isSpotlight ? 'row-spotlight' : undefined}
                               style={{ cursor: 'pointer' }}
                               onClick={() => navigate(`/acoes/${s.symbol}`)}
                             >
@@ -237,9 +270,14 @@ export default function HomeMarketTable({
                                   <StockLogo src={s.logo} symbol={s.symbol} size={26} radius={6} />
                                   <div style={{ minWidth: 0, flex: 1 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                                      <span style={{ fontWeight: 700, fontSize: '0.83rem', color: 'var(--text-primary)' }}>
+                                      <Link
+                                        to={`/acoes/${s.symbol}`}
+                                        className="ticker-link"
+                                        style={{ fontSize: '0.83rem' }}
+                                        onClick={(e) => e.stopPropagation()}
+                                      >
                                         {s.symbol}
-                                      </span>
+                                      </Link>
                                       {s.livePrice === false && (
                                         <span
                                           className="mono"
@@ -261,13 +299,22 @@ export default function HomeMarketTable({
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           setSpotlightSymbol(s.symbol);
-                                          window.scrollTo({ top: 0, behavior: 'smooth' });
                                         }}
-                                        title={`Ver gráfico de ${s.symbol} no topo`}
-                                        aria-label={`Ver gráfico de ${s.symbol}`}
-                                        style={styles.miniChartBtn}
+                                        title={`Ver gráfico de ${s.symbol} acima`}
+                                        aria-label={`Ver gráfico de ${s.symbol} no destaque`}
+                                        aria-pressed={isSpotlight}
+                                        style={{
+                                          ...styles.miniChartBtn,
+                                          ...(isSpotlight
+                                            ? {
+                                                background: 'var(--brand)',
+                                                borderColor: 'var(--brand)',
+                                                color: '#ffffff',
+                                              }
+                                            : null),
+                                        }}
                                       >
-                                        <BarChartIcon size={11} />
+                                        <BarChartIcon size={12} />
                                       </button>
                                     </div>
                                     <div style={styles.tableSub}>{s.name}</div>
@@ -333,6 +380,18 @@ export default function HomeMarketTable({
                     </tbody>
                   </table>
                 </div>
+                {allStocks.length > 0 && (
+                  <div className="table-footer-bar">
+                    <span>
+                      Mostrando <strong className="num">{visibleStocks.length}</strong> de{' '}
+                      <strong className="num">{totalMatchingCount ?? allStocks.length}</strong> empresas filtradas
+                      {allStocks.length > visibleStocks.length ? ' (principais por capitalização/ranking)' : ''}.
+                    </span>
+                    <Link to="/acoes" className="footer-link">
+                      Explorar todas no Screening completo →
+                    </Link>
+                  </div>
+                )}
               </div>
             ) : marketTab === 'fiis' ? (
               <div id="portal-panel-fiis" role="tabpanel" aria-labelledby="portal-tab-fiis" style={{ overflowX: 'auto' }}>
@@ -514,10 +573,13 @@ const styles = {
     background: 'var(--bg-surface-subtle)',
     border: '1px solid var(--border-subtle)',
     borderRadius: 4,
-    padding: '0.1rem 0.24rem',
+    padding: '0.18rem 0.34rem',
+    minWidth: 24,
+    minHeight: 22,
     cursor: 'pointer',
     display: 'inline-flex',
     alignItems: 'center',
+    justifyContent: 'center',
     color: 'var(--text-muted)',
   },
 };

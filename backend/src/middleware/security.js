@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { isDistributedCacheEnabled, distributedRateLimitCheck } = require('../services/cacheStore');
 
 function timingSafeEqualStr(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
@@ -119,9 +120,30 @@ function createRateLimiter({ windowMs = 60 * 1000, max = 120, maxBuckets = 10_00
   }, windowMs);
   if (timer.unref) timer.unref();
 
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const ip = req.ip || req.socket?.remoteAddress || 'unknown';
     const now = Date.now();
+
+    if (isDistributedCacheEnabled()) {
+      const windowBucket = Math.floor(now / windowMs);
+      const remote = await distributedRateLimitCheck(`rl:${max}:${windowBucket}:${ip}`, max, windowMs);
+      if (remote) {
+        const resetAt = (windowBucket + 1) * windowMs;
+        res.setHeader('X-RateLimit-Limit', String(max));
+        res.setHeader('X-RateLimit-Remaining', String(remote.remaining));
+        res.setHeader('X-RateLimit-Reset', String(Math.ceil(resetAt / 1000)));
+        if (!remote.allowed) {
+          const retryAfter = Math.max(1, Math.ceil((resetAt - now) / 1000));
+          res.setHeader('Retry-After', String(retryAfter));
+          return res.status(429).json({
+            error: 'Muitas requisições. Tente novamente em instantes.',
+            retryAfterSeconds: retryAfter,
+          });
+        }
+        return next();
+      }
+    }
+
     let entry = buckets.get(ip);
 
     if (!entry || now >= entry.resetAt) {

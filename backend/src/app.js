@@ -22,6 +22,7 @@ const notesRouter = require('./routes/notes');
 const assetsRouter = require('./routes/assets');
 const watchlistsRouter = require('./routes/watchlists');
 const intelligenceRouter = require('./routes/intelligence');
+const { buildOpenApiSpec } = require('./docs/openapi');
 
 function createApp() {
   const app = express();
@@ -81,6 +82,13 @@ function createApp() {
   app.use('/api/watchlists', watchlistsRouter);
   app.use('/api/intelligence', intelligenceRouter);
   app.use('/api', assetsRouter); // /api/macro, /api/assets, /api/assets/:symbol/dividends
+
+  app.get('/api/openapi.json', (req, res) => {
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+    const host = req.get('host');
+    const serverUrl = host ? `${proto}://${host}` : '';
+    res.json(buildOpenApiSpec(serverUrl));
+  });
 
   app.get('/api/auth/status', (req, res) => {
     res.json({

@@ -201,16 +201,17 @@ function FinancialBars({ fin }) {
   );
 }
 
+const VALID_TABS = ['resumo', 'indicadores', 'dividendos', 'simulador', 'eventos', 'tese'];
+
 function StockDetail() {
   const { symbol } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { isStarred, toggle } = useWatchlist();
   const [stock, setStock] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
-  const validTabs = ['resumo', 'indicadores', 'dividendos', 'simulador', 'tese'];
-  const initialTab = validTabs.includes(searchParams.get('tab'))
+  const initialTab = VALID_TABS.includes(searchParams.get('tab'))
     ? searchParams.get('tab')
     : 'resumo';
   const [activeTab, setActiveTab] = React.useState(initialTab);
@@ -220,13 +221,26 @@ function StockDetail() {
   const [savingPortfolio, setSavingPortfolio] = React.useState(false);
   const [loadingCompare, setLoadingCompare] = React.useState(false);
 
+  const handleTabChange = React.useCallback((nextTab) => {
+    setActiveTab(nextTab);
+    if (nextTab === 'resumo') {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ tab: nextTab }, { replace: true });
+    }
+  }, [setSearchParams]);
+
+  React.useEffect(() => {
+    const paramTab = searchParams.get('tab');
+    const resolved = VALID_TABS.includes(paramTab) ? paramTab : 'resumo';
+    setActiveTab((prev) => (prev === resolved ? prev : resolved));
+  }, [searchParams]);
+
   React.useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
     setQuickPortfolioOpen(false);
-    const paramTab = searchParams.get('tab');
-    setActiveTab(validTabs.includes(paramTab) ? paramTab : 'resumo');
     apiFetch(`/api/indicators/${encodeURIComponent(symbol)}`, { signal: controller.signal })
       .then((json) => {
         setStock(json);
@@ -247,7 +261,7 @@ function StockDetail() {
         setLoading(false);
       });
     return () => controller.abort();
-  }, [symbol, searchParams]);
+  }, [symbol]);
 
   const handleShare = async () => {
     if (!stock?.symbol) return;
@@ -469,6 +483,13 @@ function StockDetail() {
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               Se você já possui {stock.symbol}, o preço médio ponderado será recalculado automaticamente.
             </div>
+            {Number(quickQty) > 0 && Number(quickPrice) > 0 && (
+              <div style={{ marginTop: '0.4rem' }}>
+                <span className="pf-preview-chip num">
+                  Total estimado: <strong>R$ {fmtNum(Number(quickQty) * Number(quickPrice))}</strong>
+                </span>
+              </div>
+            )}
           </div>
           <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', width: 110 }}>
@@ -566,10 +587,10 @@ function StockDetail() {
           const idx = tabs.findIndex((t) => t.key === activeTab);
           if (e.key === 'ArrowRight') {
             e.preventDefault();
-            setActiveTab(tabs[(idx + 1) % tabs.length].key);
+            handleTabChange(tabs[(idx + 1) % tabs.length].key);
           } else if (e.key === 'ArrowLeft') {
             e.preventDefault();
-            setActiveTab(tabs[(idx - 1 + tabs.length) % tabs.length].key);
+            handleTabChange(tabs[(idx - 1 + tabs.length) % tabs.length].key);
           }
         }}
       >
@@ -582,7 +603,7 @@ function StockDetail() {
             aria-controls={`panel-${t.key}`}
             tabIndex={activeTab === t.key ? 0 : -1}
             className={`tab-btn ${activeTab === t.key ? 'active' : ''}`}
-            onClick={() => setActiveTab(t.key)}
+            onClick={() => handleTabChange(t.key)}
           >
             {t.icon}
             <span>{t.label}</span>

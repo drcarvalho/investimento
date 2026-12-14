@@ -11,6 +11,8 @@ function WatchlistsManager({ navigate }) {
   const [lists, setLists] = React.useState([]);
   const [newListName, setNewListName] = React.useState('');
   const [tickerInputs, setTickerInputs] = React.useState({});
+  const [confirmDeleteListId, setConfirmDeleteListId] = React.useState(null);
+  const [confirmRemoveKey, setConfirmRemoveKey] = React.useState(null);
 
   const loadLists = React.useCallback(() => {
     apiFetch('/api/watchlists')
@@ -41,9 +43,9 @@ function WatchlistsManager({ navigate }) {
   };
 
   const deleteList = async (id, name) => {
-    if (!window.confirm(`Remover a lista “${name}” e todos os seus ativos? Esta ação não pode ser desfeita.`)) return;
     try {
       await apiFetch(`/api/watchlists/${id}`, { method: 'DELETE' });
+      setConfirmDeleteListId(null);
       loadLists();
       showToast(`Lista "${name}" removida.`, 'info');
     } catch (err) {
@@ -73,11 +75,14 @@ function WatchlistsManager({ navigate }) {
   };
 
   const removeSymbol = async (listId, sym) => {
-    if (!window.confirm(`Remover ${sym} desta lista?`)) return;
     try {
       await apiFetch(`/api/watchlists/${listId}/items/${encodeURIComponent(sym)}`, { method: 'DELETE' });
+      setConfirmRemoveKey(null);
       loadLists();
-    } catch {}
+      showToast(`${sym} removido da lista.`, 'info');
+    } catch (err) {
+      showToast(err.message || 'Não foi possível remover o ativo.', 'error');
+    }
   };
 
   return (
@@ -117,15 +122,37 @@ function WatchlistsManager({ navigate }) {
                     <ScaleIcon size={12} /> Comparar
                   </button>
                 )}
-                {list.id > 1 && (
-                  <button
-                    onClick={() => deleteList(list.id, list.name)}
-                    style={{ background: 'none', border: 'none', color: 'var(--text-subtle)', cursor: 'pointer', display: 'flex' }}
-                    title={`Remover lista ${list.name}`}
-                    aria-label={`Remover lista ${list.name}`}
-                  >
-                    <XIcon size={14} />
-                  </button>
+                {!list.isDefault && Number(list.id) !== 1 && (
+                  confirmDeleteListId === list.id ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <button
+                        type="button"
+                        className="btn btn-danger-soft"
+                        style={{ padding: '0.2rem 0.48rem', fontSize: '0.7rem' }}
+                        onClick={() => deleteList(list.id, list.name)}
+                      >
+                        Excluir
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        style={{ padding: '0.2rem 0.42rem', fontSize: '0.7rem' }}
+                        onClick={() => setConfirmDeleteListId(null)}
+                      >
+                        Não
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteListId(list.id)}
+                      style={{ background: 'none', border: 'none', color: 'var(--text-subtle)', cursor: 'pointer', display: 'flex' }}
+                      title={`Remover lista ${list.name}`}
+                      aria-label={`Remover lista ${list.name}`}
+                    >
+                      <XIcon size={14} />
+                    </button>
+                  )
                 )}
               </div>
             </div>
@@ -134,19 +161,45 @@ function WatchlistsManager({ navigate }) {
               {list.symbols.length === 0 ? (
                 <span style={{ fontSize: '0.76rem', color: 'var(--text-subtle)' }}>Nenhum ativo nesta lista.</span>
               ) : (
-                list.symbols.map((sym) => (
-                  <span key={sym} className="pill pill-brand mono" style={{ padding: '0.24rem 0.55rem' }}>
-                    <span style={{ cursor: 'pointer' }} onClick={() => navigate(`/acoes/${sym}`)}>{sym}</span>
-                    <button
-                      onClick={() => removeSymbol(list.id, sym)}
-                      style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
-                      title={`Remover ${sym} da lista`}
-                      aria-label={`Remover ${sym} da lista ${list.name}`}
-                    >
-                      <XIcon size={11} />
-                    </button>
-                  </span>
-                ))
+                list.symbols.map((sym) => {
+                  const key = `${list.id}:${sym}`;
+                  const confirming = confirmRemoveKey === key;
+                  return (
+                    <span key={sym} className="pill pill-brand mono" style={{ padding: '0.24rem 0.55rem' }}>
+                      <span style={{ cursor: 'pointer' }} onClick={() => navigate(`/acoes/${sym}`)}>{sym}</span>
+                      {confirming ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', marginLeft: '0.2rem' }}>
+                          <button
+                            type="button"
+                            onClick={() => removeSymbol(list.id, sym)}
+                            style={{ border: 'none', background: 'var(--negative)', color: '#fff', borderRadius: 3, fontSize: '0.62rem', fontWeight: 700, padding: '0.05rem 0.3rem', cursor: 'pointer' }}
+                            aria-label={`Confirmar remoção de ${sym}`}
+                          >
+                            ✓
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmRemoveKey(null)}
+                            style={{ border: 'none', background: 'transparent', color: 'var(--text-muted)', fontSize: '0.65rem', cursor: 'pointer', padding: '0 0.15rem' }}
+                            aria-label="Cancelar remoção"
+                          >
+                            ✕
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmRemoveKey(key)}
+                          style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
+                          title={`Remover ${sym} da lista`}
+                          aria-label={`Remover ${sym} da lista ${list.name}`}
+                        >
+                          <XIcon size={11} />
+                        </button>
+                      )}
+                    </span>
+                  );
+                })
               )}
             </div>
 

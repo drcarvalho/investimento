@@ -14,8 +14,12 @@ import {
   BuildingIcon,
   ShieldCheckIcon,
   WalletIcon,
+  MenuIcon,
+  XIcon,
+  BookOpenIcon,
+  CalendarIcon,
 } from './components/Icons';
-import { ToastContainer } from './components/Toast';
+import { ToastContainer, showToast } from './components/Toast';
 import AuthModal from './components/AuthModal';
 import { useAuth } from './hooks/useAuth';
 import { useWatchlist } from './hooks/useWatchlist';
@@ -51,11 +55,14 @@ const MORE_NAV_ITEMS = [
   { path: '/sobre', label: 'Metodologia', desc: 'Critérios de cálculo e fontes' },
 ];
 
-const MOBILE_NAV_ITEMS = [
-  { path: '/', label: 'Mercado', icon: <TrendingUpIcon size={17} /> },
-  { path: '/acoes', label: 'Ações', icon: <FilterIcon size={17} /> },
-  { path: '/inteligencia', label: 'Quant', icon: <ShieldCheckIcon size={17} /> },
-  { path: '/carteira', label: 'Carteira', icon: <WalletIcon size={17} /> },
+const MOBILE_SECONDARY_ITEMS = [
+  { path: '/ativos', label: 'FIIs e ETFs', desc: 'Fundos imobiliários e índices', icon: <BuildingIcon size={16} /> },
+  { path: '/comparar', label: 'Comparar Ativos', desc: 'Lado a lado até 5 empresas', icon: <ScaleIcon size={16} /> },
+  { path: '/agenda-dividendos', label: 'Agenda de Dividendos', desc: 'Pagamentos e JCP na B3', icon: <CalendarIcon size={16} /> },
+  { path: '/recomendacoes', label: 'Destaques Diários', desc: 'Seleção quantitativa Top 10', icon: <TrendingUpIcon size={16} /> },
+  { path: '/projecoes', label: 'Projeções', desc: 'Cenários 3M, 6M e 1A', icon: <TrendingUpIcon size={16} /> },
+  { path: '/estudos', label: 'Caderno de Teses', desc: 'Anotações e listas salvas', icon: <BookOpenIcon size={16} /> },
+  { path: '/sobre', label: 'Metodologia', desc: 'Fórmulas, critérios e fontes', icon: <ShieldCheckIcon size={16} /> },
 ];
 
 function getPageTitle(pathname) {
@@ -140,18 +147,37 @@ function ScrollToTopButton() {
   );
 }
 
+const MOBILE_NAV_ITEMS = [
+  { path: '/', label: 'Mercado', icon: <TrendingUpIcon size={17} /> },
+  { path: '/acoes', label: 'Ações', icon: <FilterIcon size={17} /> },
+  { path: '/inteligencia', label: 'Quant', icon: <ShieldCheckIcon size={17} /> },
+  { path: '/carteira', label: 'Carteira', icon: <WalletIcon size={17} /> },
+];
+
 function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { watchlist } = useWatchlist();
   const [moreOpen, setMoreOpen] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const moreRef = React.useRef(null);
 
   const isMoreActive = MORE_NAV_ITEMS.some((item) => location.pathname.startsWith(item.path));
+  const isMobileMoreActive = MOBILE_SECONDARY_ITEMS.some((item) => location.pathname.startsWith(item.path));
 
   React.useEffect(() => {
     setMoreOpen(false);
+    setMobileMenuOpen(false);
   }, [location.pathname]);
+
+  React.useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   React.useEffect(() => {
     if (!moreOpen) return undefined;
@@ -307,14 +333,76 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
         })}
         <button
           type="button"
-          className="mobile-nav-item mobile-nav-action"
-          onClick={onOpenPalette}
-          aria-label="Abrir busca e menu completo"
+          className={`mobile-nav-item mobile-nav-action ${mobileMenuOpen || isMobileMoreActive ? 'active' : ''}`}
+          onClick={() => setMobileMenuOpen((v) => !v)}
+          aria-expanded={mobileMenuOpen}
+          aria-label="Abrir mais seções e ferramentas"
         >
-          <SearchIcon size={17} />
-          <span>Explorar</span>
+          <MenuIcon size={17} />
+          <span>Mais</span>
         </button>
       </nav>
+
+      {mobileMenuOpen && (
+        <div
+          className="mobile-sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Todas as seções do Investimento Flash"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setMobileMenuOpen(false);
+          }}
+        >
+          <div className="mobile-sheet">
+            <div className="mobile-sheet-header">
+              <div>
+                <div className="page-eyebrow" style={{ marginBottom: 0 }}>Navegação completa</div>
+                <strong style={{ fontSize: '0.98rem', color: 'var(--text-primary)' }}>Explorar Investimento Flash</strong>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Fechar menu"
+              >
+                <XIcon size={16} />
+              </button>
+            </div>
+            <div className="mobile-sheet-grid">
+              {MOBILE_SECONDARY_ITEMS.map((item) => {
+                const active = location.pathname.startsWith(item.path);
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={`mobile-sheet-item ${active ? 'active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <span className="mobile-sheet-icon">{item.icon}</span>
+                    <span style={{ minWidth: 0 }}>
+                      <span className="mobile-sheet-title">{item.label}</span>
+                      <span className="mobile-sheet-desc">{item.desc}</span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+            <div className="mobile-sheet-footer">
+              <button
+                type="button"
+                className="btn btn-primary"
+                style={{ width: '100%', justifyContent: 'center' }}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenPalette();
+                }}
+              >
+                <SearchIcon size={15} /> Buscar ativo por ticker ou nome
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -342,6 +430,17 @@ function AppShell({ theme, toggleTheme }) {
     });
     return () => window.cancelAnimationFrame(frame);
   }, [location.pathname, pageTitle]);
+
+  React.useEffect(() => {
+    const onAuthRequired = (e) => {
+      if (auth?.multiUserEnabled) {
+        setAuthOpen(true);
+        showToast(e?.detail?.message || 'Entre na sua conta para continuar.', 'info');
+      }
+    };
+    window.addEventListener('auth-required', onAuthRequired);
+    return () => window.removeEventListener('auth-required', onAuthRequired);
+  }, [auth?.multiUserEnabled]);
 
   React.useEffect(() => {
     const onKey = (e) => {

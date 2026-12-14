@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SearchIcon, StarIcon, RefreshIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import { useWatchlist } from '../hooks/useWatchlist';
@@ -181,35 +181,50 @@ function Assets() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((item) => {
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                        <span>Nenhum ativo encontrado para “{query}”.</span>
+                        {query && (
+                          <button type="button" className="btn btn-ghost" style={{ fontSize: '0.78rem' }} onClick={() => setQuery('')}>
+                            Limpar busca
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                filtered.map((item) => {
                   const isPos = (item.change ?? 0) >= 0;
                   const starred = isStarred(item.symbol);
                   return (
-                    <tr key={item.symbol}>
+                    <tr key={item.symbol} style={{ cursor: 'pointer' }} onClick={() => navigate(`/acoes/${item.symbol}`)}>
                       <td className="sticky-col">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
                           <button
+                            type="button"
                             className={`star-btn ${starred ? 'starred' : ''}`}
-                            onClick={() => toggle(item.symbol)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggle(item.symbol);
+                            }}
                             title={starred ? 'Remover favorito' : 'Favoritar'}
+                            aria-label={starred ? `Remover ${item.symbol} dos favoritos` : `Favoritar ${item.symbol}`}
+                            aria-pressed={starred}
                           >
                             <StarIcon size={14} filled={starred} />
                           </button>
-                          <div
-                            style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer', minWidth: 0 }}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => navigate(`/acoes/${item.symbol}`)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                navigate(`/acoes/${item.symbol}`);
-                              }
-                            }}
-                          >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0 }}>
                             <StockLogo src={item.logo} symbol={item.symbol} size={30} radius={7} />
                             <div style={{ minWidth: 0 }}>
-                              <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{item.symbol}</div>
+                              <Link
+                                to={`/acoes/${item.symbol}`}
+                                className="ticker-link"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {item.symbol}
+                              </Link>
                               <div style={{ fontSize: '0.71rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220 }}>
                                 {item.name}
                               </div>
@@ -233,7 +248,8 @@ function Assets() {
                       </td>
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
           </div>

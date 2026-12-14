@@ -1,0 +1,28 @@
+[project]
+name = "investimento-flash-engine"
+version = "1.0.0"
+description = "Motor quantitativo e coletores públicos (BCB, CVM, brapi.dev) em Python 3.12 stdlib pura."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+supabase = ["psycopg[binary]>=3.2.0"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+src = ["engine"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+files = ["engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["engine/tests"]

@@ -253,15 +253,35 @@ const PG_SCHEMA_STATEMENTS = [
     PRIMARY KEY (user_id, snap_date)
   )`,
   'CREATE INDEX IF NOT EXISTS idx_portfolio_snapshots_user_date ON portfolio_snapshots(user_id, snap_date DESC)',
+  `CREATE TABLE IF NOT EXISTS portfolio_transactions (
+    id SERIAL PRIMARY KEY,
+    user_id TEXT NOT NULL DEFAULT 'default',
+    symbol TEXT NOT NULL,
+    tx_type TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    price DOUBLE PRECISION NOT NULL,
+    total_amount DOUBLE PRECISION NOT NULL,
+    realized_pnl DOUBLE PRECISION,
+    tx_date TEXT NOT NULL,
+    notes TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_portfolio_tx_user_date ON portfolio_transactions(user_id, tx_date DESC, id DESC)',
 ];
 
 function createPostgresDb(rawConnectionString) {
   const { Pool } = require('pg');
   const { connectionString, isLocal } = sanitizePgConnectionString(rawConnectionString);
+  const customCa = (process.env.PG_SSL_CA || process.env.DATABASE_SSL_CERT || '').trim();
+  const sslConfig = isLocal
+    ? false
+    : customCa
+    ? { ca: customCa.replace(/\\n/g, '\n'), rejectUnauthorized: true }
+    : { rejectUnauthorized: false };
 
   const pool = new Pool({
     connectionString,
-    ssl: isLocal ? false : { rejectUnauthorized: false },
+    ssl: sslConfig,
     max: process.env.VERCEL ? 3 : 10,
     idleTimeoutMillis: 20_000,
     connectionTimeoutMillis: process.env.VERCEL ? 4500 : 8000,
@@ -634,6 +654,20 @@ function createSqliteDb() {
           PRIMARY KEY (user_id, snap_date)
         );`);
         db.run('CREATE INDEX IF NOT EXISTS idx_portfolio_snapshots_user_date ON portfolio_snapshots(user_id, snap_date DESC);');
+        db.run(`CREATE TABLE IF NOT EXISTS portfolio_transactions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id TEXT NOT NULL DEFAULT 'default',
+          symbol TEXT NOT NULL,
+          tx_type TEXT NOT NULL,
+          quantity INTEGER NOT NULL,
+          price REAL NOT NULL,
+          total_amount REAL NOT NULL,
+          realized_pnl REAL,
+          tx_date TEXT NOT NULL,
+          notes TEXT DEFAULT '',
+          created_at TEXT NOT NULL
+        );`);
+        db.run('CREATE INDEX IF NOT EXISTS idx_portfolio_tx_user_date ON portfolio_transactions(user_id, tx_date DESC, id DESC);');
         for (const tbl of ['investments', 'stock_notes', 'watchlists']) {
           db.run(`ALTER TABLE ${tbl} ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default'`, () => {});
         }

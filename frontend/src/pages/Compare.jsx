@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { TrophyIcon, XIcon, TrendingUpIcon, BuildingIcon, PrinterIcon } from '../components/Icons';
 import ViabilityBadge from '../components/ViabilityBadge';
 import RadarChart from '../components/RadarChart';
@@ -118,7 +118,7 @@ function MultiHistoryChart({ tickers }) {
         <div className="skeleton" style={{ height: 195 }} />
       ) : normalized.length === 0 ? (
         <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-          Nenhum dos ativos selecionados possui histórico real carregado no momento. (Ativos gratuitos com histórico ao vivo: PETR4, VALE3, ITUB4, MGLU3.)
+          Nenhum dos ativos selecionados possui série histórica carregada para este período no momento.
         </div>
       ) : (
         <>
@@ -198,7 +198,6 @@ function buildInterpretation(stocks) {
 
 function Compare() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   const initialTickers = (searchParams.get('tickers') || 'PETR4,VALE3,ITUB4')
     .split(',')
@@ -309,36 +308,58 @@ function Compare() {
 
       {/* Selector Bar */}
       <div className="card" style={styles.selectorBar}>
-        <div style={styles.chipsWrap}>
-          {tickers.map((t, idx) => (
-            <span
-              key={t}
-              className="pill mono"
-              style={{
-                padding: '0.35rem 0.7rem',
-                fontSize: '0.82rem',
-                background: `${LINE_COLORS[idx % LINE_COLORS.length]}18`,
-                color: LINE_COLORS[idx % LINE_COLORS.length],
-                border: `1px solid ${LINE_COLORS[idx % LINE_COLORS.length]}44`,
-              }}
-            >
-              {t}
-              <button
-                onClick={() => removeTicker(t)}
-                style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
-                title={`Remover ${t}`}
-                aria-label={`Remover ${t} da comparação`}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', flex: '1 1 280px' }}>
+          <div style={styles.chipsWrap}>
+            {tickers.map((t, idx) => (
+              <span
+                key={t}
+                className="pill mono"
+                style={{
+                  padding: '0.35rem 0.7rem',
+                  fontSize: '0.82rem',
+                  background: `${LINE_COLORS[idx % LINE_COLORS.length]}18`,
+                  color: LINE_COLORS[idx % LINE_COLORS.length],
+                  border: `1px solid ${LINE_COLORS[idx % LINE_COLORS.length]}44`,
+                }}
               >
-                <XIcon size={13} />
+                {t}
+                <button
+                  type="button"
+                  onClick={() => removeTicker(t)}
+                  style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
+                  title={`Remover ${t}`}
+                  aria-label={`Remover ${t} da comparação`}
+                >
+                  <XIcon size={13} />
+                </button>
+              </span>
+            ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-subtle)' }}>Duelos prontos:</span>
+            {[
+              { label: 'Bancos', list: ['ITUB4', 'BBAS3', 'BBDC4', 'SANB11'] },
+              { label: 'Commodities', list: ['PETR4', 'VALE3', 'PRIO3', 'SUZB3'] },
+              { label: 'Elétricas', list: ['ELET3', 'EGIE3', 'TAEE11', 'CPLE6'] },
+            ].map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                className="chip-btn"
+                style={{ padding: '0.18rem 0.52rem', fontSize: '0.7rem' }}
+                onClick={() => setTickers(preset.list)}
+              >
+                {preset.label}
               </button>
-            </span>
-          ))}
+            ))}
+          </div>
         </div>
 
         {tickers.length < 5 && (
           <form onSubmit={addTicker} style={styles.addForm}>
             <select
               value=""
+              aria-label="Selecionar ativo para adicionar à comparação"
               onChange={(e) => {
                 const v = e.target.value;
                 if (v && !tickers.includes(v)) setTickers([...tickers, v]);
@@ -356,9 +377,10 @@ function Compare() {
             <input
               type="text"
               value={newTicker}
-              onChange={(e) => setNewTicker(e.target.value)}
+              aria-label="Digitar ticker para adicionar à comparação"
+              onChange={(e) => setNewTicker(e.target.value.toUpperCase())}
               placeholder="Ou digite ticker..."
-              className="field-input"
+              className="field-input mono"
               style={{ width: 155 }}
             />
             <button type="submit" className="btn btn-primary">Adicionar</button>
@@ -407,9 +429,9 @@ function Compare() {
                   <th className="sticky-col" style={{ width: '220px' }}>Indicador</th>
                   {dataList.map((s) => (
                     <th key={s.symbol} style={{ textAlign: 'center', padding: '1rem 0.75rem' }}>
-                      <div
-                        style={styles.stockHeaderCell}
-                        onClick={() => navigate(`/acoes/${s.symbol}`)}
+                      <Link
+                        to={`/acoes/${s.symbol}`}
+                        style={{ ...styles.stockHeaderCell, textDecoration: 'none' }}
                         title={`Abrir análise completa de ${s.symbol}`}
                       >
                         <StockLogo src={s.logo} symbol={s.symbol} size={38} radius={9} />
@@ -418,7 +440,7 @@ function Compare() {
                         <div style={{ marginTop: 4 }}>
                           <ViabilityBadge viability={s.viability} />
                         </div>
-                      </div>
+                      </Link>
                     </th>
                   ))}
                 </tr>

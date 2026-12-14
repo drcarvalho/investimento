@@ -67,16 +67,31 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
 
       <div style={styles.simGrid}>
         <div style={styles.field}>
-          <label style={styles.label}>Aporte Inicial (R$)</label>
-          <input type="number" min="0" step="500" value={initialAmount} onChange={(e) => setInitialAmount(e.target.value)} className="field-input mono" />
+          <label htmlFor="sim-init" style={styles.label}>Aporte Inicial (R$)</label>
+          <input id="sim-init" type="number" min="0" step="500" value={initialAmount} onChange={(e) => setInitialAmount(e.target.value)} className="field-input mono" />
         </div>
         <div style={styles.field}>
-          <label style={styles.label}>Aporte Mensal (R$)</label>
-          <input type="number" min="0" step="100" value={monthlyAmount} onChange={(e) => setMonthlyAmount(e.target.value)} className="field-input mono" />
+          <label htmlFor="sim-monthly" style={styles.label}>Aporte Mensal (R$)</label>
+          <input id="sim-monthly" type="number" min="0" step="100" value={monthlyAmount} onChange={(e) => setMonthlyAmount(e.target.value)} className="field-input mono" />
         </div>
         <div style={styles.field}>
-          <label style={styles.label}>Prazo (Anos)</label>
-          <input type="number" min="1" max="35" value={years} onChange={(e) => setYears(e.target.value)} className="field-input mono" />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
+            <label htmlFor="sim-years" style={styles.label}>Prazo (Anos)</label>
+            <div style={{ display: 'flex', gap: '0.25rem' }}>
+              {[5, 10, 15, 20].map((y) => (
+                <button
+                  key={y}
+                  type="button"
+                  className={`chip-btn mono ${Number(years) === y ? 'active' : ''}`}
+                  style={{ padding: '0.1rem 0.42rem', fontSize: '0.66rem' }}
+                  onClick={() => setYears(y)}
+                >
+                  {y}a
+                </button>
+              ))}
+            </div>
+          </div>
+          <input id="sim-years" type="number" min="1" max="35" value={years} onChange={(e) => setYears(e.target.value)} className="field-input mono" />
         </div>
       </div>
 
@@ -126,7 +141,7 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
             </div>
           ) : (
             <div style={{ fontSize: '0.74rem', color: 'var(--text-subtle)' }}>
-              Passe o mouse nas barras para ver cada ano
+              Passe o mouse ou toque nas barras para ver cada ano
             </div>
           )}
         </div>
@@ -140,9 +155,20 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
             return (
               <div
                 key={pt.year}
-                style={styles.barCol}
+                role="button"
+                tabIndex={0}
+                style={{ ...styles.barCol, cursor: 'pointer' }}
                 onMouseEnter={() => setHoveredYear(idx)}
                 onMouseLeave={() => setHoveredYear(null)}
+                onFocus={() => setHoveredYear(idx)}
+                onClick={() => setHoveredYear(isHovered ? null : idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setHoveredYear(isHovered ? null : idx);
+                  }
+                }}
+                aria-label={`Ano ${pt.year}: ${fmtBrl(pt.total)}, renda estimada ${fmtBrl(pt.monthlyDiv)} por mês`}
               >
                 <div style={styles.barTrack}>
                   <div
@@ -282,9 +308,10 @@ export function StudyNotes({ symbol, currentPrice }) {
       <div style={styles.notesGrid}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
           <div style={styles.field}>
-            <label style={styles.label}>Meu Preço-Alvo / Preço-Teto Pessoal (R$)</label>
+            <label htmlFor={`note-target-${symbol}`} style={styles.label}>Meu Preço-Alvo / Preço-Teto Pessoal (R$)</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <input
+                id={`note-target-${symbol}`}
                 type="number"
                 step="0.10"
                 value={targetPrice}
@@ -303,8 +330,9 @@ export function StudyNotes({ symbol, currentPrice }) {
           </div>
 
           <div style={styles.field}>
-            <label style={styles.label}>Tese de Investimento (Por que comprar / manter?)</label>
+            <label htmlFor={`note-thesis-${symbol}`} style={styles.label}>Tese de Investimento (Por que comprar / manter?)</label>
             <textarea
+              id={`note-thesis-${symbol}`}
               rows={4}
               value={thesis}
               onChange={(e) => setThesis(e.target.value)}
@@ -315,8 +343,9 @@ export function StudyNotes({ symbol, currentPrice }) {
           </div>
 
           <div style={styles.field}>
-            <label style={styles.label}>Principais Riscos & Pontos de Atenção</label>
+            <label htmlFor={`note-risks-${symbol}`} style={styles.label}>Principais Riscos & Pontos de Atenção</label>
             <textarea
+              id={`note-risks-${symbol}`}
               rows={3}
               value={risks}
               onChange={(e) => setRisks(e.target.value)}
@@ -350,9 +379,11 @@ export function StudyNotes({ symbol, currentPrice }) {
                   </span>
                 </label>
                 <button
+                  type="button"
                   onClick={() => removeCheckItem(idx)}
                   style={{ background: 'none', border: 'none', color: 'var(--text-subtle)', cursor: 'pointer', display: 'flex' }}
                   title="Remover item"
+                  aria-label={`Remover item "${item.text}"`}
                 >
                   <XIcon size={13} />
                 </button>

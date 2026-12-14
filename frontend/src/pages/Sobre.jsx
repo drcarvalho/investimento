@@ -68,17 +68,30 @@ function Sobre() {
         <div className="card" style={{ padding: '1.35rem' }}>
           <h2 className="section-title" style={{ fontSize: '1rem', marginBottom: '0.65rem' }}>
             <span style={{ color: '#10b981', display: 'flex' }}><ShieldCheckIcon size={18} /></span>
-            Saúde Fundamentalista & Score (0–100)
+            Modelos de Pontuação (0–100)
           </h2>
           <p style={styles.bodyText}>
-            A pontuação do Investimento Flash é 100% determinística e auditável, ponderando os pilares fundamentais sem nunca inventar indicadores ausentes:
+            O Investimento Flash utiliza duas pontuações 100% determinísticas e auditáveis, sem nunca inventar indicadores ausentes:
           </p>
-          <ul style={styles.list}>
-            <li><strong>Valuation (25 pts):</strong> P/L positivo e descontado (≤ 12 pontuação máxima) e P/VP competitivo.</li>
-            <li><strong>Rentabilidade (30 pts):</strong> ROE consistente (≥ 15%) e margem líquida saudável.</li>
-            <li><strong>Proventos (25 pts):</strong> Dividend Yield atrativo (≥ 6% pontuação máxima) frente à Selic.</li>
-            <li><strong>Endividamento (20 pts):</strong> Dívida Líquida / EBITDA controlada (≤ 2,5x).</li>
-          </ul>
+          <div style={{ ...styles.formulaBlock, marginBottom: '0.7rem' }}>
+            <strong>1. Selo de Saúde Fundamentalista (Ficha &amp; Screening)</strong>
+            <ul style={{ ...styles.list, marginTop: '0.35rem' }}>
+              <li><strong>Valuation (25 pts):</strong> P/L positivo e descontado (≤ 12 pts máx.).</li>
+              <li><strong>Rentabilidade (30 pts):</strong> ROE consistente (≥ 15%).</li>
+              <li><strong>Proventos (25 pts):</strong> Dividend Yield atrativo (≥ 6%).</li>
+              <li><strong>Endividamento (20 pts):</strong> Dívida Líquida / EBITDA controlada (≤ 2,5x).</li>
+            </ul>
+          </div>
+          <div style={{ ...styles.formulaBlock, marginBottom: 0 }}>
+            <strong>2. Ranking Quantitativo (Aba Inteligência — 5 Pilares)</strong>
+            <ul style={{ ...styles.list, marginTop: '0.35rem' }}>
+              <li><strong>Valuation (25 pts):</strong> P/L, P/VP, EV/EBITDA + comparação setorial.</li>
+              <li><strong>Rentabilidade (25 pts):</strong> ROE, ROIC e Margem Líquida.</li>
+              <li><strong>Dividendos (20 pts):</strong> Dividend Yield frente à Selic / piso Bazin (6%).</li>
+              <li><strong>Dívida (15 pts):</strong> Dívida Líquida / EBITDA e caixa líquido.</li>
+              <li><strong>Crescimento (15 pts):</strong> Evolução de Receita e Lucro reportados.</li>
+            </ul>
+          </div>
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.85rem' }}>
             <span className="pill viab-azulim">≥ 75 Atrativa</span>
             <span className="pill viab-viavel">55–74 Viável</span>

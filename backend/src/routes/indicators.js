@@ -347,12 +347,31 @@ router.get('/', async (req, res) => {
     }
 
     const sectors = [...new Set(Object.values(staticIndicators).map((s) => s.sector))].sort();
+    const total = items.length;
+    const rawLimit = req.query.limit !== undefined ? parseInt(req.query.limit, 10) : null;
+    const rawOffset = req.query.offset !== undefined ? parseInt(req.query.offset, 10) : 0;
+    const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
+    let stocks = items;
+    let pagination;
+
+    if (Number.isInteger(rawLimit) && rawLimit > 0) {
+      const limit = Math.min(rawLimit, 200);
+      stocks = items.slice(offset, offset + limit);
+      pagination = {
+        total,
+        limit,
+        offset,
+        hasMore: offset + stocks.length < total,
+      };
+    }
 
     res.json({
       updatedAt: new Date().toISOString(),
-      count: items.length,
+      count: stocks.length,
+      totalCount: total,
       sectors,
-      stocks: items,
+      ...(pagination ? { pagination } : {}),
+      stocks,
     });
   } catch (err) {
     console.error('Error in screener:', err.message);

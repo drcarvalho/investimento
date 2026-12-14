@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { BarChartIcon, BookOpenIcon, InfoIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import { apiFetch } from '../api';
@@ -135,9 +135,25 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
 
       {/* Controls */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-          Valor inicial (R$)
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
+            <label htmlFor="proj-capital">Valor inicial (R$)</label>
+            <div style={{ display: 'flex', gap: '0.25rem' }}>
+              {[1000, 5000, 10000, 50000].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className={`chip-btn mono ${Number(capitalInput) === v ? 'active' : ''}`}
+                  style={{ padding: '0.1rem 0.4rem', fontSize: '0.65rem' }}
+                  onClick={() => setCapitalInput(String(v))}
+                >
+                  {v >= 1000 ? `${v / 1000}k` : v}
+                </button>
+              ))}
+            </div>
+          </div>
           <input
+            id="proj-capital"
             type="number"
             min="100"
             step="500"
@@ -145,10 +161,11 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
             onChange={(e) => setCapitalInput(e.target.value)}
             className="field-input mono"
           />
-        </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+        </div>
+        <label htmlFor="proj-selic" style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
           Taxa Renda Fixa (% a.a.)
           <input
+            id="proj-selic"
             type="number"
             min="0"
             max="30"
@@ -324,17 +341,16 @@ function Projecoes() {
               <div key={item.symbol} className="card" style={{ padding: '1.3rem 1.5rem' }}>
                 {/* Asset header */}
                 <div style={styles.cardTop}>
-                  <div
-                    style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }}
-                    onClick={() => navigate(`/acoes/${item.symbol}`)}
-                  >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <span className={`rank-medal ${idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : 'rank-other'}`}>
                       {idx + 1}
                     </span>
                     <StockLogo src={item.logo} symbol={item.symbol} size={42} radius={10} />
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <strong style={{ fontSize: '1.08rem', color: 'var(--text-primary)' }}>{item.symbol}</strong>
+                        <Link to={`/acoes/${item.symbol}`} className="ticker-link" style={{ fontSize: '1.08rem' }}>
+                          {item.symbol}
+                        </Link>
                         <span className="pill pill-brand" style={{ fontSize: '0.68rem' }}>{item.sector}</span>
                         <span className="pill pill-neutral num" style={{ fontSize: '0.68rem' }}>Score {item.score}/100</span>
                       </div>

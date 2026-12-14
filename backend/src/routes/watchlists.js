@@ -19,7 +19,7 @@ router.get('/', async (req, res) => {
       const now = new Date().toISOString();
       const created = await db.runAsync(
         'INSERT INTO watchlists (user_id, name, created_at) VALUES (?, ?, ?)',
-        [userId, `Minha Lista (${userId.slice(0, 6)})`, now]
+        [userId, 'Minha Lista Principal', now]
       ).catch(() => null);
       if (created?.lastID) {
         lists = [{ id: created.lastID, name: 'Minha Lista Principal', created_at: now }];
@@ -40,8 +40,9 @@ router.get('/', async (req, res) => {
     }
 
     res.json(
-      lists.map((l) => ({
+      lists.map((l, idx) => ({
         ...l,
+        isDefault: idx === 0 || Number(l.id) === 1,
         symbols: byList.get(l.id) || [],
       }))
     );
@@ -80,14 +81,21 @@ router.post('/', async (req, res) => {
   }
 });
 
-// DELETE /api/watchlists/:id — Delete a custom watchlist (protects default id=1)
+// DELETE /api/watchlists/:id — Delete a custom watchlist (protects user's primary/default list)
 router.delete('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 1) {
-      return res.status(400).json({ error: 'A lista principal não pode ser removida' });
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({ error: 'ID de lista inválido' });
     }
     const userId = resolveUserId(req);
+    const firstList = await db.getAsync(
+      'SELECT id FROM watchlists WHERE user_id = ? ORDER BY id ASC LIMIT 1',
+      [userId]
+    );
+    if (id === 1 || (firstList && Number(firstList.id) === id)) {
+      return res.status(400).json({ error: 'A lista principal não pode ser removida' });
+    }
     const result = await db.runAsync('DELETE FROM watchlists WHERE id = ? AND user_id = ?', [id, userId]);
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Lista não encontrada' });

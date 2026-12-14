@@ -1,8 +1,10 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   BarChartIcon,
   CheckCircleIcon,
+  EyeIcon,
+  EyeOffIcon,
   RefreshIcon,
   ScaleIcon,
   XIcon,
@@ -86,11 +88,15 @@ function Portfolio() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
 
-  // Add form state
+  // Add form state (supports BUY, SELL, DIVIDEND)
+  const [txType, setTxType] = React.useState('BUY');
   const [symbol, setSymbol] = React.useState('');
   const [quantity, setQuantity] = React.useState('');
   const [avgPrice, setAvgPrice] = React.useState('');
+  const [txDate, setTxDate] = React.useState(() => new Date().toISOString().slice(0, 10));
   const [submitting, setSubmitting] = React.useState(false);
+  const [transactions, setTransactions] = React.useState([]);
+  const [historyOpen, setHistoryOpen] = React.useState(false);
 
   // Inline edit & safe delete confirmation state
   const [editingId, setEditingId] = React.useState(null);
@@ -112,6 +118,78 @@ function Portfolio() {
   const [selicRate, setSelicRate] = React.useState(null);
   const [importOpen, setImportOpen] = React.useState(false);
   const [rebalanceOpen, setRebalanceOpen] = React.useState(false);
+  const [toolsOpen, setToolsOpen] = React.useState(false);
+  const [suggestions, setSuggestions] = React.useState([]);
+  const [acOpen, setAcOpen] = React.useState(false);
+  const [selectedQuote, setSelectedQuote] = React.useState(null);
+  const qtyInputRef = React.useRef(null);
+  const toolsRef = React.useRef(null);
+  const acRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const onPointerDown = (e) => {
+      if (toolsRef.current && !toolsRef.current.contains(e.target)) setToolsOpen(false);
+      if (acRef.current && !acRef.current.contains(e.target)) setAcOpen(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setToolsOpen(false);
+        setAcOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    const q = symbol.trim();
+    if (!acOpen || q.length < 2) {
+      setSuggestions([]);
+      return undefined;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      apiFetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+        .then((res) => setSuggestions((res?.results || []).slice(0, 6)))
+        .catch(() => {});
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [symbol, acOpen]);
+
+  const pickTickerSuggestion = React.useCallback((sym, price) => {
+    setSymbol(sym);
+    setAcOpen(false);
+    setSuggestions([]);
+    if (typeof price === 'number' && price > 0) {
+      setSelectedQuote({ symbol: sym, price });
+      setAvgPrice((prev) => (prev ? prev : price.toFixed(2)));
+    } else {
+      setSelectedQuote(null);
+    }
+    setTimeout(() => qtyInputRef.current?.focus(), 20);
+  }, []);
+
+  const prefillQuickTicker = React.useCallback((sym) => {
+    setSymbol(sym);
+    setAcOpen(false);
+    apiFetch(`/api/search?q=${encodeURIComponent(sym)}`)
+      .then((res) => {
+        const hit = (res?.results || []).find((r) => r.symbol === sym);
+        if (hit?.price) {
+          setSelectedQuote({ symbol: sym, price: hit.price });
+          setAvgPrice((prev) => (prev ? prev : hit.price.toFixed(2)));
+        }
+      })
+      .catch(() => {});
+    qtyInputRef.current?.focus();
+  }, []);
 
   const toggleHideValues = () => {
     setHideValues((prev) => {
@@ -125,20 +203,25 @@ function Portfolio() {
 
   const displayBrl = (v) => (hideValues ? 'R$ •••••' : fmtBrl(v));
   const previewTotal = React.useMemo(() => {
-    const q = Number(quantity);
+    const q = txType === 'DIVIDEND' ? (Number(quantity) || 1) : Number(quantity);
     const p = Number(avgPrice);
     if (Number.isFinite(q) && q > 0 && Number.isFinite(p) && p > 0) {
       return q * p;
     }
     return null;
-  }, [quantity, avgPrice]);
+  }, [txType, quantity, avgPrice]);
 
-  const loadPortfolio = React.useCallback(() => {
+  const loadPortfolio = React.useCallback((manual = false) => {
     setLoading(true);
     setError(null);
-    apiFetch('/api/investments/summary')
-      .then((res) => {
+    const opts = manual ? { bypassCache: true } : {};
+    Promise.all([
+      apiFetch('/api/investments/summary', opts),
+      apiFetch('/api/investments/transactions', opts).catch(() => ({ transactions: [] })),
+    ])
+      .then(([res, txRes]) => {
         setData(res);
+        setTransactions(txRes?.transactions || []);
         setLoading(false);
       })
       .catch((err) => {
@@ -162,7 +245,7 @@ function Portfolio() {
   const handleAdd = async (e) => {
     e.preventDefault();
     const cleanSym = sanitizeTicker(symbol);
-    const qtyNum = parseInt(quantity, 10);
+    const qtyNum = txType === 'DIVIDEND' ? (parseInt(quantity, 10) || 1) : parseInt(quantity, 10);
     const priceNum = parseFloat(String(avgPrice).replace(',', '.'));
 
     if (!cleanSym) {
@@ -174,34 +257,42 @@ function Portfolio() {
       return;
     }
     if (!Number.isFinite(priceNum) || priceNum <= 0) {
-      showToast('Informe um preço médio válido em reais.', 'error');
+      showToast('Informe um valor válido em reais.', 'error');
       return;
     }
 
     setSubmitting(true);
     try {
-      const saved = await apiFetch('/api/investments', {
+      const saved = await apiFetch('/api/investments/transactions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           symbol: cleanSym,
+          tx_type: txType,
           quantity: qtyNum,
-          avg_price: priceNum,
-          consolidate: true,
+          price: priceNum,
+          tx_date: txDate,
         }),
       });
       setSymbol('');
       setQuantity('');
       setAvgPrice('');
-      showToast(
-        saved.consolidated
-          ? `Aporte em ${cleanSym} consolidado! Novo preço médio: ${fmtBrl(saved.avg_price)}.`
-          : `${cleanSym} adicionado à sua carteira.`,
-        'success'
-      );
-      loadPortfolio();
+      setSelectedQuote(null);
+      setAcOpen(false);
+      if (txType === 'SELL') {
+        const pnlMsg =
+          saved.realized_pnl != null
+            ? ` Resultado realizado: ${saved.realized_pnl >= 0 ? '+' : ''}${fmtBrl(saved.realized_pnl)}.`
+            : '';
+        showToast(`Venda de ${cleanSym} registrada.${pnlMsg}`, 'success');
+      } else if (txType === 'DIVIDEND') {
+        showToast(`Provento de ${cleanSym} (${fmtBrl(saved.total_amount)}) registrado.`, 'success');
+      } else {
+        showToast(`Compra de ${cleanSym} registrada na sua carteira.`, 'success');
+      }
+      loadPortfolio(true);
     } catch (err) {
-      showToast(err.message || 'Não foi possível salvar a posição.', 'error');
+      showToast(err.message || 'Não foi possível registrar a movimentação.', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -248,6 +339,40 @@ function Portfolio() {
   const positions = data?.positions || [];
   const summary = data?.summary || {};
   const bySector = data?.bySector || [];
+  const byClass = data?.byClass || [];
+
+  const classCounts = React.useMemo(() => {
+    const counts = { stock: 0, fii: 0, etf: 0 };
+    for (const p of positions) {
+      if (p.asset_type === 'fii') counts.fii += 1;
+      else if (p.asset_type === 'etf') counts.etf += 1;
+      else counts.stock += 1;
+    }
+    return counts;
+  }, [positions]);
+
+  const filteredPositions = React.useMemo(() => {
+    return [...positions]
+      .filter((p) => {
+        if (typeFilter === 'stock' && p.asset_type !== 'stock') return false;
+        if (typeFilter === 'fii' && p.asset_type !== 'fii') return false;
+        if (typeFilter === 'etf' && p.asset_type !== 'etf') return false;
+        if (searchTerm.trim()) {
+          const q = searchTerm.trim().toLowerCase();
+          return (
+            String(p.symbol || '').toLowerCase().includes(q) ||
+            String(p.name || '').toLowerCase().includes(q) ||
+            String(p.sector || '').toLowerCase().includes(q)
+          );
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'profit_desc') return (b.profit_loss_pct ?? -Infinity) - (a.profit_loss_pct ?? -Infinity);
+        if (sortBy === 'symbol_asc') return String(a.symbol).localeCompare(String(b.symbol));
+        return (b.current_value ?? b.total_cost ?? 0) - (a.current_value ?? a.total_cost ?? 0);
+      });
+  }, [positions, typeFilter, searchTerm, sortBy]);
 
   const exportCsv = () => {
     if (positions.length === 0) return;
@@ -293,7 +418,7 @@ function Portfolio() {
             Registre suas posições e acompanhe preço médio, resultado frente à cotação atual, alocação por setor e renda estimada em dividendos.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           {positions.length >= 2 && (
             <button
               className="btn btn-primary"
@@ -306,50 +431,77 @@ function Portfolio() {
           {positions.length > 0 && (
             <button
               type="button"
-              className="btn btn-ghost no-print"
+              className={`btn ${rebalanceOpen ? 'btn-primary' : 'btn-ghost'} no-print`}
               onClick={() => setRebalanceOpen((v) => !v)}
+              aria-expanded={rebalanceOpen}
               style={{ fontSize: '0.8rem' }}
             >
-              {rebalanceOpen ? 'Fechar Aporte & IRPF' : 'Aporte Inteligente & IRPF'}
+              {rebalanceOpen ? 'Fechar Aporte & IRPF' : 'Aporte & IRPF'}
             </button>
           )}
+          <div className="pf-tools-wrap no-print" ref={toolsRef}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setToolsOpen((v) => !v)}
+              aria-expanded={toolsOpen}
+              aria-haspopup="menu"
+              style={{ fontSize: '0.8rem' }}
+            >
+              Ferramentas ▾
+            </button>
+            {toolsOpen && (
+              <div className="pf-tools-menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pf-tools-item"
+                  onClick={() => {
+                    setImportOpen((v) => !v);
+                    setToolsOpen(false);
+                  }}
+                >
+                  <span>{importOpen ? 'Fechar importação CSV' : 'Importar CSV B3'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pf-tools-item"
+                  disabled={positions.length === 0}
+                  onClick={() => {
+                    exportCsv();
+                    setToolsOpen(false);
+                  }}
+                >
+                  <span>Exportar CSV</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pf-tools-item"
+                  disabled={positions.length === 0}
+                  onClick={() => {
+                    setToolsOpen(false);
+                    window.print();
+                  }}
+                >
+                  <span>Imprimir / Salvar PDF</span>
+                </button>
+              </div>
+            )}
+          </div>
           <button
             type="button"
             className="btn btn-ghost no-print"
-            onClick={() => setImportOpen((v) => !v)}
-            style={{ fontSize: '0.8rem' }}
-          >
-            {importOpen ? 'Fechar Importação' : 'Importar CSV B3'}
-          </button>
-          <button
-            className="btn btn-ghost"
-            onClick={exportCsv}
-            disabled={positions.length === 0}
-            style={{ fontSize: '0.8rem' }}
-          >
-            Exportar CSV
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost no-print"
-            onClick={() => window.print()}
-            disabled={positions.length === 0}
-            style={{ fontSize: '0.8rem' }}
-            title="Imprimir ou salvar resumo da carteira em PDF"
-          >
-            Imprimir / PDF
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
             onClick={toggleHideValues}
             aria-pressed={hideValues}
             style={{ fontSize: '0.8rem' }}
             title={hideValues ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros'}
           >
-            {hideValues ? 'Mostrar R$' : 'Ocultar R$'}
+            {hideValues ? <EyeIcon size={14} /> : <EyeOffIcon size={14} />}
+            <span>{hideValues ? 'Mostrar' : 'Ocultar'}</span>
           </button>
-          <button className="btn btn-ghost" onClick={loadPortfolio} style={{ fontSize: '0.8rem' }}>
+          <button type="button" className="btn btn-ghost no-print" onClick={() => loadPortfolio(true)} style={{ fontSize: '0.8rem' }}>
             <RefreshIcon size={14} /> Atualizar
           </button>
         </div>
@@ -439,52 +591,125 @@ function Portfolio() {
         <PortfolioRebalancePanel positions={positions} summary={summary} />
       )}
 
-      {/* Add Position Form */}
+      {/* Add Position / Transaction Form */}
       <form onSubmit={handleAdd} className="card" style={styles.formCard}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
           <div>
             <strong style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>
-              Registrar Aporte ou Nova Posição
+              Registrar Movimentação na Carteira
             </strong>
             <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-              Se o ativo já existir na carteira, o preço médio é recalculado automaticamente.
+              {txType === 'BUY'
+                ? 'Se o ativo já existir na carteira, o preço médio é recalculado automaticamente.'
+                : txType === 'SELL'
+                ? 'Reduz a quantidade em carteira e calcula o resultado realizado.'
+                : 'Registra proventos recebidos no histórico sem alterar a quantidade.'}
             </div>
           </div>
-          {previewTotal != null && (
-            <span className="pf-preview-chip num">
-              Total do aporte: <strong>{fmtBrl(previewTotal)}</strong>
-            </span>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <div className="segmented-tabs" role="group" aria-label="Tipo de movimentação">
+              {[
+                { key: 'BUY', label: 'Compra' },
+                { key: 'SELL', label: 'Venda' },
+                { key: 'DIVIDEND', label: 'Provento' },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className={`segmented-tab ${txType === opt.key ? 'active' : ''}`}
+                  onClick={() => setTxType(opt.key)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            {previewTotal != null && (
+              <span className="pf-preview-chip num">
+                Total: <strong>{fmtBrl(previewTotal)}</strong>
+              </span>
+            )}
+          </div>
         </div>
         <div style={styles.formGrid}>
-          <div style={styles.field}>
-            <label htmlFor="pf-symbol" style={styles.label}>Ticker</label>
+          <div style={styles.field} className="pf-autocomplete-wrap" ref={acRef}>
+            <label htmlFor="pf-symbol" style={styles.label}>Ticker ou Empresa</label>
             <input
               id="pf-symbol"
               type="text"
+              autoComplete="off"
               value={symbol}
-              onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-              placeholder="Ex: PETR4, MXRF11"
+              onFocus={() => setAcOpen(true)}
+              onChange={(e) => {
+                setSymbol(e.target.value.toUpperCase());
+                setSelectedQuote(null);
+                setAcOpen(true);
+              }}
+              placeholder="Ex: PETR4, MXRF11..."
               className="field-input mono"
               required
             />
+            {acOpen && suggestions.length > 0 && (
+              <div className="pf-autocomplete-menu" role="listbox" aria-label="Sugestões de ativos da B3">
+                {suggestions.map((item) => (
+                  <button
+                    key={item.symbol}
+                    type="button"
+                    role="option"
+                    className="pf-autocomplete-item"
+                    onClick={() => pickTickerSuggestion(item.symbol, item.price)}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
+                      <StockLogo src={item.logo} symbol={item.symbol} size={22} radius={5} />
+                      <span style={{ minWidth: 0 }}>
+                        <strong className="mono">{item.symbol}</strong>
+                        <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 145 }}>
+                          {item.name}
+                        </span>
+                      </span>
+                    </span>
+                    {typeof item.price === 'number' && (
+                      <span className="num" style={{ fontWeight: 700, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                        {fmtBrl(item.price)}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div style={styles.field}>
-            <label htmlFor="pf-qty" style={styles.label}>Quantidade</label>
+            <label htmlFor="pf-qty" style={styles.label}>
+              {txType === 'DIVIDEND' ? 'Cotas Base (opcional)' : 'Quantidade'}
+            </label>
             <input
+              ref={qtyInputRef}
               id="pf-qty"
               type="number"
               min="1"
               step="1"
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
-              placeholder="Ex: 100"
+              placeholder={txType === 'DIVIDEND' ? '1' : 'Ex: 100'}
               className="field-input mono"
-              required
+              required={txType !== 'DIVIDEND'}
             />
           </div>
           <div style={styles.field}>
-            <label htmlFor="pf-avg" style={styles.label}>Preço Médio (R$)</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.35rem' }}>
+              <label htmlFor="pf-avg" style={styles.label}>
+                {txType === 'DIVIDEND' ? 'Valor Recebido (R$)' : txType === 'SELL' ? 'Preço Venda (R$)' : 'Preço Médio (R$)'}
+              </label>
+              {selectedQuote?.price && txType !== 'DIVIDEND' && (
+                <button
+                  type="button"
+                  onClick={() => setAvgPrice(selectedQuote.price.toFixed(2))}
+                  style={{ border: 'none', background: 'transparent', color: 'var(--brand)', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                  title="Usar cotação atual de mercado"
+                >
+                  Atual: {fmtBrl(selectedQuote.price)}
+                </button>
+              )}
+            </div>
             <input
               id="pf-avg"
               type="number"
@@ -497,22 +722,43 @@ function Portfolio() {
               required
             />
           </div>
+          <div style={styles.field}>
+            <label htmlFor="pf-date" style={styles.label}>Data</label>
+            <input
+              id="pf-date"
+              type="date"
+              value={txDate}
+              onChange={(e) => setTxDate(e.target.value)}
+              className="field-input mono"
+            />
+          </div>
           <div style={{ display: 'flex', alignItems: 'flex-end' }}>
             <button type="submit" className="btn btn-primary" disabled={submitting} style={{ width: '100%', justifyContent: 'center' }}>
               <CheckCircleIcon size={15} />
-              {submitting ? 'Salvando...' : 'Adicionar Aporte'}
+              {submitting ? 'Salvando...' : txType === 'SELL' ? 'Registrar Venda' : txType === 'DIVIDEND' ? 'Registrar Provento' : 'Registrar Compra'}
             </button>
           </div>
         </div>
       </form>
 
-      {/* Sector Allocation (Donut + Horizontal Bars) */}
+      {/* Sector & Class Allocation (Donut + Horizontal Bars) */}
       {!loading && bySector.length > 0 && (
         <div className="card" style={{ padding: '1.25rem 1.35rem', marginBottom: '1.25rem' }}>
-          <h2 className="section-title" style={{ fontSize: '0.96rem', marginBottom: '1rem' }}>
-            <span style={{ color: 'var(--text-muted)', display: 'flex' }}><BarChartIcon size={16} /></span>
-            Alocação por Setor
-          </h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1rem' }}>
+            <h2 className="section-title" style={{ fontSize: '0.96rem', margin: 0 }}>
+              <span style={{ color: 'var(--text-muted)', display: 'flex' }}><BarChartIcon size={16} /></span>
+              Alocação por Setor &amp; Classe
+            </h2>
+            {byClass.length > 0 && (
+              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                {byClass.map((cls) => (
+                  <span key={cls.assetType} className="pill pill-brand num" style={{ fontSize: '0.72rem' }}>
+                    {cls.label}: {cls.pct.toFixed(1).replace('.', ',')}%
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
           <div className="portfolio-alloc-grid">
             <SectorDonut sectors={bySector} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
@@ -575,7 +821,7 @@ function Portfolio() {
                   key={sym}
                   type="button"
                   className="chip-btn mono"
-                  onClick={() => setSymbol(sym)}
+                  onClick={() => prefillQuickTicker(sym)}
                 >
                   + {sym}
                 </button>
@@ -588,8 +834,9 @@ function Portfolio() {
               <div className="pf-filter-pills" role="group" aria-label="Filtrar por tipo de ativo">
                 {[
                   { id: 'all', label: `Todos (${positions.length})` },
-                  { id: 'stock', label: 'Ações' },
-                  { id: 'fii', label: 'FIIs' },
+                  { id: 'stock', label: `Ações (${classCounts.stock})` },
+                  { id: 'fii', label: `FIIs (${classCounts.fii})` },
+                  { id: 'etf', label: `ETFs (${classCounts.etf})` },
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -640,46 +887,38 @@ function Portfolio() {
                 </tr>
               </thead>
               <tbody>
-                {[...positions]
-                  .filter((p) => {
-                    if (typeFilter === 'stock' && p.asset_type === 'fii') return false;
-                    if (typeFilter === 'fii' && p.asset_type !== 'fii') return false;
-                    if (searchTerm.trim()) {
-                      const q = searchTerm.trim().toLowerCase();
-                      return (
-                        String(p.symbol || '').toLowerCase().includes(q) ||
-                        String(p.name || '').toLowerCase().includes(q) ||
-                        String(p.sector || '').toLowerCase().includes(q)
-                      );
-                    }
-                    return true;
-                  })
-                  .sort((a, b) => {
-                    if (sortBy === 'profit_desc') return (b.profit_loss_pct ?? -Infinity) - (a.profit_loss_pct ?? -Infinity);
-                    if (sortBy === 'symbol_asc') return String(a.symbol).localeCompare(String(b.symbol));
-                    return (b.current_value ?? b.total_cost ?? 0) - (a.current_value ?? a.total_cost ?? 0);
-                  })
-                  .map((p) => {
+                {filteredPositions.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} style={{ textAlign: 'center', padding: '1.8rem', color: 'var(--text-muted)' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                        <span>Nenhuma posição corresponde aos filtros selecionados.</span>
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          style={{ fontSize: '0.78rem' }}
+                          onClick={() => {
+                            setTypeFilter('all');
+                            setSearchTerm('');
+                          }}
+                        >
+                          Limpar filtros
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredPositions.map((p) => {
                   const isEditing = editingId === p.id;
                   const isGain = (p.profit_loss ?? 0) >= 0;
                   return (
                     <tr key={p.id}>
                       <td className="sticky-col">
-                        <div
-                          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => navigate(`/acoes/${p.symbol}`)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              navigate(`/acoes/${p.symbol}`);
-                            }
-                          }}
-                        >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                           <StockLogo src={p.logo} symbol={p.symbol} size={32} radius={8} />
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{p.symbol}</div>
+                            <Link to={`/acoes/${p.symbol}`} className="ticker-link">
+                              {p.symbol}
+                            </Link>
                             <div style={{ fontSize: '0.71rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 130 }}>
                               {p.sector}
                             </div>
@@ -695,12 +934,20 @@ function Portfolio() {
                             step="1"
                             value={editQty}
                             onChange={(e) => setEditQty(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                saveEdit(p.id, p.symbol);
+                              } else if (e.key === 'Escape') {
+                                setEditingId(null);
+                              }
+                            }}
                             aria-label={`Editar quantidade de ${p.symbol}`}
                             className="field-input mono"
                             style={{ width: 82, padding: '0.28rem 0.45rem', textAlign: 'right' }}
                           />
                         ) : (
-                          p.quantity.toLocaleString('pt-BR')
+                          hideValues ? '••••' : p.quantity.toLocaleString('pt-BR')
                         )}
                       </td>
 
@@ -712,33 +959,41 @@ function Portfolio() {
                             step="0.01"
                             value={editAvg}
                             onChange={(e) => setEditAvg(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                saveEdit(p.id, p.symbol);
+                              } else if (e.key === 'Escape') {
+                                setEditingId(null);
+                              }
+                            }}
                             aria-label={`Editar preço médio de ${p.symbol}`}
                             className="field-input mono"
                             style={{ width: 92, padding: '0.28rem 0.45rem', textAlign: 'right' }}
                           />
                         ) : (
-                          fmtBrl(p.avg_price)
+                          displayBrl(p.avg_price)
                         )}
                       </td>
 
                       <td className="num" style={{ textAlign: 'right', fontWeight: 700 }}>
-                        {fmtBrl(p.current_price)}
+                        {displayBrl(p.current_price)}
                       </td>
 
-                      <td className="num" style={{ textAlign: 'right' }}>{fmtBrl(p.total_cost)}</td>
+                      <td className="num" style={{ textAlign: 'right' }}>{displayBrl(p.total_cost)}</td>
 
                       <td className="num" style={{ textAlign: 'right', fontWeight: 700 }}>
-                        {fmtBrl(p.current_value)}
+                        {displayBrl(p.current_value)}
                       </td>
 
                       <td className="num" style={{ textAlign: 'right' }}>
                         {p.profit_loss != null ? (
                           <div>
                             <div style={{ fontWeight: 700, color: isGain ? 'var(--positive)' : 'var(--negative)' }}>
-                              {fmtBrl(p.profit_loss)}
+                              {displayBrl(p.profit_loss)}
                             </div>
                             <div style={{ fontSize: '0.71rem', fontWeight: 700, color: isGain ? 'var(--positive)' : 'var(--negative)' }}>
-                              {fmtPct(p.profit_loss_pct)}
+                              {hideValues ? '••••' : fmtPct(p.profit_loss_pct)}
                             </div>
                           </div>
                         ) : (
@@ -747,7 +1002,7 @@ function Portfolio() {
                       </td>
 
                       <td className="num" style={{ textAlign: 'right', color: p.estimated_annual_dividend ? 'var(--positive)' : 'var(--text-subtle)', fontWeight: 600 }}>
-                        {fmtBrl(p.estimated_annual_dividend)}
+                        {displayBrl(p.estimated_annual_dividend)}
                       </td>
 
                       <td style={{ textAlign: 'center' }}>
@@ -818,13 +1073,96 @@ function Portfolio() {
                       </td>
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
           </div>
           </>
         )}
       </div>
+
+      {/* Transaction History Log (BUY / SELL / DIVIDEND) */}
+      {transactions.length > 0 && (
+        <div className="card no-print" style={{ marginTop: '1.15rem', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1.1rem', borderBottom: historyOpen ? '1px solid var(--border-subtle)' : 'none' }}>
+            <div>
+              <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                Histórico de Movimentações ({transactions.length})
+              </strong>
+              <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                Registro de compras, vendas e proventos lançados.
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ fontSize: '0.76rem', padding: '0.32rem 0.7rem' }}
+              onClick={() => setHistoryOpen((v) => !v)}
+              aria-expanded={historyOpen}
+            >
+              {historyOpen ? 'Ocultar histórico' : 'Ver histórico'}
+            </button>
+          </div>
+          {historyOpen && (
+            <div style={{ overflowX: 'auto' }}>
+              <table className="data-table compact" style={{ minWidth: 640 }}>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Ativo</th>
+                    <th style={{ textAlign: 'right' }}>Qtd.</th>
+                    <th style={{ textAlign: 'right' }}>Valor Unit.</th>
+                    <th style={{ textAlign: 'right' }}>Total</th>
+                    <th style={{ textAlign: 'right' }}>Lucro/Prej. Realizado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transactions.slice(0, 30).map((tx) => (
+                    <tr key={tx.id}>
+                      <td className="mono" style={{ fontSize: '0.78rem' }}>{tx.tx_date}</td>
+                      <td>
+                        <span
+                          className={`pill ${
+                            tx.tx_type === 'BUY'
+                              ? 'pill-brand'
+                              : tx.tx_type === 'SELL'
+                              ? 'pill-warn'
+                              : 'pill-pos'
+                          }`}
+                          style={{ fontSize: '0.67rem' }}
+                        >
+                          {tx.tx_type === 'BUY' ? 'Compra' : tx.tx_type === 'SELL' ? 'Venda' : 'Provento'}
+                        </span>
+                      </td>
+                      <td><strong className="mono">{tx.symbol}</strong></td>
+                      <td className="num" style={{ textAlign: 'right' }}>{hideValues ? '••••' : tx.quantity}</td>
+                      <td className="num" style={{ textAlign: 'right' }}>{displayBrl(tx.price)}</td>
+                      <td className="num" style={{ textAlign: 'right', fontWeight: 700 }}>{displayBrl(tx.total_amount)}</td>
+                      <td
+                        className="num"
+                        style={{
+                          textAlign: 'right',
+                          fontWeight: 700,
+                          color:
+                            tx.realized_pnl == null
+                              ? 'var(--text-subtle)'
+                              : tx.realized_pnl >= 0
+                              ? 'var(--positive)'
+                              : 'var(--negative)',
+                        }}
+                      >
+                        {tx.realized_pnl != null ? displayBrl(tx.realized_pnl) : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       <p style={{ marginTop: '0.9rem', fontSize: '0.75rem', color: 'var(--text-subtle)', textAlign: 'center' }}>
         Carteira de estudos salva localmente. Valores estimados de dividendos baseiam-se no Dividend Yield dos últimos 12 meses e não representam garantia de pagamento futuro.

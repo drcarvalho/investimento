@@ -1,6 +1,7 @@
 import React from 'react';
 import { setStoredAuthToken } from '../hooks/useAuth';
 import { showToast } from './Toast';
+import { XIcon } from './Icons';
 
 export default function AuthModal({ open, onClose, auth }) {
   const [tokenInput, setTokenInput] = React.useState('');
@@ -26,6 +27,15 @@ export default function AuthModal({ open, onClose, auth }) {
       }
     }
   }, []);
+
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -73,9 +83,20 @@ export default function AuthModal({ open, onClose, auth }) {
         style={{ width: '100%', maxWidth: 420, padding: '1.4rem' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="auth-modal-title" style={{ margin: '0 0 0.4rem 0', fontSize: '1.15rem' }}>
-          {auth.authenticated ? 'Conta Conectada' : 'Entrar no Investimento Flash'}
-        </h2>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.4rem' }}>
+          <h2 id="auth-modal-title" style={{ margin: 0, fontSize: '1.15rem' }}>
+            {auth.authenticated ? 'Conta Conectada' : 'Entrar no Investimento Flash'}
+          </h2>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onClose}
+            aria-label="Fechar janela de autenticação"
+            style={{ padding: '0.32rem' }}
+          >
+            <XIcon size={15} />
+          </button>
+        </div>
 
         {auth.authenticated ? (
           <div>
