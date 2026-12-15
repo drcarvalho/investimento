@@ -1,19 +1,18 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ScaleIcon, StarIcon, XIcon, RefreshIcon, DownloadIcon, FilterIcon } from '../components/Icons';
+import { ScaleIcon, StarIcon, XIcon, DownloadIcon, FilterIcon } from '../components/Icons';
 import ViabilityBadge from '../components/ViabilityBadge';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner } from '../components/ui/StateBlocks';
 import { showToast } from '../components/Toast';
 import { useWatchlist } from '../hooks/useWatchlist';
 import { apiFetch } from '../api';
 import { escapeCsvCell } from '../utils/security';
+import { fmtNum } from '../utils/format';
 import StockLogo from '../components/StockLogo';
 
 const FILTER_STORAGE_KEY = 'investanalytics_saved_screener_v1';
-
-function fmt(v, dec = 2, suffix = '') {
-  if (v === null || v === undefined || isNaN(v)) return '—';
-  return `${Number(v).toFixed(dec).replace('.', ',')}${suffix}`;
-}
+const fmt = fmtNum;
 
 function Screener() {
   const navigate = useNavigate();
@@ -241,35 +240,29 @@ function Screener() {
 
   return (
     <div>
-      <div style={styles.headerRow}>
-        <div>
-          <span className="page-eyebrow">B3 · Filtro Fundamentalista</span>
-          <h1 style={styles.title}>Filtro de Ações</h1>
-          <p style={styles.subtitle}>
-            Filtre empresas listadas por P/L, P/VP, dividendos, rentabilidade e margem de segurança.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={saveCurrentFilter}>
-            Salvar filtro
-          </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={loadSavedFilter}>
-            Carregar salvo
-          </button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={exportCsv} disabled={filtered.length === 0}>
-            <DownloadIcon size={14} /> Exportar CSV
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="B3 · Filtro Fundamentalista"
+        title="Filtro de Ações"
+        subtitle="Filtre empresas listadas por P/L, P/VP, dividendos, rentabilidade e margem de segurança."
+        actions={(
+          <>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={saveCurrentFilter}>
+              Salvar filtro
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={loadSavedFilter}>
+              Carregar salvo
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={exportCsv} disabled={filtered.length === 0}>
+              <DownloadIcon size={14} /> Exportar CSV
+            </button>
+          </>
+        )}
+      />
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>Erro ao carregar screening: {typeof error === 'object' ? (error?.message || JSON.stringify(error)) : String(error)}</span>
-          <button type="button" className="btn btn-primary btn-sm" onClick={loadScreener}>
-            <RefreshIcon size={14} /> Tentar novamente
-          </button>
-        </div>
-      )}
+      <ErrorBanner
+        message={error ? `Erro ao carregar screening: ${typeof error === 'object' ? (error?.message || JSON.stringify(error)) : String(error)}` : null}
+        onRetry={loadScreener}
+      />
 
       {/* Quick Presets */}
       <div className="mobile-hscroll" style={styles.presetsRow}>

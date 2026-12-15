@@ -599,6 +599,20 @@ test('Multi-user isolation separates investments, notes (same ticker) and watchl
   }
 });
 
+test('GET /api/indicators/:symbol/history accepts 1d, 5d, 1mo, 3mo, 6mo, 1y, 5y and rejects invalid tickers', async () => {
+  const bad = await fetch(`${baseUrl}/api/indicators/INVALID!!/history?range=1d`);
+  assert.equal(bad.status, 400);
+
+  for (const r of ['1d', '5d', '5y']) {
+    const res = await fetch(`${baseUrl}/api/indicators/ABEV3/history?range=${r}`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.symbol, 'ABEV3');
+    assert.equal(body.range, r);
+    assert.ok(Array.isArray(body.points));
+  }
+});
+
 test('verifyJwtWithJwk validates RS256 token and cacheStore accepts KV_REST_API_* fallback', () => {
   const crypto = require('crypto');
   const { verifyJwtWithJwk } = require('../src/middleware/auth');

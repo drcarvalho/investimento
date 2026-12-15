@@ -1,5 +1,98 @@
 /* === Investimento Flash — Page Layouts, Responsive Cards & Fintech Modules === */
 
+/* Standardized Design System Page Header */
+.ds-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.25rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ds-page-header-main {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.ds-page-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.ds-page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  line-height: 1.16;
+}
+
+.ds-page-subtitle {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.ds-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Bento Hero Split (Spotlight Chart + Movers Panel) */
+.ds-bento-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  gap: 1.15rem;
+  align-items: stretch;
+  margin-bottom: 1.15rem;
+}
+
+@media (max-width: 1080px) {
+  .ds-bento-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-spotlight-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding: 0.58rem 1.05rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.ds-spotlight-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ds-spotlight-stat strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .ds-page-actions {
+    width: 100%;
+  }
+}
+
 /* Reusable Editorial Card Header & Banners */
 .card-header {
   display: flex;

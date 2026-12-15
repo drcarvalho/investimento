@@ -379,60 +379,70 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/indicators/:symbol/history?range=1mo|3mo|6mo|1y — REAL DATA ONLY (never invented)
+// GET /api/indicators/:symbol/history?range=1d|5d|1mo|3mo|6mo|1y|5y — REAL DATA ONLY (never invented)
 router.get('/:symbol/history', async (req, res) => {
   try {
     const symbol = normalizeTicker(req.params.symbol);
     if (!symbol) {
       return res.status(400).json({ error: 'Ticker inválido' });
     }
-    const allowed = new Set(['1mo', '3mo', '6mo', '1y']);
+    const allowed = new Set(['1d', '5d', '1mo', '3mo', '6mo', '1y', '5y']);
     const range = allowed.has(req.query.range) ? req.query.range : '3mo';
-    const daysMap = { '1mo': 32, '3mo': 95, '6mo': 185, '1y': 370 };
+    const intervalMap = { '1d': '15m', '5d': '60m', '1mo': '1d', '3mo': '1d', '6mo': '1d', '1y': '1d', '5y': '1wk' };
+    const interval = intervalMap[range] || '1d';
+    const daysMap = { '1d': 2, '5d': 8, '1mo': 32, '3mo': 95, '6mo': 185, '1y': 370, '5y': 1830 };
 
     // 1. Try live brapi history for free tickers (or all tickers if BRAPI_TOKEN is set)
     if (FREE_TICKERS.has(symbol) || process.env.BRAPI_TOKEN) {
       try {
-        const points = await getHistory(symbol, range, '1d');
+        const points = await getHistory(symbol, range, interval);
         if (points && points.length > 1) {
-          // Persist real candles atomically (SQLite or PostgreSQL/Supabase)
-          db.upsertPriceHistory(symbol, points).catch((err) =>
-            console.warn(`DB history cache write skipped for ${symbol}:`, err.message)
-          );
-          return res.json({ symbol, range, source: 'brapi-live', points });
+          // Persist real daily candles atomically without overwriting daily cache with intraday/weekly bars
+          if (interval === '1d') {
+            db.upsertPriceHistory(symbol, points).catch((err) =>
+              console.warn(`DB history cache write skipped for ${symbol}:`, err.message)
+            );
+          }
+          return res.json({ symbol, range, interval, source: 'brapi-live', points });
         }
       } catch (e) {
         console.warn(`Live history fetch failed for ${symbol}:`, e.message);
       }
     }
 
-    // 2. Check SQLite real cached history (populated by Python collector or prior brapi fetches)
-    const cutoff = new Date(Date.now() - daysMap[range] * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const dbRows = await withTimeout(
-      db.allAsync(
-        'SELECT date, open, high, low, close, volume, source FROM price_history WHERE symbol = ? AND date >= ? ORDER BY date ASC',
-        [symbol, cutoff]
-      ),
-      3000,
-      []
-    );
-    if (dbRows.length > 1) {
-      return res.json({
-        symbol,
-        range,
-        source: dbRows[dbRows.length - 1].source || 'sqlite-cache',
-        points: dbRows.map(({ source, ...rest }) => rest),
-      });
+    // 2. Check SQLite real cached daily history (for multi-day/month/year windows)
+    if (range !== '1d') {
+      const cutoff = new Date(Date.now() - daysMap[range] * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const dbRows = await withTimeout(
+        db.allAsync(
+          'SELECT date, open, high, low, close, volume, source FROM price_history WHERE symbol = ? AND date >= ? ORDER BY date ASC',
+          [symbol, cutoff]
+        ),
+        3000,
+        []
+      );
+      if (dbRows.length > 1) {
+        return res.json({
+          symbol,
+          range,
+          interval: '1d',
+          source: dbRows[dbRows.length - 1].source || 'sqlite-cache',
+          points: dbRows.map(({ source, ...rest }) => rest),
+        });
+      }
     }
 
     // 3. Never invent fake price curves — be transparent when unavailable on free tier
     return res.json({
       symbol,
       range,
+      interval,
       source: 'unavailable',
       points: [],
       message:
-        'Série histórica real indisponível sem token na brapi.dev para este ativo. Configure BRAPI_TOKEN no .env ou execute o coletor Python.',
+        range === '1d' || range === '5d'
+          ? 'Série intradiária em tempo real indisponível sem token para este ativo. Experimente períodos diários (1M–1A) ou ativos em destaque.'
+          : 'Série histórica real indisponível sem token na brapi.dev para este ativo. Configure BRAPI_TOKEN no .env ou execute o coletor Python.',
     });
   } catch (err) {
     console.error('Error fetching history:', err.message);

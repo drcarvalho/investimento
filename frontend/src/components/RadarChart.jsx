@@ -61,10 +61,10 @@ function RadarChart({ stocks = [] }) {
   const [focusSymbol, setFocusSymbol] = React.useState(null);
   if (!stocks || stocks.length === 0) return null;
 
-  const size = 320;
+  const size = 328;
   const cx = size / 2;
   const cy = size / 2;
-  const maxR = 110;
+  const maxR = 108;
   const levels = [25, 50, 75, 100];
 
   const angleFor = (idx) => (Math.PI * 2 * idx) / AXES.length - Math.PI / 2;
@@ -80,7 +80,7 @@ function RadarChart({ stocks = [] }) {
       <div style={{ flex: '1 1 280px' }}>
         <h3 style={styles.title}>Radar Fundamentalista (5 Pilares)</h3>
         <p style={styles.desc}>
-          Visualização normalizada (0–100) comparando Valuation, Dividendos, Rentabilidade (ROE), Margem Líquida e Saúde Financeira. Passe o mouse sobre um ticker para destacar.
+          Visualização normalizada (0–100) comparando Valuation, Dividendos, Rentabilidade (ROE), Margem Líquida e Saúde Financeira. Selecione ou passe o mouse sobre um ticker para destacar.
         </p>
 
         <div style={styles.legend}>
@@ -95,10 +95,12 @@ function RadarChart({ stocks = [] }) {
                 onMouseLeave={() => setFocusSymbol(null)}
                 onFocus={() => setFocusSymbol(s.symbol)}
                 onBlur={() => setFocusSymbol(null)}
+                onClick={() => setFocusSymbol((prev) => (prev === s.symbol ? null : s.symbol))}
                 style={{
                   ...styles.legendItem,
                   opacity: dimmed ? 0.45 : 1,
                   borderColor: active ? PALETTE[idx % PALETTE.length] : 'var(--border-subtle)',
+                  background: active ? 'var(--bg-surface-elevated)' : 'var(--bg-surface-subtle)',
                 }}
               >
                 <span style={{ ...styles.swatch, background: PALETTE[idx % PALETTE.length] }} />
@@ -114,7 +116,12 @@ function RadarChart({ stocks = [] }) {
         </div>
       </div>
 
-      <svg viewBox={`0 0 ${size} ${size}`} style={{ width: '100%', maxWidth: 310, height: 'auto', flexShrink: 0 }}>
+      <svg
+        viewBox={`0 0 ${size} ${size}`}
+        style={{ width: '100%', maxWidth: 318, height: 'auto', flexShrink: 0 }}
+        role="img"
+        aria-label="Gráfico radar comparativo em 5 pilares"
+      >
         {/* Concentric pentagons */}
         {levels.map((lv) => {
           const pts = AXES.map((_, i) => pointAt(i, lv).join(',')).join(' ');
@@ -122,8 +129,9 @@ function RadarChart({ stocks = [] }) {
             <polygon
               key={lv}
               points={pts}
-              fill="none"
-              stroke="var(--border-subtle)"
+              fill={lv === 100 ? 'var(--bg-surface-subtle)' : 'none'}
+              fillOpacity={lv === 100 ? 0.35 : 0}
+              stroke="var(--chart-grid)"
               strokeDasharray={lv < 100 ? '2 3' : undefined}
               strokeWidth="1"
             />
@@ -133,10 +141,10 @@ function RadarChart({ stocks = [] }) {
         {/* Axis spokes & labels */}
         {AXES.map((ax, i) => {
           const [x2, y2] = pointAt(i, 100);
-          const [lx, ly] = pointAt(i, 122);
+          const [lx, ly] = pointAt(i, 123);
           return (
             <g key={ax.key}>
-              <line x1={cx} y1={cy} x2={x2} y2={y2} stroke="var(--border-subtle)" strokeWidth="1" />
+              <line x1={cx} y1={cy} x2={x2} y2={y2} stroke="var(--chart-grid)" strokeWidth="1" />
               <text
                 x={lx}
                 y={ly + 3}
@@ -158,17 +166,27 @@ function RadarChart({ stocks = [] }) {
           const active = focusSymbol === s.symbol;
           const dimmed = focusSymbol && !active;
           return (
-            <g key={s.symbol} style={{ transition: 'opacity 0.16s ease' }} opacity={dimmed ? 0.18 : 1}>
+            <g key={s.symbol} style={{ transition: 'opacity 0.16s ease' }} opacity={dimmed ? 0.16 : 1}>
               <polygon
                 points={pts}
                 fill={color}
-                fillOpacity={active ? '0.26' : '0.14'}
+                fillOpacity={active ? '0.26' : '0.13'}
                 stroke={color}
-                strokeWidth={active ? '2.8' : '2'}
+                strokeWidth={active ? '2.6' : '2'}
               />
               {AXES.map((ax, i) => {
                 const [px, py] = pointAt(i, ax.score(s));
-                return <circle key={ax.key} cx={px} cy={py} r={active ? '4.2' : '3.2'} fill={color} />;
+                return (
+                  <circle
+                    key={ax.key}
+                    cx={px}
+                    cy={py}
+                    r={active ? '4.5' : '3.2'}
+                    fill={color}
+                    stroke="var(--bg-surface)"
+                    strokeWidth="1.2"
+                  />
+                );
               })}
             </g>
           );
@@ -199,7 +217,7 @@ const styles = {
     fontSize: '0.84rem',
     color: 'var(--text-muted)',
     lineHeight: 1.5,
-    maxWidth: '420px',
+    maxWidth: '430px',
   },
   legend: {
     display: 'flex',
@@ -210,12 +228,11 @@ const styles = {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '0.45rem',
-    padding: '0.35rem 0.65rem',
+    padding: '0.35rem 0.68rem',
     borderRadius: 'var(--radius-md)',
     border: '1px solid var(--border-subtle)',
-    background: 'var(--bg-surface-subtle)',
     cursor: 'pointer',
-    transition: 'opacity 0.15s ease, border-color 0.15s ease',
+    transition: 'opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease',
   },
   swatch: {
     width: '10px',

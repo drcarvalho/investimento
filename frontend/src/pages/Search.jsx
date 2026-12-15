@@ -1,9 +1,12 @@
 import React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SearchIcon, StarIcon, ChevronRightIcon } from '../components/Icons';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner } from '../components/ui/StateBlocks';
 import { useWatchlist } from '../hooks/useWatchlist';
 import { apiFetch } from '../api';
 import StockLogo from '../components/StockLogo';
+import { fmtBrl, fmtPct } from '../utils/format';
 
 function Search() {
   const navigate = useNavigate();
@@ -61,11 +64,11 @@ function Search() {
 
   return (
     <div style={{ maxWidth: '880px', margin: '0 auto' }}>
-      <span className="page-eyebrow">B3 · Pesquisa Global</span>
-      <h1 style={styles.title}>Buscar Ativos</h1>
-      <p style={styles.subtitle}>
-        Pesquise ações, FIIs e ETFs por ticker, nome ou setor.
-      </p>
+      <PageHeader
+        eyebrow="B3 · Pesquisa Global"
+        title="Buscar Ativos"
+        subtitle="Pesquise ações, FIIs e ETFs por ticker, nome ou setor."
+      />
 
       <div style={{ position: 'relative', marginBottom: '0.85rem' }}>
         <span style={styles.searchIcon}>
@@ -94,11 +97,7 @@ function Search() {
         </div>
       )}
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>Não foi possível concluir a busca agora. {error}</span>
-        </div>
-      )}
+      <ErrorBanner message={error ? `Não foi possível concluir a busca agora. ${error}` : null} />
 
       {loading && (
         <div className="card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -149,11 +148,11 @@ function Search() {
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div className="num" style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.94rem' }}>
-                    R$ {item.price != null ? item.price.toFixed(2).replace('.', ',') : '—'}
+                    {fmtBrl(item.price)}
                   </div>
                   {item.change != null && (
                     <div className="num" style={{ fontSize: '0.78rem', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)' }}>
-                      {isPos ? '▲ +' : '▼ '}{item.change.toFixed(2).replace('.', ',')}%
+                      {isPos ? '▲ ' : '▼ '}{fmtPct(item.change)}
                     </div>
                   )}
                 </div>

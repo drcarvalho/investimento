@@ -11,6 +11,8 @@ import {
   XIcon,
 } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner } from '../components/ui/StateBlocks';
 import PortfolioImportPanel from '../components/PortfolioImportPanel';
 import PortfolioDividendCalendar from '../components/PortfolioDividendCalendar';
 import PortfolioRebalancePanel from '../components/PortfolioRebalancePanel';
@@ -18,6 +20,7 @@ import PortfolioEvolutionChart from '../components/PortfolioEvolutionChart';
 import { showToast } from '../components/Toast';
 import { apiFetch } from '../api';
 import { escapeCsvCell, sanitizeTicker } from '../utils/security';
+import { fmtBrl, fmtPct } from '../utils/format';
 
 const SECTOR_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-4)', 'var(--chart-3)', 'var(--text-subtle)', 'var(--negative)', 'var(--chart-5)'];
 
@@ -92,17 +95,6 @@ function SectorDonut({ sectors = [], hoveredSector, onHoverSector }) {
       </div>
     </div>
   );
-}
-
-function fmtBrl(v) {
-  if (v == null || Number.isNaN(v)) return '—';
-  return `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-function fmtPct(v) {
-  if (v == null || Number.isNaN(v)) return '—';
-  const sign = v > 0 ? '+' : '';
-  return `${sign}${Number(v).toFixed(2).replace('.', ',')}%`;
 }
 
 function Portfolio() {
@@ -433,126 +425,120 @@ function Portfolio() {
 
   return (
     <div>
-      <div style={styles.headerRow}>
-        <div>
-          <span className="page-eyebrow">Acompanhamento Patrimonial</span>
-          <h1 style={styles.title}>
-            Minha Carteira
-          </h1>
-          <p style={styles.subtitle}>
-            Registre suas posições e acompanhe preço médio, resultado frente à cotação atual, alocação por setor e renda estimada em dividendos.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-          <button
-            type="button"
-            className={`btn ${txFormOpen ? 'btn-secondary' : 'btn-primary'} btn-sm no-print`}
-            onClick={() => setTxFormOpen((v) => !v)}
-            aria-expanded={txFormOpen || (!loading && positions.length === 0)}
-          >
-            {txFormOpen ? 'Fechar lançamento' : '+ Novo lançamento'}
-          </button>
-          {positions.length > 0 && (
+      <PageHeader
+        eyebrow="Acompanhamento Patrimonial"
+        title="Minha Carteira"
+        subtitle="Registre suas posições e acompanhe preço médio, resultado frente à cotação atual, alocação por setor e renda estimada em dividendos."
+        actions={(
+          <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
             <button
               type="button"
-              className={`btn ${rebalanceOpen ? 'btn-primary' : 'btn-secondary'} btn-sm no-print`}
-              onClick={() => setRebalanceOpen((v) => !v)}
-              aria-expanded={rebalanceOpen}
+              className={`btn ${txFormOpen ? 'btn-secondary' : 'btn-primary'} btn-sm no-print`}
+              onClick={() => setTxFormOpen((v) => !v)}
+              aria-expanded={txFormOpen || (!loading && positions.length === 0)}
             >
-              {rebalanceOpen ? 'Fechar Aporte & IRPF' : 'Aporte & IRPF'}
+              {txFormOpen ? 'Fechar lançamento' : '+ Novo lançamento'}
             </button>
-          )}
-          <div className="pf-tools-wrap no-print" ref={toolsRef}>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => setToolsOpen((v) => !v)}
-              aria-expanded={toolsOpen}
-              aria-haspopup="menu"
-            >
-              Ferramentas ▾
-            </button>
-            {toolsOpen && (
-              <div className="pf-tools-menu" role="menu">
-                {positions.length >= 2 && (
+            {positions.length > 0 && (
+              <button
+                type="button"
+                className={`btn ${rebalanceOpen ? 'btn-primary' : 'btn-secondary'} btn-sm no-print`}
+                onClick={() => setRebalanceOpen((v) => !v)}
+                aria-expanded={rebalanceOpen}
+              >
+                {rebalanceOpen ? 'Fechar Aporte & IRPF' : 'Aporte & IRPF'}
+              </button>
+            )}
+            <div className="pf-tools-wrap no-print" ref={toolsRef}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setToolsOpen((v) => !v)}
+                aria-expanded={toolsOpen}
+                aria-haspopup="menu"
+              >
+                Ferramentas ▾
+              </button>
+              {toolsOpen && (
+                <div className="pf-tools-menu" role="menu">
+                  {positions.length >= 2 && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="pf-tools-item"
+                      onClick={() => {
+                        setToolsOpen(false);
+                        navigate(`/comparar?tickers=${positions.slice(0, 5).map((p) => p.symbol).join(',')}`);
+                      }}
+                    >
+                      <span>Comparar carteira</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     role="menuitem"
                     className="pf-tools-item"
                     onClick={() => {
+                      setImportOpen((v) => !v);
                       setToolsOpen(false);
-                      navigate(`/comparar?tickers=${positions.slice(0, 5).map((p) => p.symbol).join(',')}`);
                     }}
                   >
-                    <span>Comparar carteira</span>
+                    <span>{importOpen ? 'Fechar importação CSV' : 'Importar CSV B3'}</span>
                   </button>
-                )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="pf-tools-item"
-                  onClick={() => {
-                    setImportOpen((v) => !v);
-                    setToolsOpen(false);
-                  }}
-                >
-                  <span>{importOpen ? 'Fechar importação CSV' : 'Importar CSV B3'}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="pf-tools-item"
-                  disabled={positions.length === 0}
-                  onClick={() => {
-                    exportCsv();
-                    setToolsOpen(false);
-                  }}
-                >
-                  <span>Exportar CSV</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="pf-tools-item"
-                  disabled={positions.length === 0}
-                  onClick={() => {
-                    setToolsOpen(false);
-                    window.print();
-                  }}
-                >
-                  <span>Imprimir / Salvar PDF</span>
-                </button>
-              </div>
-            )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="pf-tools-item"
+                    disabled={positions.length === 0}
+                    onClick={() => {
+                      exportCsv();
+                      setToolsOpen(false);
+                    }}
+                  >
+                    <span>Exportar CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="pf-tools-item"
+                    disabled={positions.length === 0}
+                    onClick={() => {
+                      setToolsOpen(false);
+                      window.print();
+                    }}
+                  >
+                    <span>Imprimir / Salvar PDF</span>
+                  </button>
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              className="icon-btn no-print"
+              onClick={toggleHideValues}
+              aria-pressed={hideValues}
+              aria-label={hideValues ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros'}
+              title={hideValues ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros'}
+            >
+              {hideValues ? <EyeIcon size={15} /> : <EyeOffIcon size={15} />}
+            </button>
+            <button
+              type="button"
+              className="icon-btn no-print"
+              onClick={() => loadPortfolio(true)}
+              aria-label="Atualizar carteira"
+              title="Atualizar carteira"
+            >
+              <RefreshIcon size={15} />
+            </button>
           </div>
-          <button
-            type="button"
-            className="icon-btn no-print"
-            onClick={toggleHideValues}
-            aria-pressed={hideValues}
-            aria-label={hideValues ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros'}
-            title={hideValues ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros'}
-          >
-            {hideValues ? <EyeIcon size={15} /> : <EyeOffIcon size={15} />}
-          </button>
-          <button
-            type="button"
-            className="icon-btn no-print"
-            onClick={() => loadPortfolio(true)}
-            aria-label="Atualizar carteira"
-            title="Atualizar carteira"
-          >
-            <RefreshIcon size={15} />
-          </button>
-        </div>
-      </div>
+        )}
+      />
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>Não foi possível carregar sua carteira: {error}</span>
-          <button type="button" className="btn btn-primary btn-sm" onClick={loadPortfolio}>Tentar novamente</button>
-        </div>
-      )}
+      <ErrorBanner
+        message={error ? `Não foi possível carregar sua carteira: ${error}` : null}
+        onRetry={() => loadPortfolio(true)}
+      />
 
       {/* Executive KPI Strip */}
       <div className="kpi-grid-responsive">

@@ -4,23 +4,24 @@ import { TrophyIcon, XIcon, TrendingUpIcon, BuildingIcon, PrinterIcon } from '..
 import ViabilityBadge from '../components/ViabilityBadge';
 import RadarChart from '../components/RadarChart';
 import StockLogo from '../components/StockLogo';
+import PageHeader from '../components/ui/PageHeader';
 import { showToast } from '../components/Toast';
 import { apiFetch } from '../api';
 import { sanitizeTicker } from '../utils/security';
+import { fmtNum, fmtMoney, formatChartAxisDate, formatChartFullDate } from '../utils/format';
 
 const LINE_COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-3)', 'var(--chart-5)', 'var(--negative)'];
+const COMPARE_RANGES = [
+  { key: '1d', label: '1D' },
+  { key: '5d', label: '5D' },
+  { key: '1mo', label: '1M' },
+  { key: '3mo', label: '3M' },
+  { key: '6mo', label: '6M' },
+  { key: '1y', label: '1A' },
+  { key: '5y', label: '5A' },
+];
 
-function fmt(v, dec = 2, suffix = '') {
-  if (v === null || v === undefined || isNaN(v)) return '—';
-  return `${Number(v).toFixed(dec).replace('.', ',')}${suffix}`;
-}
-
-function fmtMoney(v) {
-  if (v === null || v === undefined || isNaN(v)) return '—';
-  if (Math.abs(v) >= 1e9) return `R$ ${(v / 1e9).toFixed(2).replace('.', ',')} B`;
-  if (Math.abs(v) >= 1e6) return `R$ ${(v / 1e6).toFixed(2).replace('.', ',')} M`;
-  return `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
+const fmt = fmtNum;
 
 const METRICS = [
   { group: 'Mercado', label: 'Cotação Atual', get: (s) => s.price, format: (v) => (v != null ? `R$ ${fmt(v)}` : '—'), best: null },
@@ -52,6 +53,7 @@ function MultiHistoryChart({ tickers }) {
   const [series, setSeries] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [hoverIdx, setHoverIdx] = React.useState(null);
+  const [focusSym, setFocusSym] = React.useState(null);
 
   React.useEffect(() => {
     if (tickers.length === 0) return;
@@ -72,11 +74,11 @@ function MultiHistoryChart({ tickers }) {
   }, [tickers, range]);
 
   const W = 760;
-  const H = 235;
-  const padL = 52;
+  const H = 248;
+  const padL = 56;
   const padR = 16;
   const padT = 18;
-  const padB = 28;
+  const padB = 30;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -99,8 +101,8 @@ function MultiHistoryChart({ tickers }) {
   const rawMin = allPcts.length ? Math.min(0, ...allPcts) : -5;
   const rawMax = allPcts.length ? Math.max(0, ...allPcts) : 5;
   const rawSpan = rawMax - rawMin || 1;
-  const minPct = rawMin - rawSpan * 0.06;
-  const maxPct = rawMax + rawSpan * 0.06;
+  const minPct = rawMin - rawSpan * 0.08;
+  const maxPct = rawMax + rawSpan * 0.08;
   const span = maxPct - minPct || 1;
   const zeroY = padT + plotH - ((0 - minPct) / span) * plotH;
 
@@ -112,11 +114,24 @@ function MultiHistoryChart({ tickers }) {
     setHoverIdx(Math.round(ratio * (maxLen - 1)));
   };
 
+  const handleKeyDown = (e) => {
+    if (maxLen < 2) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setHoverIdx((i) => (i == null ? 0 : Math.min(maxLen - 1, i + 1)));
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setHoverIdx((i) => (i == null ? maxLen - 1 : Math.max(0, i - 1)));
+    } else if (e.key === 'Escape') {
+      setHoverIdx(null);
+    }
+  };
+
   const hoverX = hoverIdx != null && maxLen > 1 ? padL + (hoverIdx / (maxLen - 1)) * plotW : null;
   const tipLeftPct = hoverX != null ? (hoverX / W) * 100 : 0;
   const tipPlaceLeft = tipLeftPct > 62;
   const refSeries = normalized.find((s) => s.pts.length === maxLen) || normalized[0];
-  const hoverDate = hoverIdx != null && refSeries?.pts[hoverIdx]?.date ? formatDateBr(refSeries.pts[hoverIdx].date) : '';
+  const hoverDate = hoverIdx != null && refSeries?.pts[hoverIdx]?.date ? formatChartFullDate(refSeries.pts[hoverIdx].date, range) : '';
 
   return (
     <div className="card" style={{ padding: '1.25rem 1.35rem', marginBottom: '1.25rem' }}>
@@ -127,16 +142,11 @@ function MultiHistoryChart({ tickers }) {
             Evolução Histórica Comparada (Retorno % Acumulado)
           </h3>
           <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-            Passe o mouse sobre o gráfico para comparar o desempenho acumulado em cada pregão.
+            Passe o mouse ou clique em um ticker da legenda para destacar sua curva de retorno.
           </div>
         </div>
         <div className="segmented-tabs" role="group" aria-label="Período da comparação">
-          {[
-            { key: '1mo', label: '1M' },
-            { key: '3mo', label: '3M' },
-            { key: '6mo', label: '6M' },
-            { key: '1y', label: '1A' },
-          ].map((r) => (
+          {COMPARE_RANGES.map((r) => (
             <button key={r.key} type="button" onClick={() => setRange(r.key)} className={`segmented-tab mono ${range === r.key ? 'active' : ''}`}>
               {r.label}
             </button>
@@ -145,25 +155,49 @@ function MultiHistoryChart({ tickers }) {
       </div>
 
       {loading ? (
-        <div className="skeleton" style={{ height: 210 }} />
+        <div className="skeleton" style={{ height: 220 }} />
       ) : normalized.length === 0 ? (
-        <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+        <div style={{ padding: '1.75rem 1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem', background: 'var(--bg-surface-subtle)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-strong)' }}>
           Nenhum dos ativos selecionados possui série histórica carregada para este período no momento.
         </div>
       ) : (
         <>
-          <div style={{ display: 'flex', gap: '0.9rem', flexWrap: 'wrap', marginBottom: '0.7rem' }}>
-            {normalized.map((s) => (
-              <span key={s.symbol} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', fontWeight: 700 }}>
-                <span style={{ width: 10, height: 10, borderRadius: 3, background: s.color }} />
-                <span className="mono">{s.symbol}</span>
-                <span className="num" style={{ color: s.finalPct >= 0 ? 'var(--positive)' : 'var(--negative)' }}>
-                  ({s.finalPct >= 0 ? '+' : ''}{s.finalPct.toFixed(1).replace('.', ',')}%)
-                </span>
-              </span>
-            ))}
+          <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
+            {normalized.map((s) => {
+              const active = focusSym === s.symbol;
+              const dimmed = focusSym && !active;
+              return (
+                <button
+                  key={s.symbol}
+                  type="button"
+                  onMouseEnter={() => setFocusSym(s.symbol)}
+                  onMouseLeave={() => setFocusSym(null)}
+                  onClick={() => setFocusSym((prev) => (prev === s.symbol ? null : s.symbol))}
+                  className="chip-btn"
+                  style={{
+                    padding: '0.28rem 0.65rem',
+                    fontSize: '0.78rem',
+                    opacity: dimmed ? 0.45 : 1,
+                    borderColor: active ? s.color : 'var(--border-subtle)',
+                    background: active ? 'var(--bg-surface-elevated)' : 'var(--bg-surface-subtle)',
+                  }}
+                >
+                  <span style={{ width: 9, height: 9, borderRadius: 3, background: s.color }} />
+                  <span className="mono" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{s.symbol}</span>
+                  <span className="num" style={{ fontWeight: 700, color: s.finalPct >= 0 ? 'var(--positive)' : 'var(--negative)' }}>
+                    {s.finalPct >= 0 ? '+' : ''}{s.finalPct.toFixed(1).replace('.', ',')}%
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <div className="chart-stage">
+          <div
+            className="chart-stage"
+            style={{ outline: 'none' }}
+            tabIndex={0}
+            onKeyDown={handleKeyDown}
+            onBlur={() => setHoverIdx(null)}
+          >
             {hoverIdx != null && (
               <div
                 className="chart-tooltip-float"
@@ -175,26 +209,28 @@ function MultiHistoryChart({ tickers }) {
                 aria-hidden="true"
               >
                 {hoverDate && <div className="chart-tooltip-date">{hoverDate}</div>}
-                {normalized.map((s) => {
-                  const pt = s.pts[Math.min(hoverIdx, s.pts.length - 1)];
-                  if (!pt) return null;
-                  return (
+                {[...normalized]
+                  .map((s) => ({ s, pt: s.pts[Math.min(hoverIdx, s.pts.length - 1)] }))
+                  .filter((x) => Boolean(x.pt))
+                  .sort((a, b) => b.pt.pct - a.pt.pct)
+                  .map(({ s, pt }) => (
                     <div key={s.symbol} className="chart-tooltip-row">
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                         <span style={{ width: 7, height: 7, borderRadius: 2, background: s.color }} />
                         <span className="mono" style={{ fontWeight: 700 }}>{s.symbol}</span>
                       </span>
-                      <strong className="mono" style={{ color: pt.pct >= 0 ? '#34d399' : '#f87171' }}>
+                      <strong className="mono" style={{ color: pt.pct >= 0 ? 'var(--positive)' : 'var(--negative)' }}>
                         {pt.pct >= 0 ? '+' : ''}{pt.pct.toFixed(2).replace('.', ',')}%
                       </strong>
                     </div>
-                  );
-                })}
+                  ))}
               </div>
             )}
             <svg
               viewBox={`0 0 ${W} ${H}`}
               style={{ width: '100%', height: 'auto', display: 'block', cursor: 'crosshair', touchAction: 'pan-y' }}
+              role="img"
+              aria-label="Gráfico comparativo de retorno acumulado"
               onMouseMove={(e) => updatePointer(e.clientX, e.currentTarget)}
               onMouseLeave={() => setHoverIdx(null)}
               onTouchStart={(e) => { if (e.touches[0]) updatePointer(e.touches[0].clientX, e.currentTarget); }}
@@ -204,27 +240,34 @@ function MultiHistoryChart({ tickers }) {
                 const y = padT + plotH - ((val - minPct) / span) * plotH;
                 return (
                   <g key={i}>
-                    <line x1={padL} x2={W - padR} y1={y} y2={y} stroke="var(--border-subtle)" strokeDasharray={val === 0 ? '5 4' : '2 3'} />
+                    <line x1={padL} x2={W - padR} y1={y} y2={y} stroke="var(--chart-grid)" strokeDasharray={val === 0 ? '5 4' : '3 3'} />
                     <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
                       {val >= 0 ? '+' : ''}{val.toFixed(0)}%
                     </text>
                   </g>
                 );
               })}
-              <line x1={padL} x2={W - padR} y1={zeroY} y2={zeroY} stroke="var(--text-subtle)" strokeWidth="1" opacity="0.5" />
+              <line x1={padL} x2={W - padR} y1={zeroY} y2={zeroY} stroke="var(--border-strong)" strokeWidth="1" opacity="0.65" />
 
               {refSeries?.pts.length > 1 && (
                 <>
-                  <text x={padL} y={H - 6} fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
-                    {formatDateBr(refSeries.pts[0].date)}
+                  <text x={padL} y={H - 8} fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
+                    {formatChartAxisDate(refSeries.pts[0].date, range)}
                   </text>
-                  <text x={W - padR} y={H - 6} textAnchor="end" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
-                    {formatDateBr(refSeries.pts[refSeries.pts.length - 1].date)}
+                  {refSeries.pts.length >= 4 && (
+                    <text x={padL + plotW * 0.5} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
+                      {formatChartAxisDate(refSeries.pts[Math.floor(refSeries.pts.length / 2)].date, range)}
+                    </text>
+                  )}
+                  <text x={W - padR} y={H - 8} textAnchor="end" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
+                    {formatChartAxisDate(refSeries.pts[refSeries.pts.length - 1].date, range)}
                   </text>
                 </>
               )}
 
               {normalized.map((s) => {
+                const active = focusSym === s.symbol;
+                const dimmed = focusSym && !active;
                 const path = s.pts
                   .map((p, idx) => {
                     const x = padL + (idx / Math.max(1, s.pts.length - 1)) * plotW;
@@ -232,7 +275,18 @@ function MultiHistoryChart({ tickers }) {
                     return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
                   })
                   .join(' ');
-                return <path key={s.symbol} d={path} fill="none" stroke={s.color} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />;
+                return (
+                  <path
+                    key={s.symbol}
+                    d={path}
+                    fill="none"
+                    stroke={s.color}
+                    strokeWidth={active ? '3' : '2.1'}
+                    opacity={dimmed ? 0.25 : 1}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
+                );
               })}
 
               {hoverX != null && (
@@ -244,7 +298,7 @@ function MultiHistoryChart({ tickers }) {
                     if (!pt) return null;
                     const cx = padL + (idx / Math.max(1, s.pts.length - 1)) * plotW;
                     const cy = padT + plotH - ((pt.pct - minPct) / span) * plotH;
-                    return <circle key={`dot-${s.symbol}`} cx={cx} cy={cy} r="4" fill={s.color} stroke="var(--bg-surface)" strokeWidth="1.8" />;
+                    return <circle key={`dot-${s.symbol}`} cx={cx} cy={cy} r="4.2" fill={s.color} stroke="var(--bg-surface)" strokeWidth="1.8" />;
                   })}
                 </g>
               )}
@@ -371,32 +425,30 @@ function Compare() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.75rem' }}>
-        <div>
-          <span className="page-eyebrow">Análise Comparativa</span>
-          <h1 style={styles.title}>Comparador de Ativos</h1>
-          <p style={styles.subtitle}>
-            Coloque até 5 ativos lado a lado para comparar múltiplos, rentabilidade, dívida e retorno histórico.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-          {tickers[0] && (
-            <button type="button" className="btn btn-primary btn-sm" onClick={loadSectorPeers}>
-              <BuildingIcon size={14} /> Pares de {tickers[0]}
-            </button>
-          )}
-          {tickers.length > 0 && (
-            <>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={copyLink}>
-                Copiar link
+      <PageHeader
+        eyebrow="Análise Comparativa"
+        title="Comparador de Ativos"
+        subtitle="Coloque até 5 ativos lado a lado para comparar múltiplos, rentabilidade, dívida e retorno histórico."
+        actions={(
+          <>
+            {tickers[0] && (
+              <button type="button" className="btn btn-primary btn-sm" onClick={loadSectorPeers}>
+                <BuildingIcon size={14} /> Pares de {tickers[0]}
               </button>
-              <button type="button" className="icon-btn" onClick={() => window.print()} aria-label="Imprimir ou salvar PDF" title="Imprimir ou salvar PDF">
-                <PrinterIcon size={14} />
-              </button>
-            </>
-          )}
-        </div>
-      </div>
+            )}
+            {tickers.length > 0 && (
+              <>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={copyLink}>
+                  Copiar link
+                </button>
+                <button type="button" className="icon-btn" onClick={() => window.print()} aria-label="Imprimir ou salvar PDF" title="Imprimir ou salvar PDF">
+                  <PrinterIcon size={14} />
+                </button>
+              </>
+            )}
+          </>
+        )}
+      />
 
       {/* Selector Bar */}
       <div className="card" style={styles.selectorBar}>

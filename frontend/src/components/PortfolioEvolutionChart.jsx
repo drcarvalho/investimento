@@ -1,6 +1,6 @@
 import React from 'react';
 import { apiFetch } from '../api';
-import { formatDateBr } from '../utils/format';
+import { fmtNum, formatDateBr } from '../utils/format';
 
 export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
   const [data, setData] = React.useState(null);
@@ -63,12 +63,12 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
 
   if (loading || snapshots.length === 0 || series.length === 0) return null;
 
-  const W = 720;
-  const H = 176;
+  const W = 740;
+  const H = 196;
   const PAD_L = 66;
   const PAD_R = 16;
-  const PAD_T = 14;
-  const PAD_B = 26;
+  const PAD_T = 16;
+  const PAD_B = 28;
   const PLOT_W = W - PAD_L - PAD_R;
   const PLOT_H = H - PAD_T - PAD_B;
 
@@ -105,17 +105,21 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
       : '';
 
   const latestPoint = series[series.length - 1];
+  const isLatestNeg = isPct
+    ? latestPoint.relPct < 0
+    : (latest.totalValue ?? 0) < (latest.totalCost ?? 0);
+  const lineStroke = isLatestNeg ? 'var(--negative-bright)' : 'var(--positive-bright)';
   const activePoint = hoverIdx != null && series[hoverIdx] ? series[hoverIdx] : null;
   const activeX = hoverIdx != null ? toX(hoverIdx) : null;
   const activeY = activePoint ? toY(isPct ? activePoint.relPct : activePoint.totalValue) : null;
-  const fmtPct = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')}%`;
+  const fmtPctSigned = (v) => `${v >= 0 ? '+' : ''}${fmtNum(v, 2, '%')}`;
   const fmtAxisVal = (v) => {
-    if (isPct) return `${v >= 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}%`;
+    if (isPct) return `${v >= 0 ? '+' : ''}${fmtNum(v, 1, '%')}`;
     if (Math.abs(v) >= 1e6) return `${(v / 1e6).toFixed(1).replace('.', ',')}M`;
     if (Math.abs(v) >= 1e3) return `${(v / 1e3).toFixed(1).replace('.', ',')}k`;
     return `${Math.round(v)}`;
   };
-  const yTicks = [maxVal, minVal + range * 0.5, minVal];
+  const yTicks = [maxVal, minVal + range * 0.66, minVal + range * 0.33, minVal];
 
   const updatePointer = (clientX, target) => {
     if (series.length < 2) return;
@@ -125,8 +129,25 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
     setHoverIdx(Math.round(ratio * (series.length - 1)));
   };
 
+  const handleKeyDown = (e) => {
+    if (series.length < 2) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setHoverIdx((i) => (i == null ? 0 : Math.min(series.length - 1, i + 1)));
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setHoverIdx((i) => (i == null ? series.length - 1 : Math.max(0, i - 1)));
+    } else if (e.key === 'Escape') {
+      setHoverIdx(null);
+    }
+  };
+
   const tipLeftPct = activeX != null ? (activeX / W) * 100 : 0;
   const tipPlaceLeft = tipLeftPct > 62;
+  const alphaVsSelic =
+    isPct && latestPoint.selicCumPct != null
+      ? latestPoint.relPct - latestPoint.selicCumPct
+      : null;
 
   return (
     <div className="card" style={{ padding: '1.25rem 1.35rem', marginBottom: '1.25rem' }}>
@@ -159,12 +180,12 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '0.95rem', flexWrap: 'wrap', alignItems: 'center', fontSize: '0.76rem', marginBottom: '0.6rem' }}>
+      <div style={{ display: 'flex', gap: '0.95rem', flexWrap: 'wrap', alignItems: 'center', fontSize: '0.76rem', marginBottom: '0.65rem' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)' }}>
-          <span style={{ width: 12, height: 3, borderRadius: 2, background: 'var(--positive-bright)', display: 'inline-block' }} />
+          <span style={{ width: 12, height: 3, borderRadius: 2, background: lineStroke, display: 'inline-block' }} />
           {isPct ? 'Carteira:' : 'Patrimônio:'}{' '}
           <strong className="num">
-            {isPct ? fmtPct(latestPoint.relPct) : displayBrl(latest.totalValue)}
+            {isPct ? fmtPctSigned(latestPoint.relPct) : displayBrl(latest.totalValue)}
           </strong>
         </span>
         {hasSecondary && (
@@ -172,18 +193,29 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
             <span style={{ width: 12, height: 2, borderTop: '2px dashed var(--text-subtle)', display: 'inline-block' }} />
             {isPct ? 'Selic período:' : 'Custo:'}{' '}
             <strong className="num">
-              {isPct ? fmtPct(latestPoint.selicCumPct ?? 0) : displayBrl(latest.totalCost)}
+              {isPct ? fmtPctSigned(latestPoint.selicCumPct ?? 0) : displayBrl(latest.totalCost)}
             </strong>
+          </span>
+        )}
+        {alphaVsSelic != null && (
+          <span className={`pill num ${alphaVsSelic >= 0 ? 'pill-pos' : 'pill-warn'}`} style={{ fontSize: '0.69rem' }}>
+            Alpha: {alphaVsSelic >= 0 ? '+' : ''}{fmtNum(alphaVsSelic, 2, ' p.p.')}
           </span>
         )}
         {selicAnnual != null && !isPct && (
           <span className="pill pill-neutral num" style={{ fontSize: '0.69rem' }}>
-            Ref. Selic: {selicAnnual.toFixed(2).replace('.', ',')}% a.a.
+            Ref. Selic: {fmtNum(selicAnnual, 2, '% a.a.')}
           </span>
         )}
       </div>
 
-      <div className="chart-stage">
+      <div
+        className="chart-stage"
+        style={{ outline: 'none' }}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        onBlur={() => setHoverIdx(null)}
+      >
         {activePoint && (
           <div
             className="chart-tooltip-float"
@@ -197,15 +229,15 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
             <div className="chart-tooltip-date">{formatDateBr(activePoint.date)}</div>
             <div className="chart-tooltip-row">
               <span style={{ opacity: 0.8 }}>{isPct ? 'Carteira' : 'Patrimônio'}</span>
-              <strong className="mono" style={{ color: '#34d399' }}>
-                {isPct ? fmtPct(activePoint.relPct) : displayBrl(activePoint.totalValue)}
+              <strong className="mono" style={{ color: lineStroke }}>
+                {isPct ? fmtPctSigned(activePoint.relPct) : displayBrl(activePoint.totalValue)}
               </strong>
             </div>
             {hasSecondary && (
               <div className="chart-tooltip-row">
                 <span style={{ opacity: 0.8 }}>{isPct ? 'Selic' : 'Custo'}</span>
                 <span className="mono">
-                  {isPct ? fmtPct(activePoint.selicCumPct ?? 0) : displayBrl(activePoint.totalCost)}
+                  {isPct ? fmtPctSigned(activePoint.selicCumPct ?? 0) : displayBrl(activePoint.totalCost)}
                 </span>
               </div>
             )}
@@ -224,8 +256,8 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
         >
           <defs>
             <linearGradient id="pf-evo-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--positive-bright)" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="var(--positive-bright)" stopOpacity="0.01" />
+              <stop offset="0%" stopColor={lineStroke} stopOpacity="0.24" />
+              <stop offset="100%" stopColor={lineStroke} stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
@@ -238,8 +270,8 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
                   y1={y}
                   x2={W - PAD_R}
                   y2={y}
-                  stroke="var(--border-subtle)"
-                  strokeDasharray={idx === 2 ? undefined : '3 3'}
+                  stroke="var(--chart-grid)"
+                  strokeDasharray={idx === yTicks.length - 1 ? undefined : '3 3'}
                   strokeWidth="1"
                 />
                 <text
@@ -261,6 +293,11 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
               <text x={PAD_L} y={H - 6} fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
                 {formatDateBr(first.date)}
               </text>
+              {series.length >= 4 && (
+                <text x={toX(Math.floor(series.length / 2))} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
+                  {formatDateBr(series[Math.floor(series.length / 2)].date)}
+                </text>
+              )}
               <text x={W - PAD_R} y={H - 6} textAnchor="end" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
                 {formatDateBr(latest.date)}
               </text>
@@ -268,19 +305,19 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
               {hasSecondary && (
                 <polyline points={secondaryPts} fill="none" stroke="var(--text-subtle)" strokeWidth="1.5" strokeDasharray="4 4" />
               )}
-              <polyline points={primaryPts} fill="none" stroke="var(--positive-bright)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              <polyline points={primaryPts} fill="none" stroke={lineStroke} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
             </>
           )}
 
           {series.length === 1 && (
-            <circle cx={toX(0)} cy={toY(isPct ? latestPoint.relPct : latest.totalValue)} r="5" fill="var(--positive-bright)" />
+            <circle cx={toX(0)} cy={toY(isPct ? latestPoint.relPct : latest.totalValue)} r="5" fill={lineStroke} />
           )}
 
           {activePoint && activeX != null && activeY != null && (
             <g style={{ pointerEvents: 'none' }}>
               <line x1={activeX} x2={activeX} y1={PAD_T} y2={PAD_T + PLOT_H} stroke="var(--text-subtle)" strokeDasharray="3 3" opacity="0.7" />
-              <circle cx={activeX} cy={activeY} r="8" fill="var(--positive-bright)" opacity="0.2" />
-              <circle cx={activeX} cy={activeY} r="4" fill="var(--positive-bright)" stroke="var(--bg-surface)" strokeWidth="2" />
+              <circle cx={activeX} cy={activeY} r="8" fill={lineStroke} opacity="0.22" />
+              <circle cx={activeX} cy={activeY} r="4" fill={lineStroke} stroke="var(--bg-surface)" strokeWidth="2" />
             </g>
           )}
         </svg>

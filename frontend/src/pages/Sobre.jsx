@@ -1,5 +1,6 @@
 import React from 'react';
 import { CalculatorIcon, ShieldCheckIcon, BarChartIcon } from '../components/Icons';
+import PageHeader from '../components/ui/PageHeader';
 
 const GLOSSARY = [
   {
@@ -37,11 +38,11 @@ const GLOSSARY = [
 function Sobre() {
   return (
     <div style={{ maxWidth: '960px', margin: '0 auto' }}>
-      <span className="page-eyebrow">Educação Financeira · Transparência</span>
-      <h1 style={styles.title}>Metodologia &amp; Fontes</h1>
-      <p style={styles.subtitle}>
-        Referência transparente das fórmulas de valuation, critérios do motor quantitativo, fontes oficiais e principais indicadores exibidos no Investimento Flash.
-      </p>
+      <PageHeader
+        eyebrow="Educação Financeira · Transparência"
+        title="Metodologia & Fontes"
+        subtitle="Referência transparente das fórmulas de valuation, critérios do motor quantitativo, fontes oficiais e principais indicadores exibidos no Investimento Flash."
+      />
 
       <div style={styles.twoCol}>
         <div className="card" style={{ padding: '1.35rem' }}>

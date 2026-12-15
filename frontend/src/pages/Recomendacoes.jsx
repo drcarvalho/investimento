@@ -11,12 +11,12 @@ import {
   TargetIcon,
 } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner } from '../components/ui/StateBlocks';
 import { apiFetch } from '../api';
+import { fmtNum } from '../utils/format';
 
-function fmt(v, dec = 2, suffix = '') {
-  if (v === null || v === undefined || isNaN(v)) return '—';
-  return `${Number(v).toFixed(dec).replace('.', ',')}${suffix}`;
-}
+const fmt = fmtNum;
 
 function scoreColor(score) {
   if (score >= 76) return 'var(--positive)';
@@ -102,21 +102,16 @@ function Recomendacoes() {
 
   return (
     <div>
-      {/* Header */}
-      <div style={styles.headerRow}>
-        <div>
-          <span className="page-eyebrow">Seleção Quantitativa · Top 10</span>
-          <h1 style={styles.title}>Destaques de Estudo</h1>
-          <p style={styles.subtitle}>
-            As 10 empresas mais bem pontuadas pelo modelo fundamentalista, com justificativa dos pilares e cenários para 3M, 6M e 1A.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.65rem' }}>
-          <button className="btn btn-primary" onClick={() => navigate('/projecoes')}>
-            <TrendingUpIcon size={14} /> Ver Painel Completo de Projeções (3M / 6M / 1A)
+      <PageHeader
+        eyebrow="Seleção Quantitativa · Top 10"
+        title="Destaques de Estudo"
+        subtitle="As 10 empresas mais bem pontuadas pelo modelo fundamentalista, com justificativa dos pilares e cenários para 3M, 6M e 1A."
+        actions={(
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/projecoes')}>
+            <TrendingUpIcon size={14} /> Painel de Projeções (3M / 6M / 1A)
           </button>
-        </div>
-      </div>
+        )}
+      />
 
       {/* Disclaimer educativo */}
       <div className="card disclaimer-banner disclaimer-banner-warn" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
@@ -141,11 +136,7 @@ function Recomendacoes() {
         </div>
       </div>
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>Não foi possível carregar as recomendações: {error}</span>
-        </div>
-      )}
+      <ErrorBanner message={error ? `Não foi possível carregar as recomendações: ${error}` : null} />
 
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>

@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
-const { getStockList, getIndexes } = require('../services/brapi');
+const { getStockList, getIndexes, getFundsList } = require('../services/brapi');
 const { withTimeout } = require('../utils/async');
+
+const MIN_MOVER_VOLUME = 50000;
 
 async function loadStocksFromDb(limit = 50) {
   return withTimeout(
@@ -24,10 +26,12 @@ router.get('/', async (req, res) => {
   try {
     let stockList = [];
     let indexes = [];
+    let fiiList = [];
     try {
-      [stockList, indexes] = await Promise.all([
+      [stockList, indexes, fiiList] = await Promise.all([
         getStockList('market_cap_basic', 50),
         getIndexes().catch(() => []),
+        getFundsList('fii', 30).catch(() => []),
       ]);
     } catch {
       stockList = await loadStocksFromDb(50);
@@ -40,6 +44,10 @@ router.get('/', async (req, res) => {
       idx.name && (idx.name.includes('IBOV') || idx.name.includes('Ibovespa'))
     ) || indexes[0] || null;
 
+    const ifixIndex = indexes.find(idx =>
+      idx.name && idx.name.toUpperCase().includes('IFIX')
+    ) || null;
+
     // Market-cap weighted average variation of top 50 B3 stocks (proxy when IBOV quote requires token)
     let weightedChangeSum = 0;
     let totalCap = 0;
@@ -51,7 +59,18 @@ router.get('/', async (req, res) => {
     }
     const marketAvgChange = totalCap > 0 ? Number((weightedChangeSum / totalCap).toFixed(2)) : 0;
 
-    const allByChange = [...stockList].sort((a, b) => (b.change || 0) - (a.change || 0));
+    // Real FIIs proxy from top 30 liquid FIIs when IFIX quote is unavailable
+    const fiiWithChange = fiiList.filter((f) => typeof f.change === 'number');
+    const fiiAvgChange = fiiWithChange.length > 0
+      ? Number((fiiWithChange.reduce((acc, f) => acc + f.change, 0) / fiiWithChange.length).toFixed(2))
+      : null;
+    const fiisUp = fiiWithChange.filter((f) => f.change > 0).length;
+    const fiisDown = fiiWithChange.filter((f) => f.change < 0).length;
+
+    // Prioritize liquid stocks in daily gainers/losers so micro-volume ticks don't distort rankings
+    const liquidStocks = stockList.filter((s) => (s.volume || 0) >= MIN_MOVER_VOLUME);
+    const moverPool = liquidStocks.length >= 10 ? liquidStocks : stockList;
+    const allByChange = [...moverPool].sort((a, b) => (b.change || 0) - (a.change || 0));
 
     const topGainers = allByChange
       .filter(s => (s.change || 0) > 0)
@@ -118,6 +137,15 @@ router.get('/', async (req, res) => {
         symbol: ibovespa?.stock || '^BVSP',
         change: ibovespa?.variation ?? ibovespa?.change ?? marketAvgChange,
         isProxy: !(ibovespa?.variation != null || ibovespa?.change != null),
+      },
+      ifix: {
+        name: ifixIndex?.name || 'IFIX · FIIs Líquidos',
+        symbol: ifixIndex?.stock || 'IFIX',
+        change: ifixIndex?.variation ?? ifixIndex?.change ?? fiiAvgChange,
+        isProxy: !(ifixIndex?.variation != null || ifixIndex?.change != null),
+        totalCount: fiiWithChange.length,
+        upCount: fiisUp,
+        downCount: fiisDown,
       },
       summary: {
         totalStocks: stockList.length,

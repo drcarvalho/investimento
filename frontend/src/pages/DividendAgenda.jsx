@@ -2,6 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api';
 import StockLogo from '../components/StockLogo';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner, EmptyState } from '../components/ui/StateBlocks';
 import { formatDateBr, fmtNum } from '../utils/format';
 import { CalendarIcon } from '../components/Icons';
 
@@ -32,38 +34,34 @@ export default function DividendAgenda() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.1rem' }}>
-        <div>
-          <span className="page-eyebrow">Proventos da B3</span>
-          <h1 style={{ margin: '0 0 0.25rem 0' }}>Agenda de Dividendos &amp; JCP</h1>
-          <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-            Pagamentos recentes e programados de ações e fundos imobiliários sincronizados da B3.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-          {[
-            { key: 'all', label: 'Todos' },
-            { key: 'stock', label: 'Ações' },
-            { key: 'fii', label: 'FIIs' },
-          ].map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className={`pf-pill ${typeFilter === f.key ? 'active' : ''}`}
-              onClick={() => setTypeFilter(f.key)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Proventos da B3"
+        title="Agenda de Dividendos & JCP"
+        subtitle="Pagamentos recentes e programados de ações e fundos imobiliários sincronizados da B3."
+        actions={(
+          <div className="segmented-tabs" role="group" aria-label="Filtrar classe de ativo">
+            {[
+              { key: 'all', label: 'Todos' },
+              { key: 'stock', label: 'Ações' },
+              { key: 'fii', label: 'FIIs' },
+            ].map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                className={`segmented-tab ${typeFilter === f.key ? 'active' : ''}`}
+                onClick={() => setTypeFilter(f.key)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+      />
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>Não foi possível carregar a agenda de dividendos: {error}</span>
-          <button type="button" className="btn btn-primary" onClick={loadAgenda}>Tentar novamente</button>
-        </div>
-      )}
+      <ErrorBanner
+        message={error ? `Não foi possível carregar a agenda de dividendos: ${error}` : null}
+        onRetry={loadAgenda}
+      />
 
       <div className="card" style={{ overflow: 'hidden' }}>
         {loading ? (
@@ -71,15 +69,11 @@ export default function DividendAgenda() {
             {[1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton" style={{ height: 42 }} />)}
           </div>
         ) : events.length === 0 ? (
-          <div className="empty-state">
-            <span className="empty-state-icon" aria-hidden="true">
-              <CalendarIcon size={20} />
-            </span>
-            <h2 className="empty-state-title">Nenhum provento sincronizado</h2>
-            <p className="empty-state-desc">
-              Nenhum pagamento de provento encontrado para este filtro no momento. Abra a aba <strong>Dividendos</strong> de qualquer ativo para consultar o histórico individual.
-            </p>
-          </div>
+          <EmptyState
+            icon={<CalendarIcon size={20} />}
+            title="Nenhum provento sincronizado"
+            description="Nenhum pagamento de provento encontrado para este filtro no momento. Abra a aba Dividendos de qualquer ativo para consultar o histórico individual."
+          />
         ) : (
           <>
           <div className="mobile-cards-list">

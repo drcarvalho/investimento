@@ -16,67 +16,70 @@
   /* Radii */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 14px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-pill: 999px;
 
-  /* Light theme — Crisp Institutional Alabaster, Deep Navy & Financial Emerald */
+  /* Transitions */
+  --transition-fast: 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Light theme — Crisp Institutional Alabaster (optional toggle) */
   --bg-canvas: #f4f6fa;
   --bg-surface: #ffffff;
   --bg-surface-elevated: #ffffff;
   --bg-surface-subtle: #f8fafc;
   --bg-surface-hover: #eef2f7;
-  --bg-nav: rgba(255, 255, 255, 0.88);
+  --bg-nav: rgba(255, 255, 255, 0.9);
   --bg-hero: #ffffff;
   --bg-input: #ffffff;
-  --bg-tooltip: #0b192c;
+  --bg-tooltip: #0B1220;
 
   --text-primary: #0f172a;
   --text-secondary: #334155;
   --text-muted: #475569;
   --text-subtle: #64748b;
-  --text-on-tooltip: #f8fafc;
+  --text-on-tooltip: #F8FAFC;
 
   --border-subtle: #e2e8f0;
   --border-strong: #cbd5e1;
 
-  /* Trust Anchor: Deep Institutional Navy */
-  --brand: #0f2942;
-  --brand-hover: #173c61;
+  --brand: #2563eb;
+  --brand-hover: #1d4ed8;
   --brand-ink: #ffffff;
-  --brand-soft: rgba(15, 41, 66, 0.07);
-  --brand-soft-hover: rgba(15, 41, 66, 0.13);
-  --brand-border: rgba(15, 41, 66, 0.22);
+  --brand-soft: rgba(37, 99, 235, 0.08);
+  --brand-soft-hover: rgba(37, 99, 235, 0.14);
+  --brand-border: rgba(37, 99, 235, 0.24);
 
-  /* Financial Semantics: Emerald Gain & Crimson Loss */
   --positive: #059669;
-  --positive-bright: #10b981;
-  --positive-soft: #ecfdf5;
+  --positive-bright: #10B981;
+  --positive-soft: rgba(16, 185, 129, 0.1);
   --positive-border: rgba(5, 150, 105, 0.24);
 
   --negative: #dc2626;
-  --negative-bright: #ef4444;
-  --negative-soft: #fef2f2;
+  --negative-bright: #F05252;
+  --negative-soft: rgba(220, 38, 38, 0.09);
   --negative-border: rgba(220, 38, 38, 0.24);
 
   --warning: #b45309;
-  --warning-soft: #fffbeb;
+  --warning-soft: rgba(217, 119, 6, 0.1);
   --warning-border: rgba(180, 83, 9, 0.24);
 
   --info: #0284c7;
-  --info-soft: #f0f9ff;
+  --info-soft: rgba(2, 132, 199, 0.1);
   --info-border: rgba(2, 132, 199, 0.24);
 
   --gold: #d97706;
-  --gold-soft: #fef3c7;
+  --gold-soft: rgba(217, 119, 6, 0.14);
 
   /* Data visualization palette */
-  --chart-1: #0f2942;
-  --chart-2: #059669;
-  --chart-3: #d97706;
-  --chart-4: #0284c7;
-  --chart-5: #6366f1;
+  --chart-1: #3B82F6;
+  --chart-2: #10B981;
+  --chart-3: #F59E0B;
+  --chart-4: #38BDF8;
+  --chart-5: #A78BFA;
+  --chart-grid: rgba(15, 23, 42, 0.08);
 
   --purple: #64748b;
   --cyan: #0284c7;
@@ -84,72 +87,75 @@
   /* Elevation */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
-  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
   --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14), 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 
 [data-theme='dark'] {
-  /* Dark theme — Obsidian Midnight Navy Terminal */
-  --bg-canvas: #070d17;
-  --bg-surface: #0e1726;
-  --bg-surface-elevated: #142033;
-  --bg-surface-subtle: #111c2e;
-  --bg-surface-hover: #192840;
-  --bg-nav: rgba(10, 17, 29, 0.88);
-  --bg-hero: #0e1726;
-  --bg-input: #0a1220;
-  --bg-tooltip: #17253b;
+  /* Dark Financial Premium — Institutional Precision */
+  --bg-canvas: #0B1220;
+  --bg-surface: #151F30;
+  --bg-surface-elevated: #1C293B;
+  --bg-surface-subtle: #10192A;
+  --bg-surface-hover: #1E2D42;
+  --bg-nav: rgba(11, 18, 32, 0.9);
+  --bg-hero: #151F30;
+  --bg-input: #0F172A;
+  --bg-tooltip: #0E1626;
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-subtle: #64748b;
-  --text-on-tooltip: #f8fafc;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-subtle: #8596AC;
+  --text-on-tooltip: #F8FAFC;
 
-  --border-subtle: #1e2e46;
-  --border-strong: #2d4263;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
 
-  /* Luminous Sapphire Accent for Dark Mode Contrast */
-  --brand: #3b82f6;
-  --brand-hover: #60a5fa;
-  --brand-ink: #ffffff;
+  /* Brand Identity Blue */
+  --brand: #3B82F6;
+  --brand-hover: #60A5FA;
+  --brand-ink: #FFFFFF;
   --brand-soft: rgba(59, 130, 246, 0.14);
   --brand-soft-hover: rgba(59, 130, 246, 0.22);
   --brand-border: rgba(59, 130, 246, 0.34);
 
-  --positive: #34d399;
-  --positive-bright: #10b981;
+  /* Financial Semantics */
+  --positive: #10B981;
+  --positive-bright: #10B981;
   --positive-soft: rgba(16, 185, 129, 0.14);
-  --positive-border: rgba(52, 211, 153, 0.3);
+  --positive-border: rgba(16, 185, 129, 0.30);
 
-  --negative: #f87171;
-  --negative-bright: #ef4444;
-  --negative-soft: rgba(239, 68, 68, 0.14);
-  --negative-border: rgba(248, 113, 113, 0.3);
+  --negative: #F05252;
+  --negative-bright: #F05252;
+  --negative-soft: rgba(240, 82, 82, 0.14);
+  --negative-border: rgba(240, 82, 82, 0.30);
 
-  --warning: #fbbf24;
+  --warning: #F59E0B;
   --warning-soft: rgba(245, 158, 11, 0.14);
-  --warning-border: rgba(251, 191, 36, 0.3);
+  --warning-border: rgba(245, 158, 11, 0.30);
 
-  --info: #38bdf8;
+  --info: #38BDF8;
   --info-soft: rgba(56, 189, 248, 0.14);
-  --info-border: rgba(56, 189, 248, 0.3);
+  --info-border: rgba(56, 189, 248, 0.30);
 
-  --gold: #fbbf24;
-  --gold-soft: rgba(245, 158, 11, 0.18);
+  --gold: #FBBF24;
+  --gold-soft: rgba(245, 158, 11, 0.16);
 
   /* Data visualization palette */
-  --chart-1: #3b82f6;
-  --chart-2: #10b981;
-  --chart-3: #fbbf24;
-  --chart-4: #38bdf8;
-  --chart-5: #a78bfa;
+  --chart-1: #3B82F6;
+  --chart-2: #10B981;
+  --chart-3: #F59E0B;
+  --chart-4: #38BDF8;
+  --chart-5: #A78BFA;
+  --chart-grid: rgba(148, 163, 184, 0.11);
 
-  --purple: #94a3b8;
-  --cyan: #38bdf8;
+  --purple: #94A3B8;
+  --cyan: #38BDF8;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.38);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.68);
+  /* Subtle dark elevation */
+  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.32);
+  --shadow-sm: 0 2px 10px rgba(2, 6, 23, 0.36);
+  --shadow-md: 0 10px 26px rgba(2, 6, 23, 0.48);
+  --shadow-lg: 0 20px 44px rgba(2, 6, 23, 0.62);
 }

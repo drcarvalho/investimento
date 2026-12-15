@@ -2,17 +2,17 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BarChartIcon, BookOpenIcon, InfoIcon, AlertTriangleIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner } from '../components/ui/StateBlocks';
 import { apiFetch } from '../api';
+import { fmtNum } from '../utils/format';
 import {
   HORIZON_OPTIONS,
   PORTFOLIO_PRESETS,
   simulatePortfolio,
 } from '../utils/portfolioSimulator';
 
-function fmt(v, dec = 2) {
-  if (v === null || v === undefined || isNaN(v)) return '—';
-  return Number(v).toFixed(dec).replace('.', ',');
-}
+const fmt = fmtNum;
 
 function pctColor(v) {
   if (v == null) return 'var(--text-muted)';
@@ -270,16 +270,11 @@ function Projecoes() {
 
   return (
     <div>
-      {/* Header */}
-      <div style={styles.headerRow}>
-        <div>
-          <span className="page-eyebrow">Modelos Fundamentalistas · 3M / 6M / 1A</span>
-          <h1 style={styles.title}>Projeções de Preço</h1>
-          <p style={styles.subtitle}>
-            Cenários otimista, base e pessimista estimados a partir de Graham, Bazin, crescimento orgânico (ROE) e risco de alavancagem.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Modelos Fundamentalistas · 3M / 6M / 1A"
+        title="Projeções de Preço"
+        subtitle="Cenários otimista, base e pessimista estimados a partir de Graham, Bazin, crescimento orgânico (ROE) e risco de alavancagem."
+      />
 
       {/* Disclaimer */}
       <div className="card disclaimer-banner disclaimer-banner-danger" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
@@ -320,11 +315,7 @@ function Projecoes() {
         )}
       </div>
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>Não foi possível carregar as projeções: {error}</span>
-        </div>
-      )}
+      <ErrorBanner message={error ? `Não foi possível carregar as projeções: ${error}` : null} />
 
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api';
+import { fmtBrl, fmtPct } from '../utils/format';
 
 function PauseIcon() {
   return (
@@ -36,10 +37,20 @@ function TickerTape() {
       if (market?.ibovespa) {
         list.push({
           key: 'ibov',
-          label: market.ibovespa.isProxy ? 'B3 TOP 50' : market.ibovespa.name,
+          label: market.ibovespa.isProxy ? 'IBOV (TOP 50)' : market.ibovespa.name,
           price: null,
           change: market.ibovespa.change,
           to: '/acoes',
+        });
+      }
+
+      if (market?.ifix?.change != null) {
+        list.push({
+          key: 'ifix',
+          label: market.ifix.isProxy ? 'IFIX (FIIs)' : market.ifix.name,
+          price: null,
+          change: market.ifix.change,
+          to: '/ativos?type=fii',
         });
       }
 
@@ -63,7 +74,7 @@ function TickerTape() {
         list.push({
           key: s.symbol,
           label: s.symbol,
-          price: typeof s.price === 'number' ? `R$ ${s.price.toFixed(2).replace('.', ',')}` : null,
+          price: typeof s.price === 'number' ? fmtBrl(s.price) : null,
           change: typeof s.change === 'number' ? s.change : null,
           to: `/acoes/${s.symbol}`,
         });
@@ -113,8 +124,8 @@ function TickerTape() {
                 {it.price && <span className="ticker-price num">{it.price}</span>}
                 {it.change != null && (
                   <span className={`ticker-chg num ${isPos ? 'pos' : 'neg'}`}>
-                    {isPos ? '▲ +' : '▼ '}
-                    {Math.abs(it.change).toFixed(2).replace('.', ',')}%
+                    {isPos ? '▲ ' : '▼ '}
+                    {fmtPct(it.change, 2, { signed: true })}
                   </span>
                 )}
               </Tag>

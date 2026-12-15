@@ -545,7 +545,6 @@ function StockDetail() {
               title="P/L"
               value={fmtNum(v.pl)}
               subtitle="Preço / Lucro"
-              color="#0f766e"
               highlight={v.pl > 0 && v.pl <= 12 ? 'positive' : v.pl < 0 ? 'negative' : undefined}
               tooltip="Anos de lucro atual necessários para recuperar o valor investido. Abaixo de 12–15 sugere desconto."
             />
@@ -553,7 +552,6 @@ function StockDetail() {
               title="P/VP"
               value={fmtNum(v.pvp)}
               subtitle="Preço / Valor Patrimonial"
-              color="#0f766e"
               highlight={v.pvp > 0 && v.pvp <= 1.2 ? 'positive' : undefined}
               tooltip="Compara a cotação com o patrimônio líquido contábil por ação."
             />
@@ -561,7 +559,6 @@ function StockDetail() {
               title="Dividend Yield"
               value={fmtNum(v.dividendYield, 2, '%')}
               subtitle="Proventos (12m)"
-              color="#10b981"
               highlight={v.dividendYield >= 6 ? 'positive' : undefined}
               tooltip="Percentual pago em dividendos e JCP nos últimos 12 meses frente ao preço atual."
             />
@@ -569,7 +566,6 @@ function StockDetail() {
               title="ROE"
               value={fmtNum(r.roe, 2, '%')}
               subtitle="Retorno s/ Patrimônio"
-              color="#10b981"
               highlight={r.roe >= 15 ? 'positive' : r.roe < 0 ? 'negative' : undefined}
               tooltip="Eficiência da empresa em gerar lucro com o capital dos acionistas. Acima de 15% é excelente."
             />
@@ -577,14 +573,12 @@ function StockDetail() {
               title="Margem Líquida"
               value={fmtNum(r.margemLiquida, 2, '%')}
               subtitle="Lucro / Receita"
-              color="#059669"
               tooltip="Quanto sobra de lucro líquido para cada R$ 100 faturados."
             />
             <IndicatorCard
               title="Dív. Líq. / EBITDA"
               value={fmtNum(e.dividaLiquidaEbitda)}
               subtitle="Alavancagem"
-              color="#f59e0b"
               highlight={e.dividaLiquidaEbitda != null ? (e.dividaLiquidaEbitda <= 2 ? 'positive' : e.dividaLiquidaEbitda > 3.5 ? 'negative' : undefined) : undefined}
               tooltip="Anos de EBITDA necessários para quitar a dívida líquida."
             />

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircleIcon, ChevronRightIcon, RefreshIcon, StarIcon, ScaleIcon, XIcon, BookOpenIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import ViabilityBadge from '../components/ViabilityBadge';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner } from '../components/ui/StateBlocks';
 import { showToast } from '../components/Toast';
 import { apiFetch } from '../api';
 import { sanitizeTicker } from '../utils/security';
@@ -276,25 +278,21 @@ function Studies() {
 
   return (
     <div>
-      <div style={styles.headerRow}>
-        <div>
-          <span className="page-eyebrow">Acompanhamento Pessoal</span>
-          <h1 style={styles.title}>Caderno de Teses</h1>
-          <p style={styles.subtitle}>
-            Organize suas listas de acompanhamento e compare o preço-alvo de cada tese com a cotação atual.
-          </p>
-        </div>
-        <button className="btn btn-ghost" onClick={loadData}>
-          <RefreshIcon size={14} /> Atualizar
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Acompanhamento Pessoal"
+        title="Caderno de Teses"
+        subtitle="Organize suas listas de acompanhamento e compare o preço-alvo de cada tese com a cotação atual."
+        actions={(
+          <button type="button" className="btn btn-ghost btn-sm" onClick={loadData}>
+            <RefreshIcon size={14} /> Atualizar
+          </button>
+        )}
+      />
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>Falha ao carregar seus estudos: {error}</span>
-          <button className="btn btn-primary" onClick={loadData}>Tentar novamente</button>
-        </div>
-      )}
+      <ErrorBanner
+        message={error ? `Falha ao carregar seus estudos: ${error}` : null}
+        onRetry={loadData}
+      />
 
       {/* Multiple SQLite Watchlists */}
       <WatchlistsManager navigate={navigate} />

@@ -2,13 +2,13 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheckIcon, TrendingDownIcon, BarChartIcon, CheckCircleIcon, RefreshIcon, ScaleIcon, BuildingIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner } from '../components/ui/StateBlocks';
 import { showToast } from '../components/Toast';
 import { apiFetch } from '../api';
+import { fmtNum } from '../utils/format';
 
-function fmt(v, dec = 2, suffix = '') {
-  if (v === null || v === undefined || isNaN(v)) return '—';
-  return `${Number(v).toFixed(dec).replace('.', ',')}${suffix}`;
-}
+const fmt = fmtNum;
 
 function humanSource(src) {
   if (!src) return 'Base Fundamentalista';
@@ -99,26 +99,24 @@ function Intelligence() {
 
   return (
     <div>
-      <div style={styles.headerRow}>
-        <div>
-          <span className="page-eyebrow">Modelo Quantitativo · 5 Pilares</span>
-          <h1 style={styles.title}>Ranking Quantitativo</h1>
-          <p style={styles.subtitle}>
-            Pontuação transparente por valuation, rentabilidade, dividendos, dívida e crescimento — com alertas de deterioração.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-          {canRunEngine && (
-            <button type="button" className="btn btn-emerald btn-sm" onClick={runEngineNow} disabled={runningEngine}>
-              <ShieldCheckIcon size={14} />
-              {runningEngine ? 'Atualizando...' : 'Atualizar Análises'}
+      <PageHeader
+        eyebrow="Modelo Quantitativo · 5 Pilares"
+        title="Ranking Quantitativo"
+        subtitle="Pontuação transparente por valuation, rentabilidade, dividendos, dívida e crescimento — com alertas de deterioração."
+        actions={(
+          <>
+            {canRunEngine && (
+              <button type="button" className="btn btn-emerald btn-sm" onClick={runEngineNow} disabled={runningEngine}>
+                <ShieldCheckIcon size={14} />
+                {runningEngine ? 'Atualizando...' : 'Atualizar Análises'}
+              </button>
+            )}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={loadAll}>
+              <RefreshIcon size={14} /> Recarregar
             </button>
-          )}
-          <button type="button" className="btn btn-ghost btn-sm" onClick={loadAll}>
-            <RefreshIcon size={14} /> Recarregar
-          </button>
-        </div>
-      </div>
+          </>
+        )}
+      />
 
       {/* Informative Disclaimer */}
       <div className="card disclaimer-banner">
@@ -153,12 +151,10 @@ function Intelligence() {
         </div>
       )}
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>Não foi possível carregar as análises: {error}</span>
-          <button type="button" className="btn btn-primary btn-sm" onClick={loadAll}>Tentar novamente</button>
-        </div>
-      )}
+      <ErrorBanner
+        message={error ? `Não foi possível carregar as análises: ${error}` : null}
+        onRetry={loadAll}
+      />
 
       {/* Tabs with WCAG Tablist & Arrow Key Support */}
       <div

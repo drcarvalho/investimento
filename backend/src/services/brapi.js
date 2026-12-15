@@ -7,8 +7,8 @@ const REQUEST_TIMEOUT_MS = 8000;
 const MAX_CACHE_ENTRIES = 120;
 
 const ALLOWED_SORT_BY = new Set(['market_cap_basic', 'change', 'volume', 'close', 'name']);
-const ALLOWED_RANGES = new Set(['1mo', '3mo', '6mo', '1y']);
-const ALLOWED_INTERVALS = new Set(['1d', '1wk']);
+const ALLOWED_RANGES = new Set(['1d', '5d', '1mo', '3mo', '6mo', '1y', '5y']);
+const ALLOWED_INTERVALS = new Set(['15m', '60m', '1d', '1wk']);
 
 // Bounded in-memory TTL cache + singleflight in-flight coalescing + telemetry
 const cache = new Map();
@@ -309,21 +309,26 @@ async function getHistory(symbol, range = '3mo', interval = '1d') {
 
   const safeRange = ALLOWED_RANGES.has(range) ? range : '3mo';
   const safeInterval = ALLOWED_INTERVALS.has(interval) ? interval : '1d';
+  const isIntraday = safeInterval === '15m' || safeInterval === '60m';
+  const ttl = isIntraday ? 2 * 60 * 1000 : 5 * 60 * 1000;
   const key = `history_${safeSymbol}_${safeRange}_${safeInterval}`;
 
-  return fetchWithCoalescing(key, 5 * 60 * 1000, async () => {
+  return fetchWithCoalescing(key, ttl, async () => {
     const url = `${BRAPI_BASE}/quote/${encodeURIComponent(safeSymbol)}?range=${encodeURIComponent(safeRange)}&interval=${encodeURIComponent(safeInterval)}`;
     const json = await fetchBrapiJson(url);
     return (json.results?.[0]?.historicalDataPrice || [])
-      .filter((p) => typeof p.close === 'number' && p.close > 0)
-      .map((p) => ({
-        date: new Date(p.date * 1000).toISOString().slice(0, 10),
-        open: p.open,
-        high: p.high,
-        low: p.low,
-        close: Number(p.close.toFixed(2)),
-        volume: p.volume || 0,
-      }));
+      .filter((p) => typeof p.close === 'number' && p.close > 0 && p.date)
+      .map((p) => {
+        const iso = new Date(p.date * 1000).toISOString();
+        return {
+          date: isIntraday ? iso : iso.slice(0, 10),
+          open: p.open,
+          high: p.high,
+          low: p.low,
+          close: Number(p.close.toFixed(2)),
+          volume: p.volume || 0,
+        };
+      });
   });
 }
 

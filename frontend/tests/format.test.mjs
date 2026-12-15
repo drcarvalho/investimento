@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fmtNum, fmtMoney, fmtVol, fmtMacroVal, formatDateBr } from '../src/utils/format.js';
+import {
+  fmtNum,
+  fmtBrl,
+  fmtPct,
+  fmtMoney,
+  fmtVol,
+  fmtMacroVal,
+  formatDateBr,
+  formatChartAxisDate,
+  formatChartFullDate,
+} from '../src/utils/format.js';
 
 test('fmtNum formats decimals with pt-BR comma and handles null/NaN', () => {
   assert.equal(fmtNum(12.345), '12,35');
@@ -30,5 +40,17 @@ test('fmtMacroVal and formatDateBr format BCB indicators and ISO dates', () => {
   assert.equal(fmtMacroVal(null), '—');
   assert.equal(formatDateBr('2026-11-17'), '17/11/2026');
   assert.equal(formatDateBr(''), '');
+});
+
+test('fmtBrl, fmtPct and chart date formatters handle pt-BR financial formats', () => {
+  assert.equal(fmtBrl(38.95), 'R$ 38,95');
+  assert.equal(fmtBrl(null), '—');
+  assert.equal(fmtPct(2.45), '+2,45%');
+  assert.equal(fmtPct(-1.2), '-1,20%');
+  assert.equal(fmtPct(null), '—');
+  assert.equal(formatChartAxisDate('2026-11-17', '3mo'), '17/11');
+  assert.equal(formatChartAxisDate('2026-11-17', '5y'), '11/26');
+  assert.match(formatChartAxisDate('2026-12-15T14:30:00.000Z', '1d'), /^\d{2}:\d{2}$/);
+  assert.equal(formatChartFullDate('2026-11-17', '1mo'), '17/11/2026');
 });
 

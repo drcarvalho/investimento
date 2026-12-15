@@ -1,24 +1,19 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { fmtBrl, fmtPct, fmtVol } from '../utils/format';
+import { RefreshIcon, ShieldCheckIcon, ScaleIcon, StarIcon, SearchIcon, XIcon, WalletIcon } from '../components/Icons';
 import PriceChart from '../components/PriceChart';
 import CurrencyConverter from '../components/CurrencyConverter';
 import StockLogo from '../components/StockLogo';
-import {
-  RefreshIcon,
-  ScaleIcon,
-  StarIcon,
-  ShieldCheckIcon,
-  SearchIcon,
-  XIcon,
-  WalletIcon,
-} from '../components/Icons';
+import Rankings from '../components/Rankings';
+import HomeMacroStrip from '../components/HomeMacroStrip';
+import HomeMarketTable from '../components/HomeMarketTable';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner } from '../components/ui/StateBlocks';
 import { useWatchlist } from '../hooks/useWatchlist';
 import { useRecentStocks } from '../hooks/useRecentStocks';
 import { apiFetch } from '../api';
-import { fmtNum } from '../utils/format';
 import { sanitizeTicker } from '../utils/security';
-import HomeMacroStrip from '../components/HomeMacroStrip';
-import HomeMarketTable from '../components/HomeMarketTable';
 import { getB3SessionStatus } from '../utils/marketHours';
 
 const MARKET_TABS = [
@@ -110,7 +105,6 @@ function Home() {
   });
   const sessionStatus = React.useMemo(() => getB3SessionStatus(), [lastUpdate]);
 
-
   const fetchAll = React.useCallback((manual = false) => {
     if (manual) {
       setRefreshing(true);
@@ -169,7 +163,6 @@ function Home() {
     };
   }, [fetchAll]);
 
-  // Lazy load FIIs / ETFs when user selects those tabs (with retry support on failure)
   React.useEffect(() => {
     if (marketTab === 'fiis' && !fiisLoaded) {
       setFiisError(false);
@@ -221,7 +214,6 @@ function Home() {
     macroMap.ipca_mensal,
   ].filter(Boolean);
 
-  // Stock lookup map for Spotlight header & DY leaderboard
   const stockBySymbol = React.useMemo(
     () => Object.fromEntries(allStocks.map((s) => [s.symbol, s])),
     [allStocks]
@@ -236,7 +228,6 @@ function Home() {
     ? SPOTLIGHT_DEFAULT_TICKERS
     : [spotlightSymbol, ...SPOTLIGHT_DEFAULT_TICKERS.slice(0, 3)];
 
-  // Filtered + sorted stocks for main table
   const filteredStocks = React.useMemo(() => {
     let list = [...allStocks];
     if (tableQuery.trim()) {
@@ -289,7 +280,6 @@ function Home() {
     navigate(`/buscar?q=${encodeURIComponent(q)}`);
   };
 
-  // Top Dividend Yield movers derived from real fundamentals
   const topDyMovers = React.useMemo(
     () =>
       [...allStocks]
@@ -301,7 +291,8 @@ function Home() {
           name: s.name,
           logo: s.logo,
           price: s.price,
-          value: `${fmtNum(s.valuation.dividendYield, 2, '%')}`,
+          volume: s.volume,
+          value: `${s.valuation.dividendYield.toFixed(2).replace('.', ',')}%`,
         })),
     [allStocks]
   );
@@ -315,59 +306,57 @@ function Home() {
       ? (rankings?.maioresVolumes || []).slice(0, 6)
       : topDyMovers;
 
+  const spotlightIsPos = (spotlightMeta?.change ?? 0) >= 0;
+
   return (
     <div>
-      {/* Editorial Minimalist Header */}
-      <div className="portal-topbar editorial-topbar">
-        <div>
-          <span className="page-eyebrow">B3 · Painel de Mercado</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-            <h1 style={styles.pageTitle}>Mercado Brasileiro</h1>
+      <PageHeader
+        eyebrow="B3 · Terminal de Mercado"
+        title="Mercado Brasileiro"
+        subtitle="Cotações em tempo real, indicadores do Banco Central, fundamentos CVM e radar quantitativo em um só painel."
+        badge={(
+          <span
+            className={`editorial-live-tag ${sessionStatus.open ? 'is-open' : 'is-closed'}`}
+            title={sessionStatus.detail}
+          >
             <span
-              className={`editorial-live-tag ${sessionStatus.open ? 'is-open' : 'is-closed'}`}
-              title={sessionStatus.detail}
+              className={sessionStatus.open ? 'live-dot' : 'closed-dot'}
+              style={{ width: 6, height: 6 }}
+            />
+            {sessionStatus.label}
+          </span>
+        )}
+        meta={lastUpdate ? (
+          <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>
+            Atualizado às {lastUpdate}
+          </span>
+        ) : null}
+        actions={(
+          <div className="home-topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => navigate('/carteira')}
             >
-              <span
-                className={sessionStatus.open ? 'live-dot' : 'closed-dot'}
-                style={{ width: 6, height: 6 }}
-              />
-              {sessionStatus.label}
-            </span>
-            {lastUpdate && (
-              <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>
-                Atualizado às {lastUpdate}
-              </span>
-            )}
+              <WalletIcon size={14} />
+              <span>Minha Carteira</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => fetchAll(true)}
+              disabled={refreshing}
+              title={lastUpdate ? `Última atualização às ${lastUpdate}` : 'Atualizar cotações'}
+              aria-label="Atualizar cotações do mercado"
+            >
+              <RefreshIcon size={14} />
+              <span>{refreshing ? 'Atualizando...' : 'Atualizar'}</span>
+            </button>
           </div>
-          <p style={styles.pageSub}>
-            Cotações, curva macro e balanços oficiais da B3 em um só painel.
-          </p>
-        </div>
+        )}
+      />
 
-        <div className="home-topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => navigate('/carteira')}
-          >
-            <WalletIcon size={14} />
-            <span>Minha Carteira</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => fetchAll(true)}
-            disabled={refreshing}
-            title={lastUpdate ? `Última atualização às ${lastUpdate}` : 'Atualizar cotações'}
-            aria-label="Atualizar cotações do mercado"
-          >
-            <RefreshIcon size={14} />
-            <span>{refreshing ? 'Atualizando...' : 'Atualizar'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Inline Quick Search & Popular Tickers Strip */}
+      {/* Quick Search & Recents / Popular Tickers Strip */}
       <form className="home-search-strip" onSubmit={handleQuickSearchSubmit} role="search" aria-label="Filtrar tabela ou abrir ativo da B3">
         <div className="home-search-box">
           <span className="home-search-icon" aria-hidden="true">
@@ -407,14 +396,13 @@ function Home() {
                 key={sym}
                 type="button"
                 className="chip-btn mono"
-                style={{ padding: '0.2rem 0.54rem', fontSize: '0.72rem', gap: '0.32rem' }}
+                style={{ padding: '0.2rem 0.56rem', fontSize: '0.72rem', gap: '0.32rem' }}
                 onClick={() => navigate(`/acoes/${sym}`)}
               >
                 <span>{sym}</span>
                 {recentStocks.length > 0 && typeof chg === 'number' && (
                   <span style={{ color: chg >= 0 ? 'var(--positive)' : 'var(--negative)', fontWeight: 700 }}>
-                    {chg >= 0 ? '+' : ''}
-                    {chg.toFixed(1).replace('.', ',')}%
+                    {fmtPct(chg, 1, { signed: true })}
                   </span>
                 )}
               </button>
@@ -423,16 +411,9 @@ function Home() {
         </div>
       </form>
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>{error}</span>
-          <button type="button" className="btn btn-primary" onClick={() => fetchAll(true)}>
-            Tentar novamente
-          </button>
-        </div>
-      )}
+      <ErrorBanner message={error} onRetry={() => fetchAll(true)} />
 
-      {/* Market & Macro Summary Strip */}
+      {/* Executive Market & Macro Strip */}
       <HomeMacroStrip
         market={market}
         loading={loading}
@@ -442,82 +423,201 @@ function Home() {
         orderedMacro={orderedMacro}
       />
 
-      {/* Main 2-Column Financial Portal Grid */}
-      <div className="portal-grid">
-        {/* LEFT COLUMN: TradingView Spotlight Chart + Oceans14/UOL/ADVFN Tabbed Market Table */}
-        <div style={{ minWidth: 0 }}>
-          {/* TradingView-style Interactive Market Spotlight Chart */}
-          <section ref={spotlightRef} className="spotlight-card" aria-label="Gráfico interativo em destaque">
-            <div className="spotlight-topbar">
-              <div className="spotlight-tickers" role="group" aria-label="Selecionar ativo para o gráfico">
-                {spotlightTickers.map((sym) => {
-                  const s = stockBySymbol[sym];
-                  const chg = s?.change;
-                  const active = spotlightSymbol === sym;
-                  return (
-                    <button
-                      key={sym}
-                      type="button"
-                      className={`spotlight-ticker-btn ${active ? 'active' : ''}`}
-                      onClick={() => setSpotlightSymbol(sym)}
-                      aria-pressed={active}
-                    >
-                      <span className="mono">{sym}</span>
-                      {typeof chg === 'number' && (
-                        <span
-                          className="num"
-                          style={{
-                            fontSize: '0.7rem',
-                            color: chg >= 0 ? 'var(--positive)' : 'var(--negative)',
-                          }}
-                        >
-                          {chg >= 0 ? '+' : ''}
-                          {chg.toFixed(1).replace('.', ',')}%
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-                {spotlightMeta && (
-                  <StockLogo src={spotlightMeta.logo} symbol={spotlightSymbol} size={28} radius={7} />
-                )}
-                {spotlightMeta?.price != null && (
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem' }}>
-                    <span className="num" style={{ fontWeight: 800, fontSize: '1.02rem', color: 'var(--text-primary)' }}>
-                      R$ {fmtNum(spotlightMeta.price)}
-                    </span>
-                    {spotlightMeta.fairValue?.grahamPrice != null && (
+      {/* Bento Hero Row: Interactive Spotlight Chart + Movimentação B3 */}
+      <div className="ds-bento-hero">
+        <section ref={spotlightRef} className="spotlight-card" style={{ marginBottom: 0 }} aria-label="Gráfico interativo em destaque">
+          <div className="spotlight-topbar">
+            <div className="spotlight-tickers" role="group" aria-label="Selecionar ativo para o gráfico">
+              {spotlightTickers.map((sym) => {
+                const s = stockBySymbol[sym];
+                const chg = s?.change;
+                const active = spotlightSymbol === sym;
+                return (
+                  <button
+                    key={sym}
+                    type="button"
+                    className={`spotlight-ticker-btn ${active ? 'active' : ''}`}
+                    onClick={() => setSpotlightSymbol(sym)}
+                    aria-pressed={active}
+                  >
+                    <span className="mono">{sym}</span>
+                    {typeof chg === 'number' && (
                       <span
-                        className={`pill num ${
-                          (spotlightMeta.fairValue.grahamUpside ?? 0) >= 0 ? 'pill-pos' : 'pill-neg'
-                        }`}
-                        style={{ fontSize: '0.66rem', padding: '0.12rem 0.48rem' }}
-                        title="Preço Justo pela fórmula de Benjamin Graham (√22,5 × LPA × VPA)"
+                        className="num"
+                        style={{
+                          fontSize: '0.7rem',
+                          color: chg >= 0 ? 'var(--positive)' : 'var(--negative)',
+                        }}
                       >
-                        Graham R$ {fmtNum(spotlightMeta.fairValue.grahamPrice)}
+                        {fmtPct(chg, 1, { signed: true })}
                       </span>
                     )}
-                  </div>
-                )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+              {spotlightMeta && (
+                <StockLogo src={spotlightMeta.logo} symbol={spotlightSymbol} size={28} radius={7} />
+              )}
+              {spotlightMeta?.price != null && (
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.42rem' }}>
+                  <span className="num" style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--text-primary)' }}>
+                    {fmtBrl(spotlightMeta.price)}
+                  </span>
+                  {typeof spotlightMeta.change === 'number' && (
+                    <span
+                      className={`pill num ${spotlightIsPos ? 'pill-pos' : 'pill-neg'}`}
+                      style={{ fontSize: '0.67rem', padding: '0.12rem 0.45rem' }}
+                    >
+                      {fmtPct(spotlightMeta.change)}
+                    </span>
+                  )}
+                </div>
+              )}
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => navigate(`/acoes/${spotlightSymbol}`)}
+              >
+                Análise {spotlightSymbol} →
+              </button>
+            </div>
+          </div>
+
+          {spotlightMeta && (
+            <div className="ds-spotlight-stats">
+              <span className="ds-spotlight-stat">
+                <span>Empresa:</span>
+                <strong>{spotlightMeta.name || spotlightSymbol}</strong>
+              </span>
+              {spotlightMeta.sector && (
+                <span className="ds-spotlight-stat">
+                  <span>Setor:</span>
+                  <strong>{spotlightMeta.sector}</strong>
+                </span>
+              )}
+              {spotlightMeta.valuation?.pl != null && (
+                <span className="ds-spotlight-stat">
+                  <span>P/L:</span>
+                  <strong className="num">{spotlightMeta.valuation.pl.toFixed(2).replace('.', ',')}</strong>
+                </span>
+              )}
+              {spotlightMeta.valuation?.dividendYield != null && (
+                <span className="ds-spotlight-stat">
+                  <span>DY:</span>
+                  <strong className="num" style={{ color: 'var(--positive)' }}>
+                    {spotlightMeta.valuation.dividendYield.toFixed(2).replace('.', ',')}%
+                  </strong>
+                </span>
+              )}
+              {spotlightMeta.fairValue?.grahamPrice != null && (
+                <span className="ds-spotlight-stat">
+                  <span>Graham:</span>
+                  <strong className="num">{fmtBrl(spotlightMeta.fairValue.grahamPrice)}</strong>
+                </span>
+              )}
+              {spotlightMeta.volume > 0 && (
+                <span className="ds-spotlight-stat">
+                  <span>Vol:</span>
+                  <strong className="num">{fmtVol(spotlightMeta.volume)}</strong>
+                </span>
+              )}
+            </div>
+          )}
+
+          <div style={{ padding: '0.9rem 1.05rem 0.85rem' }}>
+            <PriceChart symbol={spotlightSymbol} compact embedded defaultRange="3mo" />
+          </div>
+        </section>
+
+        {/* Movers Panel */}
+        <section className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }} aria-label="Movimentação do pregão B3">
+          <div style={styles.sideHeader}>
+            <h2 style={styles.sideTitle}>Movimentação B3</h2>
+            <div className="segmented-tabs" role="tablist" aria-label="Tipo de movimentação">
+              {MOVER_TABS.map((mt) => (
                 <button
+                  key={mt.key}
                   type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => navigate(`/acoes/${spotlightSymbol}`)}
+                  role="tab"
+                  aria-selected={moverTab === mt.key}
+                  className={`segmented-tab ${moverTab === mt.key ? 'active' : ''}`}
+                  onClick={() => setMoverTab(mt.key)}
                 >
-                  Análise {spotlightSymbol} →
+                  {mt.label}
                 </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ flex: 1 }}>
+            {loading ? (
+              <div style={{ padding: '0.9rem', display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                {[1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="skeleton" style={{ height: 40 }} />)}
               </div>
-            </div>
+            ) : activeMovers.length === 0 ? (
+              <div style={{ padding: '1.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                Sem dados disponíveis
+              </div>
+            ) : (
+              activeMovers.map((item, idx) => {
+                const valColor =
+                  moverTab === 'altas' || moverTab === 'dy'
+                    ? 'var(--positive)'
+                    : moverTab === 'baixas'
+                    ? 'var(--negative)'
+                    : 'var(--text-primary)';
+                return (
+                  <div
+                    key={`${moverTab}-${item.symbol}`}
+                    role="button"
+                    tabIndex={0}
+                    className="ranking-row"
+                    style={{ padding: '0.62rem 0.95rem' }}
+                    onClick={() => navigate(`/acoes/${item.symbol}`)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        navigate(`/acoes/${item.symbol}`);
+                      }
+                    }}
+                  >
+                    <span className="mono" style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-subtle)', width: 16 }}>
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <StockLogo src={item.logo} symbol={item.symbol} size={28} radius={7} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="mono" style={{ fontWeight: 700, fontSize: '0.83rem', color: 'var(--text-primary)' }}>
+                        {item.symbol}
+                      </div>
+                      <div style={styles.tableSub}>
+                        {item.name}
+                        {item.volume > 0 ? ` · ${fmtVol(item.volume)}` : ''}
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <div className="num" style={{ fontWeight: 700, fontSize: '0.82rem', color: valColor }}>
+                        {item.value}
+                      </div>
+                      {typeof item.price === 'number' && (
+                        <div className="num" style={{ fontSize: '0.69rem', color: 'var(--text-subtle)' }}>
+                          {fmtBrl(item.price)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </section>
+      </div>
 
-            <div style={{ padding: '0.85rem 1.05rem 0.75rem' }}>
-              <PriceChart symbol={spotlightSymbol} compact embedded defaultRange="3mo" />
-            </div>
-          </section>
-
-          {/* Tabbed Market Quotes, Fundamentals, Sectors & Heatmap */}
+      {/* Main Portal Grid: Tabbed Quotes Table + Quant/Converter/Favorites Sidebar */}
+      <div className="portal-grid">
+        <div style={{ minWidth: 0 }}>
           <HomeMarketTable
             marketTabs={MARKET_TABS}
             quickFilters={QUICK_FILTERS}
@@ -553,87 +653,7 @@ function Home() {
           />
         </div>
 
-        {/* RIGHT SIDEBAR: Movimentação B3 + Conversor Dólar PTAX + Radar Quantitativo + Favoritos */}
-        <aside className="portal-sidebar" aria-label="Destaques, câmbio e radar do pregão">
-          {/* Movers Widget (ADVFN style — Altas / Baixas / Volume / Top DY) */}
-          <div className="card" style={{ overflow: 'hidden' }}>
-            <div style={styles.sideHeader}>
-              <h2 style={styles.sideTitle}>Movimentação B3</h2>
-              <div className="segmented-tabs" role="tablist" aria-label="Tipo de movimentação">
-                {MOVER_TABS.map((mt) => (
-                  <button
-                    key={mt.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={moverTab === mt.key}
-                    className={`segmented-tab ${moverTab === mt.key ? 'active' : ''}`}
-                    onClick={() => setMoverTab(mt.key)}
-                  >
-                    {mt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              {loading ? (
-                <div style={{ padding: '0.9rem', display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-                  {[1, 2, 3, 4].map((i) => <div key={i} className="skeleton" style={{ height: 34 }} />)}
-                </div>
-              ) : activeMovers.length === 0 ? (
-                <div style={{ padding: '1.25rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  Sem dados disponíveis
-                </div>
-              ) : (
-                activeMovers.map((item) => {
-                  const valColor =
-                    moverTab === 'altas' || moverTab === 'dy'
-                      ? 'var(--positive)'
-                      : moverTab === 'baixas'
-                      ? 'var(--negative)'
-                      : 'var(--text-primary)';
-                  return (
-                    <div
-                      key={`${moverTab}-${item.symbol}`}
-                      role="button"
-                      tabIndex={0}
-                      className="ranking-row"
-                      style={{ padding: '0.56rem 0.95rem' }}
-                      onClick={() => navigate(`/acoes/${item.symbol}`)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          navigate(`/acoes/${item.symbol}`);
-                        }
-                      }}
-                    >
-                      <StockLogo src={item.logo} symbol={item.symbol} size={28} radius={7} />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.83rem', color: 'var(--text-primary)' }}>
-                          {item.symbol}
-                        </div>
-                        <div style={styles.tableSub}>{item.name}</div>
-                      </div>
-                      <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                        <div className="num" style={{ fontWeight: 700, fontSize: '0.82rem', color: valColor }}>
-                          {item.value}
-                        </div>
-                        {typeof item.price === 'number' && (
-                          <div className="num" style={{ fontSize: '0.69rem', color: 'var(--text-subtle)' }}>
-                            R$ {item.price.toFixed(2).replace('.', ',')}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          {/* Live USD <-> BRL PTAX Currency Converter (UOL Economia Cotações) */}
-          <CurrencyConverter ptax={macroMap.ptax_usd} />
-
+        <aside className="portal-sidebar" aria-label="Radar quantitativo, câmbio e favoritos">
           {/* Quant Radar Widget */}
           <div className="card" style={{ overflow: 'hidden' }}>
             <div style={styles.sideHeader}>
@@ -655,43 +675,56 @@ function Home() {
                   {loading ? 'Carregando oportunidades...' : 'Sem dados quantitativos disponíveis.'}
                 </div>
               ) : (
-                quantTop.map((q) => (
-                  <div
-                    key={q.symbol}
-                    role="button"
-                    tabIndex={0}
-                    className="ranking-row"
-                    style={{ padding: '0.6rem 0.95rem' }}
-                    onClick={() => navigate(`/acoes/${q.symbol}`)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        navigate(`/acoes/${q.symbol}`);
-                      }
-                    }}
-                  >
-                    <StockLogo src={q.logo} symbol={q.symbol} size={28} radius={7} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: '0.83rem', color: 'var(--text-primary)' }}>
-                        {q.symbol}
+                quantTop.map((q) => {
+                  const score = Math.round(q.score);
+                  return (
+                    <div
+                      key={q.symbol}
+                      role="button"
+                      tabIndex={0}
+                      className="ranking-row"
+                      style={{ padding: '0.65rem 0.95rem' }}
+                      onClick={() => navigate(`/acoes/${q.symbol}`)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          navigate(`/acoes/${q.symbol}`);
+                        }
+                      }}
+                    >
+                      <StockLogo src={q.logo} symbol={q.symbol} size={28} radius={7} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
+                          <span className="mono" style={{ fontWeight: 700, fontSize: '0.83rem', color: 'var(--text-primary)' }}>
+                            {q.symbol}
+                          </span>
+                          <span className="pill pill-pos num" style={{ fontSize: '0.69rem', padding: '0.12rem 0.48rem' }}>
+                            {score}/100
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: 4 }}>
+                          <div style={{ flex: 1, height: 4, borderRadius: 999, background: 'var(--border-subtle)', overflow: 'hidden' }}>
+                            <div style={{ width: `${Math.min(100, score)}%`, height: '100%', background: 'var(--positive)', borderRadius: 999 }} />
+                          </div>
+                          <span style={{ fontSize: '0.67rem', color: 'var(--text-subtle)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 96 }}>
+                            {q.sector}
+                          </span>
+                        </div>
                       </div>
-                      <div style={styles.tableSub}>{q.sector}</div>
                     </div>
-                    <span className="pill pill-pos num" style={{ fontSize: '0.72rem', padding: '0.18rem 0.52rem' }}>
-                      {Math.round(q.score)}/100
-                    </span>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
 
-          {/* Personal Watchlist Mini Card (only if user has favorites) */}
+          <CurrencyConverter ptax={macroMap.ptax_usd} />
+
           {watchlist.length > 0 && (
-            <div className="card" style={{ padding: '0.9rem 1rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.6rem' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 700, fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-                  <span style={{ color: 'var(--gold)', display: 'flex' }}><StarIcon size={13} filled /></span>
+            <div className="card" style={{ padding: '0.95rem 1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.65rem' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 700, fontSize: '0.84rem', color: 'var(--text-primary)' }}>
+                  <span style={{ color: 'var(--gold)', display: 'flex' }}><StarIcon size={14} filled /></span>
                   Seus Favoritos
                 </span>
                 {watchlist.length >= 2 && (
@@ -721,125 +754,28 @@ function Home() {
           )}
         </aside>
       </div>
+
+      {/* Market Rankings 2x2 Grid */}
+      <Rankings data={rankings} />
     </div>
   );
 }
 
 const styles = {
-  pageTitle: {
-    margin: 0,
-    fontFamily: 'var(--font-display)',
-    fontSize: 'clamp(1.45rem, 2.4vw, 1.9rem)',
-    fontWeight: 800,
-    letterSpacing: '-0.03em',
-    color: 'var(--text-primary)',
-    lineHeight: 1.16,
-  },
-  pageSub: {
-    margin: '0.22rem 0 0',
-    fontSize: '0.82rem',
-    color: 'var(--text-muted)',
-  },
-  searchIcon: {
-    paddingLeft: '0.65rem',
-    color: 'var(--text-subtle)',
-    display: 'flex',
-    pointerEvents: 'none',
-  },
-  searchInput: {
-    flex: 1,
-    padding: '0.45rem 0.6rem',
-    border: 'none',
-    background: 'transparent',
-    color: 'var(--text-primary)',
-    fontFamily: 'var(--font-sans)',
-    fontSize: '0.85rem',
-    outline: 'none',
-    minWidth: 0,
-  },
-  miniName: {
-    fontSize: '0.72rem',
-    color: 'var(--text-muted)',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    maxWidth: 190,
-  },
-  cellTop: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '0.35rem',
-  },
-  cellLabel: {
-    fontSize: '0.7rem',
-    fontWeight: 700,
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em',
-    color: 'var(--text-muted)',
-  },
-  sourceTag: {
-    fontSize: '0.62rem',
-    fontWeight: 700,
-    color: 'var(--text-subtle)',
-    background: 'var(--bg-surface-subtle)',
-    border: '1px solid var(--border-subtle)',
-    padding: '0.05rem 0.36rem',
-    borderRadius: 4,
-  },
-  cellVal: {
-    fontSize: '1.12rem',
-    fontWeight: 800,
-    color: 'var(--text-primary)',
-    letterSpacing: '-0.02em',
-  },
-  cellMeta: {
-    fontSize: '0.67rem',
-    color: 'var(--text-subtle)',
-  },
-  miniBreadth: {
-    flex: 1,
-    maxWidth: 92,
-    height: 5,
-    borderRadius: 999,
-    overflow: 'hidden',
-    display: 'flex',
-    background: 'var(--border-subtle)',
-  },
-  mainCardHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '0.75rem',
-    flexWrap: 'wrap',
-    borderBottom: '1px solid var(--border-subtle)',
-    paddingLeft: '0.35rem',
-  },
   tableSub: {
     fontSize: '0.7rem',
     color: 'var(--text-muted)',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-    maxWidth: 155,
-  },
-  miniChartBtn: {
-    appearance: 'none',
-    border: '1px solid var(--border-subtle)',
-    background: 'var(--bg-surface-subtle)',
-    color: 'var(--text-subtle)',
-    borderRadius: 5,
-    padding: '0.12rem 0.24rem',
-    display: 'inline-flex',
-    alignItems: 'center',
-    cursor: 'pointer',
+    maxWidth: 165,
   },
   sideHeader: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '0.5rem',
-    padding: '0.8rem 1rem',
+    padding: '0.82rem 1rem',
     borderBottom: '1px solid var(--border-subtle)',
     background: 'var(--bg-surface-subtle)',
     flexWrap: 'wrap',

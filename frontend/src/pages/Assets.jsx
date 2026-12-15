@@ -2,20 +2,13 @@ import React from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SearchIcon, StarIcon, RefreshIcon, XIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
+import PageHeader from '../components/ui/PageHeader';
+import { ErrorBanner } from '../components/ui/StateBlocks';
 import { useWatchlist } from '../hooks/useWatchlist';
 import { apiFetch } from '../api';
+import { fmtNum, fmtVol } from '../utils/format';
 
-function fmt(v, dec = 2, suffix = '') {
-  if (v === null || v === undefined || isNaN(v)) return '—';
-  return `${Number(v).toFixed(dec).replace('.', ',')}${suffix}`;
-}
-
-function fmtVol(v) {
-  if (!v) return '—';
-  if (v >= 1e6) return `${(v / 1e6).toFixed(2).replace('.', ',')} M`;
-  if (v >= 1e3) return `${(v / 1e3).toFixed(1).replace('.', ',')} K`;
-  return v.toLocaleString('pt-BR');
-}
+const fmt = fmtNum;
 
 function Assets() {
   const navigate = useNavigate();
@@ -77,18 +70,16 @@ function Assets() {
 
   return (
     <div>
-      <div style={styles.headerRow}>
-        <div>
-          <div className="page-eyebrow">B3 · Fundos Listados</div>
-          <h1 style={styles.title}>FIIs e ETFs</h1>
-          <p style={styles.subtitle}>
-            Cotações em tempo real combinadas com P/VP e Dividend Yield oficiais da CVM.
-          </p>
-        </div>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => loadAssets(assetType)}>
-          <RefreshIcon size={14} /> Atualizar
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="B3 · Fundos Listados"
+        title="FIIs e ETFs"
+        subtitle="Cotações em tempo real combinadas com P/VP e Dividend Yield oficiais da CVM."
+        actions={(
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => loadAssets(assetType)}>
+            <RefreshIcon size={14} /> Atualizar
+          </button>
+        )}
+      />
 
       {/* KPI Summary Strip */}
       {!loading && items.length > 0 && (
@@ -161,12 +152,10 @@ function Assets() {
         </div>
       </div>
 
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>Erro ao carregar ativos: {error}</span>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => loadAssets(assetType)}>Tentar novamente</button>
-        </div>
-      )}
+      <ErrorBanner
+        message={error ? `Erro ao carregar ativos: ${error}` : null}
+        onRetry={() => loadAssets(assetType)}
+      />
 
       <div className="card" style={{ overflow: 'hidden' }}>
         <div style={styles.meta}>
