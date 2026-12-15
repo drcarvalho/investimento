@@ -78,10 +78,13 @@ export default function AuthModal({ open, onClose, auth }) {
         className="card auth-modal-card"
         onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.4rem' }}>
-          <h2 id="auth-modal-title" style={{ margin: 0, fontSize: '1.15rem' }}>
-            {auth.authenticated ? 'Conta Conectada' : 'Entrar no Investimento Flash'}
-          </h2>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.55rem' }}>
+          <div>
+            <span className="page-eyebrow" style={{ marginBottom: '0.15rem' }}>Conta &amp; Sincronização</span>
+            <h2 id="auth-modal-title" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+              {auth.authenticated ? 'Conta Conectada' : 'Entrar no Investimento Flash'}
+            </h2>
+          </div>
           <button
             type="button"
             className="icon-btn"

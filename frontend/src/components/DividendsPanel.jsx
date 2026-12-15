@@ -66,7 +66,7 @@ function DividendsPanel({ symbol }) {
       <div className="card" style={{ padding: '1.35rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
           <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: '#10b981', display: 'flex' }}><BarChartIcon size={18} /></span>
+            <span style={{ color: 'var(--positive)', display: 'flex' }}><BarChartIcon size={18} /></span>
             Proventos Pagos por Ano ({symbol})
           </h3>
           {data.total12m != null && (
@@ -91,7 +91,7 @@ function DividendsPanel({ symbol }) {
                         width: '100%',
                         maxWidth: 46,
                         height: `${pct}%`,
-                        background: 'linear-gradient(180deg, #10b981, #059669)',
+                        background: 'var(--positive-bright)',
                         borderRadius: '6px 6px 0 0',
                       }}
                     />

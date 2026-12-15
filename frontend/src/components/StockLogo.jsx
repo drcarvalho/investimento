@@ -2,14 +2,14 @@ import React from 'react';
 import { safeHttpUrl } from '../utils/security';
 
 const BG_PALETTE = [
+  '#0f5132',
+  '#15803d',
+  '#0369a1',
+  '#b45309',
+  '#6d28d9',
+  '#9f1239',
+  '#44403c',
   '#0f766e',
-  '#059669',
-  '#7c3aed',
-  '#d97706',
-  '#0284c7',
-  '#db2777',
-  '#4f46e5',
-  '#0d9488',
 ];
 
 function colorForSymbol(symbol) {

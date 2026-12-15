@@ -108,7 +108,7 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
         </div>
         <div style={styles.resultBox}>
           <span style={styles.resLabel}>Dividendos reinvestidos</span>
-          <strong className="num" style={{ ...styles.resVal, color: '#10b981' }}>
+          <strong className="num" style={{ ...styles.resVal, color: 'var(--positive)' }}>
             +{fmtBrl(finalPoint.earnings)}
           </strong>
           <span style={styles.resSub}>Efeito bola de neve</span>
@@ -127,11 +127,11 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
         <div style={styles.chartHeader}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', fontSize: '0.76rem' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600, color: 'var(--text-secondary)' }}>
-              <span style={{ width: 10, height: 10, borderRadius: 2, background: '#0f766e' }} />
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: 'var(--brand)' }} />
               Aportado
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600, color: 'var(--text-secondary)' }}>
-              <span style={{ width: 10, height: 10, borderRadius: 2, background: '#10b981' }} />
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: 'var(--positive-bright)' }} />
               Dividendos Reinvestidos
             </span>
           </div>
@@ -183,8 +183,8 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
                       transition: 'opacity 0.15s ease',
                     }}
                   >
-                    <div style={{ height: `${earnPct}%`, background: '#10b981' }} />
-                    <div style={{ height: `${contribPct}%`, background: '#0f766e' }} />
+                    <div style={{ height: `${earnPct}%`, background: 'var(--positive-bright)' }} />
+                    <div style={{ height: `${contribPct}%`, background: 'var(--brand)' }} />
                   </div>
                 </div>
                 {(yearsClamped <= 15 || pt.year === 1 || pt.year === yearsClamped || pt.year % 5 === 0) && (

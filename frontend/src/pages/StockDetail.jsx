@@ -47,7 +47,7 @@ function RadialScore({ score, color }) {
           cy="46"
           r={radius}
           fill="none"
-          stroke={color || '#0f766e'}
+          stroke={color || 'var(--brand)'}
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -114,7 +114,7 @@ function FairPriceBox({ title, formula, fairPrice, currentPrice, upside }) {
               <span className="num">R$ {fmtNum(currentPrice)}</span>
             </div>
             <div style={styles.miniTrack}>
-              <div style={{ width: `${currentBar}%`, height: '100%', background: '#64748b', borderRadius: 4 }} />
+              <div style={{ width: `${currentBar}%`, height: '100%', background: 'var(--text-subtle)', borderRadius: 4 }} />
             </div>
           </div>
           <div>
@@ -127,7 +127,7 @@ function FairPriceBox({ title, formula, fairPrice, currentPrice, upside }) {
                 style={{
                   width: `${fairBar}%`,
                   height: '100%',
-                  background: isDiscount ? '#10b981' : '#f43f5e',
+                  background: isDiscount ? 'var(--positive-bright)' : 'var(--negative-bright)',
                   borderRadius: 4,
                 }}
               />
@@ -141,14 +141,14 @@ function FairPriceBox({ title, formula, fairPrice, currentPrice, upside }) {
 
 function FinancialBars({ fin }) {
   const perfItems = [
-    { label: 'Receita Total', value: fin.totalRevenue, color: '#0f766e' },
-    { label: 'EBITDA', value: fin.ebitda, color: '#0284c7' },
-    { label: 'Fluxo de Caixa Livre', value: fin.freeCashflow, color: '#10b981' },
+    { label: 'Receita Total', value: fin.totalRevenue, color: 'var(--brand)' },
+    { label: 'EBITDA', value: fin.ebitda, color: 'var(--info)' },
+    { label: 'Fluxo de Caixa Livre', value: fin.freeCashflow, color: 'var(--positive-bright)' },
   ].filter((x) => typeof x.value === 'number' && x.value !== 0);
 
   const debtItems = [
-    { label: 'Caixa Total', value: fin.totalCash, color: '#10b981' },
-    { label: 'Dívida Total', value: fin.totalDebt, color: '#f43f5e' },
+    { label: 'Caixa Total', value: fin.totalCash, color: 'var(--positive-bright)' },
+    { label: 'Dívida Total', value: fin.totalDebt, color: 'var(--negative-bright)' },
   ].filter((x) => typeof x.value === 'number' && x.value !== 0);
 
   const maxPerf = Math.max(...perfItems.map((i) => Math.abs(i.value)), 1);
@@ -421,14 +421,14 @@ function StockDetail() {
             className="btn btn-ghost"
             onClick={() => toggle(stock.symbol)}
             aria-pressed={starred}
-            style={starred ? { borderColor: '#f59e0b', color: '#f59e0b' } : undefined}
+            style={starred ? { borderColor: 'var(--gold)', color: 'var(--gold)' } : undefined}
           >
             <StarIcon size={15} filled={starred} />
             {starred ? 'Favoritado' : 'Favoritar'}
           </button>
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-secondary"
             onClick={() => setQuickPortfolioOpen((v) => !v)}
             aria-expanded={quickPortfolioOpen}
           >
@@ -710,7 +710,7 @@ function StockDetail() {
           <section style={styles.section}>
             <div className="section-heading">
               <h2 className="section-title">
-                <span style={{ color: '#0f766e', display: 'flex' }}><BarChartIcon size={18} /></span>
+                <span style={{ color: 'var(--brand)', display: 'flex' }}><BarChartIcon size={18} /></span>
                 Indicadores de Valuation
               </h2>
               <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
@@ -730,7 +730,7 @@ function StockDetail() {
           <section style={styles.section}>
             <div className="section-heading">
               <h2 className="section-title">
-                <span style={{ color: '#10b981', display: 'flex' }}><TrendingUpIcon size={18} /></span>
+                <span style={{ color: 'var(--positive)', display: 'flex' }}><TrendingUpIcon size={18} /></span>
                 Rentabilidade e Eficiência
               </h2>
             </div>
@@ -749,7 +749,7 @@ function StockDetail() {
           <section style={styles.section}>
             <div className="section-heading">
               <h2 className="section-title">
-                <span style={{ color: '#f59e0b', display: 'flex' }}><BuildingIcon size={18} /></span>
+                <span style={{ color: 'var(--warning)', display: 'flex' }}><BuildingIcon size={18} /></span>
                 Endividamento e Negociação
               </h2>
             </div>

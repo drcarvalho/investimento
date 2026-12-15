@@ -1,6 +1,6 @@
 import React from 'react';
 
-const PALETTE = ['#0f766e', '#10b981', '#f59e0b', '#ec4899'];
+const PALETTE = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-3)', 'var(--chart-5)'];
 
 const AXES = [
   {

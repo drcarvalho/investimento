@@ -20,10 +20,10 @@ function humanSource(src) {
 }
 
 function scoreColor(score) {
-  if (score >= 76) return '#10b981';
-  if (score >= 62) return '#0284c7';
-  if (score >= 45) return '#f59e0b';
-  return '#f43f5e';
+  if (score >= 76) return 'var(--positive)';
+  if (score >= 62) return 'var(--info)';
+  if (score >= 45) return 'var(--warning)';
+  return 'var(--negative)';
 }
 
 function Intelligence() {
@@ -317,11 +317,11 @@ function Intelligence() {
                       {/* 5 Transparent Pillar Bars */}
                       <div style={styles.pillarsGrid}>
                         {[
-                          { label: 'Valuation', val: item.breakdown.valuation, max: 25, color: '#0f766e' },
-                          { label: 'Rentabilidade', val: item.breakdown.profitability, max: 25, color: '#10b981' },
-                          { label: 'Dividendos', val: item.breakdown.dividend, max: 20, color: '#059669' },
-                          { label: 'Saúde / Dívida', val: item.breakdown.debt, max: 15, color: '#f59e0b' },
-                          { label: 'Crescimento', val: item.breakdown.growth, max: 15, color: '#475569' },
+                          { label: 'Valuation', val: item.breakdown.valuation, max: 25, color: 'var(--brand)' },
+                          { label: 'Rentabilidade', val: item.breakdown.profitability, max: 25, color: 'var(--positive-bright)' },
+                          { label: 'Dividendos', val: item.breakdown.dividend, max: 20, color: 'var(--positive)' },
+                          { label: 'Saúde / Dívida', val: item.breakdown.debt, max: 15, color: 'var(--warning)' },
+                          { label: 'Crescimento', val: item.breakdown.growth, max: 15, color: 'var(--info)' },
                         ].map((p) => (
                           <div key={p.label}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 3 }}>

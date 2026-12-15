@@ -49,21 +49,21 @@ function ScenarioBar({ bear, base, bull, label }) {
           width: `${Math.abs(bullPos - bearPos)}%`,
           top: 2, bottom: 2,
           borderRadius: 8,
-          background: 'linear-gradient(90deg, #f43f5e 0%, #f59e0b 40%, #10b981 100%)',
+          background: 'linear-gradient(90deg, var(--negative) 0%, var(--warning) 40%, var(--positive) 100%)',
           opacity: 0.75,
         }} />
         {/* Base marker */}
         <div style={{
           position: 'absolute', left: `calc(${basePos}% - 5px)`, top: 2, bottom: 2,
           width: 10, borderRadius: 5,
-          background: '#0f766e', border: '2px solid var(--bg-surface)',
+          background: 'var(--brand)', border: '2px solid var(--bg-surface)',
           zIndex: 3,
         }} />
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', marginTop: 2 }}>
-        <span style={{ color: '#f43f5e' }}>Pessimista</span>
-        <span style={{ color: '#0f766e', fontWeight: 700 }}>Base: {base >= 0 ? '+' : ''}{fmt(base, 1)}%</span>
-        <span style={{ color: '#10b981' }}>Otimista</span>
+        <span style={{ color: 'var(--negative)' }}>Pessimista</span>
+        <span style={{ color: 'var(--brand)', fontWeight: 700 }}>Base: {base >= 0 ? '+' : ''}{fmt(base, 1)}%</span>
+        <span style={{ color: 'var(--positive)' }}>Otimista</span>
       </div>
     </div>
   );
@@ -198,9 +198,9 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
       {/* Scenario summary cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginBottom: '0.9rem' }}>
         {[
-          { key: 'bear', title: 'Pessimista (Bear)', color: '#f43f5e' },
-          { key: 'base', title: 'Base (Neutro)', color: '#0f766e' },
-          { key: 'bull', title: 'Otimista (Bull)', color: '#10b981' },
+          { key: 'bear', title: 'Pessimista (Bear)', color: 'var(--negative)' },
+          { key: 'base', title: 'Base (Neutro)', color: 'var(--brand)' },
+          { key: 'bull', title: 'Otimista (Bull)', color: 'var(--positive)' },
         ].map(({ key, title, color }) => {
           const item = sim.scenarios[key];
           return (
@@ -416,16 +416,16 @@ function Projecoes() {
                       />
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.3rem', marginTop: '0.45rem' }}>
                         <div style={{ textAlign: 'center' }}>
-                          <div style={{ fontSize: '0.62rem', color: '#f43f5e', fontWeight: 700, textTransform: 'uppercase' }}>Pess.</div>
-                          <div className="num" style={{ fontSize: '0.82rem', fontWeight: 800, color: '#f43f5e' }}>R$ {fmt(s.bear.price)}</div>
+                          <div style={{ fontSize: '0.62rem', color: 'var(--negative)', fontWeight: 700, textTransform: 'uppercase' }}>Pess.</div>
+                          <div className="num" style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--negative)' }}>R$ {fmt(s.bear.price)}</div>
                         </div>
                         <div style={{ textAlign: 'center' }}>
-                          <div style={{ fontSize: '0.62rem', color: '#0f766e', fontWeight: 700, textTransform: 'uppercase' }}>Base</div>
-                          <div className="num" style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0f766e' }}>R$ {fmt(s.base.price)}</div>
+                          <div style={{ fontSize: '0.62rem', color: 'var(--brand)', fontWeight: 700, textTransform: 'uppercase' }}>Base</div>
+                          <div className="num" style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--brand)' }}>R$ {fmt(s.base.price)}</div>
                         </div>
                         <div style={{ textAlign: 'center' }}>
-                          <div style={{ fontSize: '0.62rem', color: '#10b981', fontWeight: 700, textTransform: 'uppercase' }}>Otim.</div>
-                          <div className="num" style={{ fontSize: '0.82rem', fontWeight: 800, color: '#10b981' }}>R$ {fmt(s.bull.price)}</div>
+                          <div style={{ fontSize: '0.62rem', color: 'var(--positive)', fontWeight: 700, textTransform: 'uppercase' }}>Otim.</div>
+                          <div className="num" style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--positive)' }}>R$ {fmt(s.bull.price)}</div>
                         </div>
                       </div>
                     </div>
@@ -471,9 +471,9 @@ function Projecoes() {
         <div className="card" style={{ padding: '1rem 1.2rem', marginTop: '1.2rem', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
           <strong>📖 Como interpretar as projeções:</strong>
           <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem' }}>
-            <li><span style={{ color: '#10b981' }}>Cenário otimista</span>: supõe que o preço converge ao valor justo (Graham/Bazin), com crescimento forte e dividendos reinvestidos.</li>
-            <li><span style={{ color: '#0f766e' }}>Cenário base</span>: convergência parcial ao valor justo, apenas crescimento orgânico e dividendos normais.</li>
-            <li><span style={{ color: '#f43f5e' }}>Cenário pessimista</span>: sem recuperação de valor, com impacto de risco de endividamento e ambiente macroeconômico adverso.</li>
+            <li><span style={{ color: 'var(--positive)' }}>Cenário otimista</span>: supõe que o preço converge ao valor justo (Graham/Bazin), com crescimento forte e dividendos reinvestidos.</li>
+            <li><span style={{ color: 'var(--brand)' }}>Cenário base</span>: convergência parcial ao valor justo, apenas crescimento orgânico e dividendos normais.</li>
+            <li><span style={{ color: 'var(--negative)' }}>Cenário pessimista</span>: sem recuperação de valor, com impacto de risco de endividamento e ambiente macroeconômico adverso.</li>
             <li>As projeções <strong>não</strong> consideram eventos extraordinários (M&A, regulação, crises globais, mudanças na Selic).</li>
           </ul>
         </div>
@@ -491,7 +491,7 @@ const styles = {
     marginBottom: '1.1rem',
     fontSize: '0.8rem',
     color: 'var(--text-secondary)',
-    borderLeft: '3.5px solid #f43f5e',
+    borderLeft: '3.5px solid var(--negative)',
     background: 'var(--bg-surface-subtle)',
   },
   cardTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.9rem' },

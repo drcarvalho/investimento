@@ -48,11 +48,11 @@ const PRIMARY_NAV_ITEMS = [
 ];
 
 const MORE_NAV_ITEMS = [
-  { path: '/agenda-dividendos', label: 'Agenda de Dividendos', desc: 'Pagamentos e JCP recentes na B3' },
-  { path: '/recomendacoes', label: 'Destaques Diários', desc: 'Seleção quantitativa e histórico' },
-  { path: '/projecoes', label: 'Projeções', desc: 'Cenários de preço em 3M, 6M e 1A' },
-  { path: '/estudos', label: 'Caderno de Teses', desc: 'Anotações e listas salvas' },
-  { path: '/sobre', label: 'Metodologia', desc: 'Critérios de cálculo e fontes' },
+  { path: '/agenda-dividendos', label: 'Agenda de Dividendos', desc: 'Pagamentos e JCP recentes na B3', icon: <CalendarIcon size={15} /> },
+  { path: '/recomendacoes', label: 'Destaques Diários', desc: 'Seleção quantitativa e histórico', icon: <TrendingUpIcon size={15} /> },
+  { path: '/projecoes', label: 'Projeções', desc: 'Cenários de preço em 3M, 6M e 1A', icon: <TrendingUpIcon size={15} /> },
+  { path: '/estudos', label: 'Caderno de Teses', desc: 'Anotações e listas salvas', icon: <BookOpenIcon size={15} /> },
+  { path: '/sobre', label: 'Metodologia', desc: 'Critérios de cálculo e fontes', icon: <ShieldCheckIcon size={15} /> },
 ];
 
 const MOBILE_SECONDARY_ITEMS = [
@@ -142,7 +142,9 @@ function ScrollToTopButton() {
       aria-label="Voltar ao topo"
       title="Voltar ao topo"
     >
-      ↑
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m18 15-6-6-6 6" />
+      </svg>
     </button>
   );
 }
@@ -210,7 +212,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
                 <TrendingUpIcon size={17} />
               </span>
               <span>
-                Investimento <span style={{ color: 'var(--positive)' }}>Flash</span>
+                Investimento <span style={{ color: 'var(--brand)' }}>Flash</span>
               </span>
             </Link>
 
@@ -255,8 +257,13 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
                           className={`nav-dropdown-item ${active ? 'active' : ''}`}
                           aria-current={active ? 'page' : undefined}
                         >
-                          <span className="nav-dropdown-title">{item.label}</span>
-                          <span className="nav-dropdown-desc">{item.desc}</span>
+                          <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                            <span className="mobile-sheet-icon" style={{ width: 28, height: 28 }}>{item.icon}</span>
+                            <span>
+                              <span className="nav-dropdown-title" style={{ display: 'block' }}>{item.label}</span>
+                              <span className="nav-dropdown-desc" style={{ display: 'block' }}>{item.desc}</span>
+                            </span>
+                          </span>
                         </Link>
                       );
                     })}
@@ -289,7 +296,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
                 title={`Comparar seus ${watchlist.length} favoritos`}
                 aria-label={`Comparar seus ${watchlist.length} favoritos`}
               >
-                <span style={{ color: '#fbbf24', display: 'flex' }}>
+                <span style={{ color: 'var(--gold)', display: 'flex' }}>
                   <StarIcon size={14} filled />
                 </span>
                 <span className="num">{watchlist.length}</span>
@@ -395,7 +402,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
                     navigate(`/comparar?tickers=${watchlist.slice(0, 4).join(',')}`);
                   }}
                 >
-                  <span style={{ color: '#fbbf24', display: 'inline-flex' }}>
+                  <span style={{ color: 'var(--gold)', display: 'inline-flex' }}>
                     <StarIcon size={14} filled />
                   </span>
                   <span>Favoritos ({watchlist.length})</span>
@@ -597,7 +604,7 @@ function App() {
   React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#121210' : '#f9f7f2');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#10100e' : '#f7f5ef');
     try {
       localStorage.setItem('investanalytics_theme', theme);
     } catch {}

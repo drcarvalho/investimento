@@ -89,7 +89,7 @@ function WatchlistsManager({ navigate }) {
     <section style={{ marginBottom: '1.75rem' }}>
       <div className="section-heading" style={{ flexWrap: 'wrap' }}>
         <h2 className="section-title">
-          <span style={{ color: '#f59e0b', display: 'flex' }}><StarIcon size={18} filled /></span>
+          <span style={{ color: 'var(--gold)', display: 'flex' }}><StarIcon size={18} filled /></span>
           Listas de Acompanhamento
         </h2>
         <form onSubmit={createList} style={{ display: 'flex', gap: '0.45rem', flex: '1 1 260px', maxWidth: 360 }}>
@@ -425,7 +425,7 @@ function Studies() {
                     <span className="num">{doneChecks}/{totalChecks} ({checkPct}%)</span>
                   </div>
                   <div style={styles.track}>
-                    <div style={{ width: `${checkPct}%`, height: '100%', background: '#10b981', borderRadius: 999 }} />
+                    <div style={{ width: `${checkPct}%`, height: '100%', background: 'var(--positive-bright)', borderRadius: 999 }} />
                   </div>
                 </div>
 

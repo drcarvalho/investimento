@@ -84,8 +84,8 @@ export default function HomeMarketTable({
 
               <button
                 type="button"
-                className="btn btn-ghost desktop-only-inline"
-                style={{ padding: '0.32rem 0.72rem', fontSize: '0.76rem', marginRight: '0.9rem' }}
+                className="btn btn-secondary btn-sm desktop-only-inline"
+                style={{ marginRight: '0.9rem' }}
                 onClick={() => navigate(marketTab === 'fiis' || marketTab === 'etfs' ? '/ativos' : '/acoes')}
               >
                 {marketTab === 'fiis'
@@ -223,7 +223,7 @@ export default function HomeMarketTable({
                                       minWidth: 28,
                                       minHeight: 26,
                                       ...(isSpotlight
-                                        ? { background: 'var(--brand)', borderColor: 'var(--brand)', color: '#ffffff' }
+                                        ? { background: 'var(--brand)', borderColor: 'var(--brand)', color: 'var(--brand-ink)' }
                                         : null),
                                     }}
                                   >
@@ -466,7 +466,7 @@ export default function HomeMarketTable({
                                             ? {
                                                 background: 'var(--brand)',
                                                 borderColor: 'var(--brand)',
-                                                color: '#ffffff',
+                                                color: 'var(--brand-ink)',
                                               }
                                             : null),
                                         }}

@@ -68,7 +68,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
   const lastPrice = points[points.length - 1]?.close ?? 0;
   const periodChange = firstPrice > 0 ? ((lastPrice - firstPrice) / firstPrice) * 100 : 0;
   const isUp = periodChange >= 0;
-  const strokeColor = isUp ? '#10b981' : '#f43f5e';
+  const strokeColor = isUp ? 'var(--positive-bright)' : 'var(--negative-bright)';
 
   const W = 760;
   const H = compact ? 215 : 275;
@@ -332,8 +332,8 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                 const barColor =
                   activeMode === 'candles'
                     ? barUp
-                      ? '#10b981'
-                      : '#f43f5e'
+                      ? 'var(--positive-bright)'
+                      : 'var(--negative-bright)'
                     : idx === hoverIdx
                     ? strokeColor
                     : 'var(--text-subtle)';
@@ -375,7 +375,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
               <g>
                 {coords.map((c, idx) => {
                   const bullish = typeof c.open === 'number' ? c.close >= c.open : true;
-                  const cColor = bullish ? '#10b981' : '#f43f5e';
+                  const cColor = bullish ? 'var(--positive-bright)' : 'var(--negative-bright)';
                   const bodyTop = Math.min(c.openY, c.y);
                   const bodyH = Math.max(1.5, Math.abs(c.y - c.openY));
                   return (
@@ -413,7 +413,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
               <path
                 d={smaPath}
                 fill="none"
-                stroke="#f59e0b"
+                stroke="var(--gold)"
                 strokeWidth="1.75"
                 strokeDasharray="4 2"
                 strokeLinejoin="round"
@@ -443,10 +443,17 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                 <circle
                   cx={activePoint.x}
                   cy={activePoint.y}
-                  r="5"
+                  r="9"
+                  fill={strokeColor}
+                  opacity="0.18"
+                />
+                <circle
+                  cx={activePoint.x}
+                  cy={activePoint.y}
+                  r="4.5"
                   fill={strokeColor}
                   stroke="var(--bg-surface)"
-                  strokeWidth="2.2"
+                  strokeWidth="2"
                 />
                 <rect
                   x={tipX}
@@ -454,15 +461,15 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                   width={tipW}
                   height={tipH}
                   rx="8"
-                  fill="#0f172a"
-                  stroke="rgba(255,255,255,0.16)"
+                  fill="var(--bg-tooltip)"
+                  stroke="var(--border-strong)"
                 />
                 <text
                   x={tipX + 10}
                   y={tipY + 17}
                   fontSize="11.5"
                   fontWeight="700"
-                  fill="#ffffff"
+                  fill="var(--text-on-tooltip)"
                   fontFamily="var(--font-mono)"
                 >
                   R$ {fmtBr(activePoint.close)}
@@ -474,7 +481,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                     textAnchor="end"
                     fontSize="10.5"
                     fontWeight="700"
-                    fill={activeDelta >= 0 ? '#34d399' : '#fb7185'}
+                    fill={activeDelta >= 0 ? 'var(--positive-bright)' : 'var(--negative-bright)'}
                     fontFamily="var(--font-mono)"
                   >
                     {activeDelta >= 0 ? '+' : ''}
@@ -485,7 +492,8 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                   x={tipX + 10}
                   y={tipY + 34}
                   fontSize="10"
-                  fill="#94a3b8"
+                  fill="var(--text-on-tooltip)"
+                  opacity="0.72"
                   fontFamily="var(--font-mono)"
                 >
                   {formatDateBr(activePoint.date)}
@@ -495,7 +503,8 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                     x={tipX + 10}
                     y={tipY + 49}
                     fontSize="9.5"
-                    fill="#94a3b8"
+                    fill="var(--text-on-tooltip)"
+                    opacity="0.72"
                     fontFamily="var(--font-mono)"
                   >
                     Vol: {fmtVol(activePoint.volume)}

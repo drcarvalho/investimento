@@ -320,6 +320,7 @@ function Home() {
       {/* Editorial Minimalist Header */}
       <div className="portal-topbar editorial-topbar">
         <div>
+          <span className="page-eyebrow">B3 · Painel de Mercado</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
             <h1 style={styles.pageTitle}>Mercado Brasileiro</h1>
             <span
@@ -346,8 +347,7 @@ function Home() {
         <div className="home-topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
             type="button"
-            className="btn btn-ghost"
-            style={{ padding: '0.45rem 0.75rem', fontSize: '0.78rem', gap: '0.4rem' }}
+            className="btn btn-secondary btn-sm"
             onClick={() => navigate('/carteira')}
           >
             <WalletIcon size={14} />
@@ -355,8 +355,7 @@ function Home() {
           </button>
           <button
             type="button"
-            className="btn btn-ghost"
-            style={{ padding: '0.45rem 0.75rem', fontSize: '0.78rem', gap: '0.4rem' }}
+            className="btn btn-ghost btn-sm"
             onClick={() => fetchAll(true)}
             disabled={refreshing}
             title={lastUpdate ? `Última atualização às ${lastUpdate}` : 'Atualizar cotações'}
@@ -522,8 +521,7 @@ function Home() {
                 )}
                 <button
                   type="button"
-                  className="btn btn-ghost"
-                  style={{ padding: '0.3rem 0.68rem', fontSize: '0.75rem' }}
+                  className="btn btn-secondary btn-sm"
                   onClick={() => navigate(`/acoes/${spotlightSymbol}`)}
                 >
                   Análise {spotlightSymbol} →
@@ -710,7 +708,7 @@ function Home() {
             <div className="card" style={{ padding: '0.9rem 1rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.6rem' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 700, fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-                  <span style={{ color: '#f59e0b', display: 'flex' }}><StarIcon size={13} filled /></span>
+                  <span style={{ color: 'var(--gold)', display: 'flex' }}><StarIcon size={13} filled /></span>
                   Seus Favoritos
                 </span>
                 {watchlist.length >= 2 && (
@@ -747,11 +745,12 @@ function Home() {
 const styles = {
   pageTitle: {
     margin: 0,
-    fontSize: 'clamp(1.25rem, 2.2vw, 1.55rem)',
-    fontWeight: 800,
-    letterSpacing: '-0.03em',
+    fontFamily: 'var(--font-display)',
+    fontSize: 'clamp(1.45rem, 2.4vw, 1.85rem)',
+    fontWeight: 600,
+    letterSpacing: '-0.025em',
     color: 'var(--text-primary)',
-    lineHeight: 1.2,
+    lineHeight: 1.18,
   },
   pageSub: {
     margin: '0.22rem 0 0',
@@ -857,8 +856,9 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '0.5rem',
-    padding: '0.78rem 0.95rem',
+    padding: '0.8rem 1rem',
     borderBottom: '1px solid var(--border-subtle)',
+    background: 'var(--bg-surface-subtle)',
     flexWrap: 'wrap',
   },
   sideTitle: {

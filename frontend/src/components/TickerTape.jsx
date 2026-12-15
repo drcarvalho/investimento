@@ -2,6 +2,23 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api';
 
+function PauseIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+      <rect x="2" y="1.5" width="2.8" height="9" rx="0.8" />
+      <rect x="7.2" y="1.5" width="2.8" height="9" rx="0.8" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+      <path d="M2.5 1.8a.6.6 0 0 1 .9-.52l6.8 4.2a.6.6 0 0 1 0 1.04l-6.8 4.2a.6.6 0 0 1-.9-.52V1.8Z" />
+    </svg>
+  );
+}
+
 function TickerTape() {
   const navigate = useNavigate();
   const [items, setItems] = React.useState([]);
@@ -59,7 +76,6 @@ function TickerTape() {
 
   if (items.length === 0) return null;
 
-  // Duplicate list for seamless infinite CSS marquee (-50% loop)
   const trackItems = [...items, ...items];
 
   return (
@@ -73,8 +89,8 @@ function TickerTape() {
         aria-pressed={paused}
       >
         <span className="live-dot" style={{ width: 6, height: 6, opacity: paused ? 0.35 : 1 }} />
-        <span className="mono" style={{ fontSize: '0.67rem', fontWeight: 700 }}>
-          {paused ? '▶' : '⏸'}
+        <span style={{ display: 'inline-flex', alignItems: 'center', color: 'var(--text-secondary)' }}>
+          {paused ? <PlayIcon /> : <PauseIcon />}
         </span>
       </button>
 

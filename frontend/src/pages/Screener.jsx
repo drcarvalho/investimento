@@ -290,7 +290,7 @@ function Screener() {
           <StarIcon size={13} filled={activePreset === 'favoritos'} /> Favoritos
         </button>
         {hasFilters && (
-          <button onClick={clearFilters} className="btn btn-ghost" style={{ padding: '0.32rem 0.7rem', fontSize: '0.76rem', color: 'var(--negative)' }}>
+          <button onClick={clearFilters} className="btn btn-danger-soft btn-sm">
             <XIcon size={13} /> Limpar
           </button>
         )}
@@ -626,7 +626,7 @@ function Screener() {
             <ScaleIcon size={14} /> Comparar agora
           </button>
           <button
-            style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', display: 'flex' }}
+            style={{ background: 'none', border: 'none', color: 'var(--text-on-tooltip)', opacity: 0.72, cursor: 'pointer', display: 'flex' }}
             onClick={() => setSelected([])}
             title="Limpar seleção"
             aria-label="Limpar ativos selecionados para comparação"

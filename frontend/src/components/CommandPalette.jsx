@@ -288,7 +288,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                           onClick={() => executeItem(flatItems[idx])}
                         >
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
-                            <span style={{ color: '#f59e0b', display: 'flex' }}><StarIcon size={14} filled /></span>
+                            <span style={{ color: 'var(--gold)', display: 'flex' }}><StarIcon size={14} filled /></span>
                             <strong className="mono">{sym}</strong>
                           </span>
                           <span style={{ fontSize: '0.74rem', color: 'var(--text-subtle)' }}>Favorito</span>

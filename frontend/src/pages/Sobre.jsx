@@ -46,7 +46,7 @@ function Sobre() {
       <div style={styles.twoCol}>
         <div className="card" style={{ padding: '1.35rem' }}>
           <h2 className="section-title" style={{ fontSize: '1rem', marginBottom: '0.65rem' }}>
-            <span style={{ color: '#0f766e', display: 'flex' }}><CalculatorIcon size={18} /></span>
+            <span style={{ color: 'var(--brand)', display: 'flex' }}><CalculatorIcon size={18} /></span>
             Fórmulas de Preço Justo
           </h2>
           <div style={styles.formulaBlock}>
@@ -67,7 +67,7 @@ function Sobre() {
 
         <div className="card" style={{ padding: '1.35rem' }}>
           <h2 className="section-title" style={{ fontSize: '1rem', marginBottom: '0.65rem' }}>
-            <span style={{ color: '#10b981', display: 'flex' }}><ShieldCheckIcon size={18} /></span>
+            <span style={{ color: 'var(--positive)', display: 'flex' }}><ShieldCheckIcon size={18} /></span>
             Modelos de Pontuação (0–100)
           </h2>
           <p style={styles.bodyText}>

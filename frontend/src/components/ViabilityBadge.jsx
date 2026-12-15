@@ -1,11 +1,11 @@
 import React from 'react';
 
 const STATUS_MAP = {
-  azulim: { cls: 'viab-azulim', dot: '#0f6b3e' },
-  viavel: { cls: 'viab-viavel', dot: '#0369a1' },
-  atencao: { cls: 'viab-atencao', dot: '#b45309' },
-  risco: { cls: 'viab-risco', dot: '#b42318' },
-  sem_dados: { cls: 'viab-neutral', dot: '#78716c' },
+  azulim: { cls: 'viab-azulim', dot: 'var(--positive)' },
+  viavel: { cls: 'viab-viavel', dot: 'var(--info)' },
+  atencao: { cls: 'viab-atencao', dot: 'var(--warning)' },
+  risco: { cls: 'viab-risco', dot: 'var(--negative)' },
+  sem_dados: { cls: 'viab-neutral', dot: 'var(--text-subtle)' },
 };
 
 export function getViabilityColor(status) {

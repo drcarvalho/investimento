@@ -10,10 +10,10 @@ function fmt(v, dec = 2, suffix = '') {
 }
 
 function scoreColor(score) {
-  if (score >= 76) return '#10b981';
-  if (score >= 62) return '#0284c7';
-  if (score >= 45) return '#f59e0b';
-  return '#f43f5e';
+  if (score >= 76) return 'var(--positive)';
+  if (score >= 62) return 'var(--info)';
+  if (score >= 45) return 'var(--warning)';
+  return 'var(--negative)';
 }
 
 function classLabel(score) {
@@ -264,18 +264,18 @@ function Recomendacoes() {
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.2rem', textAlign: 'center', fontSize: '0.68rem' }}>
                             <div>
-                              <span style={{ color: '#f43f5e', fontWeight: 700 }}>Pessimista</span>
-                              <div className="num" style={{ color: '#f43f5e', fontWeight: 800 }}>{s.bear.returnPct >= 0 ? '+' : ''}{fmt(s.bear.returnPct, 1)}%</div>
+                              <span style={{ color: 'var(--negative)', fontWeight: 700 }}>Pessimista</span>
+                              <div className="num" style={{ color: 'var(--negative)', fontWeight: 800 }}>{s.bear.returnPct >= 0 ? '+' : ''}{fmt(s.bear.returnPct, 1)}%</div>
                               <div className="num" style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>R$ {fmt(s.bear.price)}</div>
                             </div>
                             <div>
-                              <span style={{ color: '#0f766e', fontWeight: 700 }}>Base</span>
-                              <div className="num" style={{ color: '#0f766e', fontWeight: 800 }}>{s.base.returnPct >= 0 ? '+' : ''}{fmt(s.base.returnPct, 1)}%</div>
+                              <span style={{ color: 'var(--brand)', fontWeight: 700 }}>Base</span>
+                              <div className="num" style={{ color: 'var(--brand)', fontWeight: 800 }}>{s.base.returnPct >= 0 ? '+' : ''}{fmt(s.base.returnPct, 1)}%</div>
                               <div className="num" style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>R$ {fmt(s.base.price)}</div>
                             </div>
                             <div>
-                              <span style={{ color: '#10b981', fontWeight: 700 }}>Otimista</span>
-                              <div className="num" style={{ color: '#10b981', fontWeight: 800 }}>{s.bull.returnPct >= 0 ? '+' : ''}{fmt(s.bull.returnPct, 1)}%</div>
+                              <span style={{ color: 'var(--positive)', fontWeight: 700 }}>Otimista</span>
+                              <div className="num" style={{ color: 'var(--positive)', fontWeight: 800 }}>{s.bull.returnPct >= 0 ? '+' : ''}{fmt(s.bull.returnPct, 1)}%</div>
                               <div className="num" style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>R$ {fmt(s.bull.price)}</div>
                             </div>
                           </div>
@@ -347,7 +347,7 @@ const styles = {
     marginBottom: '1.1rem',
     fontSize: '0.8rem',
     color: 'var(--text-secondary)',
-    borderLeft: '3.5px solid var(--warning, #f59e0b)',
+    borderLeft: '3.5px solid var(--warning)',
     background: 'var(--bg-surface-subtle)',
   },
   cardTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.85rem' },
