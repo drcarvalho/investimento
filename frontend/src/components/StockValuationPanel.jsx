@@ -5,16 +5,16 @@ import { fmtNum } from '../utils/format';
 
 function RadialScore({ score, color }) {
   const val = score ?? 0;
-  const r = 34;
+  const r = 36;
   const c = 2 * Math.PI * r;
   const offset = c - (val / 100) * c;
   return (
-    <div style={{ position: 'relative', width: 84, height: 84, flexShrink: 0 }}>
-      <svg width="84" height="84" viewBox="0 0 84 84">
-        <circle cx="42" cy="42" r={r} fill="none" stroke="var(--border-subtle)" strokeWidth="7" />
+    <div style={{ position: 'relative', width: 88, height: 88, flexShrink: 0 }}>
+      <svg width="88" height="88" viewBox="0 0 88 88">
+        <circle cx="44" cy="44" r={r} fill="none" stroke="var(--border-subtle)" strokeWidth="7" />
         <circle
-          cx="42"
-          cy="42"
+          cx="44"
+          cy="44"
           r={r}
           fill="none"
           stroke={color}
@@ -22,14 +22,15 @@ function RadialScore({ score, color }) {
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={offset}
-          transform="rotate(-90 42 42)"
+          transform="rotate(-90 44 44)"
+          style={{ transition: 'stroke-dashoffset 0.55s ease' }}
         />
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <span className="num" style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1 }}>
+        <span className="num" style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1 }}>
           {score != null ? score : '—'}
         </span>
-        <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontWeight: 600 }}>/100</span>
+        <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontWeight: 700 }}>/100</span>
       </div>
     </div>
   );
@@ -37,20 +38,66 @@ function RadialScore({ score, color }) {
 
 function FairPriceBox({ title, formula, fairPrice, currentPrice, upside }) {
   const isPos = (upside ?? 0) >= 0;
+  const maxRef = Math.max(fairPrice || 0, currentPrice || 0, 1);
+  const currentBar = currentPrice ? Math.round((currentPrice / maxRef) * 100) : 0;
+  const fairBar = fairPrice ? Math.round((fairPrice / maxRef) * 100) : 0;
+
   return (
-    <div style={{ background: 'var(--bg-surface-subtle)', border: '1px solid var(--border-subtle)', borderRadius: 6, padding: '0.95rem' }}>
-      <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-primary)' }}>{title}</div>
-      <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-subtle)', marginBottom: '0.45rem' }}>{formula}</div>
-      <div className="num" style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+    <div style={{ background: 'var(--bg-surface-subtle)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '1rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.45rem' }}>
+        <div>
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary)' }}>{title}</div>
+          <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-subtle)' }}>{formula}</div>
+        </div>
+        {upside != null && (
+          <span className={`pill num ${isPos ? 'pill-pos' : 'pill-neg'}`} style={{ fontSize: '0.68rem', padding: '0.14rem 0.46rem' }}>
+            {isPos ? '+' : ''}{fmtNum(upside, 1, '%')}
+          </span>
+        )}
+      </div>
+
+      <div className="num" style={{ fontSize: '1.38rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0.5rem 0 0.25rem' }}>
         {fairPrice != null ? `R$ ${fmtNum(fairPrice)}` : '—'}
       </div>
+
       {upside != null && currentPrice > 0 ? (
-        <div className="num" style={{ fontSize: '0.76rem', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)', marginTop: 4 }}>
-          {isPos ? 'Margem de +' : 'Ágio de '}
-          {fmtNum(Math.abs(upside), 1, '%')} frente à cotação
+        <div style={{ fontSize: '0.73rem', fontWeight: 600, color: isPos ? 'var(--positive)' : 'var(--negative)', marginBottom: '0.65rem' }}>
+          {isPos
+            ? `Margem de segurança de ${fmtNum(Math.abs(upside), 1, '%')}`
+            : `Negociada ${fmtNum(Math.abs(upside), 1, '%')} acima da referência`}
         </div>
       ) : (
         <div style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', marginTop: 4 }}>Dados insuficientes</div>
+      )}
+
+      {fairPrice != null && currentPrice > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.38rem', fontSize: '0.7rem' }}>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', marginBottom: 3 }}>
+              <span>Cotação Atual</span>
+              <span className="num" style={{ fontWeight: 600 }}>R$ {fmtNum(currentPrice)}</span>
+            </div>
+            <div style={{ height: 5, background: 'var(--border-subtle)', borderRadius: 999, overflow: 'hidden' }}>
+              <div style={{ width: `${currentBar}%`, height: '100%', background: 'var(--text-subtle)', borderRadius: 999 }} />
+            </div>
+          </div>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', marginBottom: 3 }}>
+              <span>Valor Justo</span>
+              <span className="num" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>R$ {fmtNum(fairPrice)}</span>
+            </div>
+            <div style={{ height: 5, background: 'var(--border-subtle)', borderRadius: 999, overflow: 'hidden' }}>
+              <div
+                style={{
+                  width: `${fairBar}%`,
+                  height: '100%',
+                  background: isPos ? 'var(--positive-bright)' : 'var(--negative-bright)',
+                  borderRadius: 999,
+                }}
+              />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -96,7 +143,7 @@ export default function StockValuationPanel({ viab, viabDotColor, fv, currentPri
             Preço Justo (Graham &amp; Bazin)
           </h2>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.85rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '0.85rem' }}>
           <FairPriceBox
             title="Fórmula de Graham"
             formula="√(22,5 × LPA × VPA)"

@@ -56,13 +56,12 @@ export default function FundamentalsHistoryPanel({ symbol }) {
             Série anual oficial ({history[0]?.year}–{history[history.length - 1]?.year}) de {symbol}.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+        <div className="segmented-tabs" role="group" aria-label="Selecionar indicador contábil">
           {METRICS.map((m) => (
             <button
               key={m.key}
               type="button"
-              className={`chip-btn ${metric === m.key ? 'active' : ''}`}
-              style={{ padding: '0.24rem 0.6rem', fontSize: '0.72rem' }}
+              className={`segmented-tab ${metric === m.key ? 'active' : ''}`}
               onClick={() => setMetric(m.key)}
             >
               {m.label}
@@ -88,9 +87,10 @@ export default function FundamentalsHistoryPanel({ symbol }) {
                   width: '100%',
                   maxWidth: 44,
                   height: `${pct}%`,
-                  background: isNeg ? 'var(--negative)' : 'var(--brand)',
-                  borderRadius: '3px 3px 0 0',
-                  opacity: isNum ? 0.88 : 0.2,
+                  background: isNeg ? 'var(--negative-bright)' : 'var(--positive-bright)',
+                  borderRadius: '6px 6px 0 0',
+                  opacity: isNum ? 0.9 : 0.2,
+                  transition: 'height 0.25s ease, opacity 0.15s ease',
                 }}
               />
               <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{row.year}</span>

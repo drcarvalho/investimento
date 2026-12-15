@@ -274,3 +274,60 @@ export function CalendarIcon({ size = 15 }) {
   );
 }
 
+export function AlertTriangleIcon({ size = 15 }) {
+  return (
+    <svg {...base(size)}>
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </svg>
+  );
+}
+
+export function TargetIcon({ size = 15 }) {
+  return (
+    <svg {...base(size)}>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="2" />
+    </svg>
+  );
+}
+
+export function ArrowUpRightIcon({ size = 14 }) {
+  return (
+    <svg {...base(size)}>
+      <path d="M7 17 17 7" />
+      <path d="M7 7h10v10" />
+    </svg>
+  );
+}
+
+export function DownloadIcon({ size = 14 }) {
+  return (
+    <svg {...base(size)}>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  );
+}
+
+export function LayersIcon({ size = 14 }) {
+  return (
+    <svg {...base(size)}>
+      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+      <polyline points="2 17 12 22 22 17" />
+      <polyline points="2 12 12 17 22 12" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ size = 14 }) {
+  return (
+    <svg {...base(size)}>
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+

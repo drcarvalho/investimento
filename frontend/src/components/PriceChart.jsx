@@ -16,6 +16,7 @@ function formatDateBr(iso) {
 
 function fmtVol(v) {
   if (!v) return '';
+  if (v >= 1e9) return `${(v / 1e9).toFixed(2).replace('.', ',')}B`;
   if (v >= 1e6) return `${(v / 1e6).toFixed(1).replace('.', ',')}M`;
   if (v >= 1e3) return `${(v / 1e3).toFixed(0)}K`;
   return String(v);
@@ -71,29 +72,31 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
   const strokeColor = isUp ? 'var(--positive-bright)' : 'var(--negative-bright)';
 
   const W = 760;
-  const H = compact ? 215 : 275;
-  const padL = 58;
-  const padR = 14;
-  const padT = 18;
-  const padB = 26;
+  const H = compact ? 228 : 290;
+  const padL = 62;
+  const padR = 16;
+  const padT = 16;
+  const padB = 28;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
-  // Determine vertical domain across high/low when candles are active
   const highs = points.map((p) => (activeMode === 'candles' && typeof p.high === 'number' ? p.high : p.close));
   const lows = points.map((p) => (activeMode === 'candles' && typeof p.low === 'number' ? p.low : p.close));
-  const minP = lows.length ? Math.min(...lows) : 0;
-  const maxP = highs.length ? Math.max(...highs) : 1;
+  const rawMin = lows.length ? Math.min(...lows) : 0;
+  const rawMax = highs.length ? Math.max(...highs) : 1;
+  const rawSpan = rawMax - rawMin || 1;
+  const minP = Math.max(0, rawMin - rawSpan * 0.06);
+  const maxP = rawMax + rawSpan * 0.06;
   const span = maxP - minP || 1;
 
   const volumes = points.map((p) => p.volume || 0);
   const maxVol = volumes.length ? Math.max(...volumes) : 0;
   const hasVolume = maxVol > 0;
-  const volMaxH = compact ? 28 : 38;
+  const volMaxH = compact ? 30 : 40;
 
   const toY = (val) => padT + plotH - ((val - minP) / span) * plotH;
 
-  // 20-period Simple Moving Average (real math on real closing prices)
+  // 20-period Simple Moving Average on real closing prices
   const smaPeriod = Math.min(20, Math.max(5, Math.floor(points.length / 3)));
   const smaValues = points.map((_, i) => {
     if (i < smaPeriod - 1) return null;
@@ -127,9 +130,10 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
     .join(' ');
 
   const activePoint = hoverIdx != null && coords[hoverIdx] ? coords[hoverIdx] : null;
+  const lastCoord = coords[coords.length - 1] || null;
   const activeDelta =
     activePoint && firstPrice > 0 ? ((activePoint.close - firstPrice) / firstPrice) * 100 : null;
-  const yTicks = [maxP, minP + span * 0.5, minP];
+  const yTicks = [maxP, minP + span * 0.75, minP + span * 0.5, minP + span * 0.25, minP];
 
   const updatePointer = (clientX, target) => {
     if (coords.length < 2) return;
@@ -140,34 +144,26 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
     setHoverIdx(idx);
   };
 
-  // Clamp floating tooltip inside SVG bounds
-  const tipW = 154;
-  const tipH = activePoint?.volume ? 58 : 44;
-  const tipX = activePoint
-    ? Math.min(W - padR - tipW, Math.max(padL, activePoint.x - tipW / 2))
-    : 0;
-  const tipY = activePoint
-    ? activePoint.y - tipH - 12 < padT
-      ? activePoint.y + 12
-      : activePoint.y - tipH - 12
-    : 0;
-
-  const candleW = Math.max(2.5, Math.min(9, (plotW / Math.max(coords.length, 1)) * 0.62));
+  const candleW = Math.max(2.5, Math.min(9.5, (plotW / Math.max(coords.length, 1)) * 0.62));
   const gradId = `grad-${symbol}-${compact ? 'c' : 'f'}`;
+
+  // Floating HTML tooltip positioning (left vs right side of crosshair)
+  const tipLeftPct = activePoint ? (activePoint.x / W) * 100 : 0;
+  const tipPlaceLeft = tipLeftPct > 62;
 
   return (
     <div
       className={embedded ? undefined : 'card'}
-      style={embedded ? undefined : { padding: compact ? '1rem 1.15rem' : '1.25rem 1.35rem' }}
+      style={embedded ? undefined : { padding: compact ? '1.05rem 1.2rem' : '1.3rem 1.4rem' }}
     >
       <div style={styles.header}>
         <div>
           {!embedded && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-              <h3 style={styles.title}>Gráfico de Cotação · {symbol}</h3>
+              <h3 style={styles.title}>Desempenho de Preço · {symbol}</h3>
               {history?.source && (
-                <span className="pill pill-neutral" style={{ fontSize: '0.67rem' }}>
-                  {history.source === 'brapi-live' ? 'Dados reais B3' : 'Cache B3'}
+                <span className="pill pill-neutral" style={{ fontSize: '0.66rem' }}>
+                  {history.source === 'brapi-live' ? 'B3 tempo real' : 'Histórico B3'}
                 </span>
               )}
             </div>
@@ -176,20 +172,16 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
             <div style={{ ...styles.activeReadout, marginTop: embedded ? 0 : '0.4rem' }}>
               <span className={`pill num ${isUp ? 'pill-pos' : 'pill-neg'}`}>
                 {isUp ? '▲ +' : '▼ '}
-                {periodChange.toFixed(2).replace('.', ',')}% ({RANGES.find((r) => r.key === range)?.label})
+                {Math.abs(periodChange).toFixed(2).replace('.', ',')}% ({RANGES.find((r) => r.key === range)?.label})
               </span>
               {activePoint ? (
-                <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-secondary)' }}>
-                  {formatDateBr(activePoint.date)}
-                  {typeof activePoint.open === 'number' && ` · A: ${fmtBr(activePoint.open)}`}
-                  {typeof activePoint.high === 'number' && ` · M: ${fmtBr(activePoint.high)}`}
-                  {typeof activePoint.low === 'number' && ` · m: ${fmtBr(activePoint.low)}`}
-                  {` · F: ${fmtBr(activePoint.close)}`}
-                  {showSma && activePoint.smaVal != null && ` · MM${smaPeriod}: ${fmtBr(activePoint.smaVal)}`}
+                <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                  {formatDateBr(activePoint.date)} · R$ {fmtBr(activePoint.close)}
+                  {showSma && activePoint.smaVal != null && ` · MM${smaPeriod}: R$ ${fmtBr(activePoint.smaVal)}`}
                 </span>
               ) : (
                 <span className="num" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Mín: R$ {fmtBr(minP)} · Máx: R$ {fmtBr(maxP)}
+                  Mín: R$ {fmtBr(rawMin)} · Máx: R$ {fmtBr(rawMax)}
                 </span>
               )}
             </div>
@@ -220,7 +212,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
             <button
               type="button"
               className={`chip-btn mono ${showSma ? 'active' : ''}`}
-              style={{ padding: '0.26rem 0.56rem', fontSize: '0.72rem' }}
+              style={{ padding: '0.24rem 0.56rem', fontSize: '0.71rem' }}
               onClick={() => setShowSma((v) => !v)}
               title={`Exibir Média Móvel Simples de ${smaPeriod} pregões`}
               aria-pressed={showSma}
@@ -229,14 +221,14 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
             </button>
           )}
 
-          <div style={styles.rangeGroup}>
+          <div className="segmented-tabs" role="group" aria-label="Período do gráfico">
             {RANGES.map((r) => (
               <button
                 key={r.key}
                 type="button"
                 onClick={() => setRange(r.key)}
-                className={`chip-btn mono ${range === r.key ? 'active' : ''}`}
-                style={{ padding: '0.26rem 0.6rem', fontSize: '0.73rem' }}
+                className={`segmented-tab mono ${range === r.key ? 'active' : ''}`}
+                aria-pressed={range === r.key}
               >
                 {r.label}
               </button>
@@ -246,24 +238,84 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
       </div>
 
       {loading ? (
-        <div className="skeleton" style={{ height: compact ? 190 : 235, width: '100%', marginTop: '0.65rem' }} />
+        <div className="skeleton" style={{ height: compact ? 200 : 250, width: '100%', marginTop: '0.75rem' }} />
       ) : coords.length < 2 ? (
         <div
           style={{
-            padding: compact ? '1.35rem 1rem' : '2rem 1.25rem',
+            padding: compact ? '1.5rem 1rem' : '2.2rem 1.25rem',
             textAlign: 'center',
             color: 'var(--text-muted)',
-            fontSize: '0.83rem',
+            fontSize: '0.84rem',
             background: 'var(--bg-surface-subtle)',
-            borderRadius: 10,
-            marginTop: '0.65rem',
+            borderRadius: 'var(--radius-md)',
+            marginTop: '0.75rem',
             border: '1px dashed var(--border-strong)',
           }}
         >
-          {history?.message || 'Histórico real indisponível para este período na fonte gratuita.'}
+          {history?.message || 'Histórico real indisponível para este período no momento.'}
         </div>
       ) : (
-        <div style={{ marginTop: '0.45rem' }}>
+        <div className="chart-stage" style={{ marginTop: '0.55rem' }}>
+          {activePoint && (
+            <div
+              className="chart-tooltip-float"
+              style={
+                tipPlaceLeft
+                  ? { right: `calc(${100 - tipLeftPct}% + 12px)` }
+                  : { left: `calc(${tipLeftPct}% + 12px)` }
+              }
+              aria-hidden="true"
+            >
+              <div className="chart-tooltip-date">{formatDateBr(activePoint.date)}</div>
+              <div className="chart-tooltip-row">
+                <strong className="mono" style={{ fontSize: '0.86rem' }}>
+                  R$ {fmtBr(activePoint.close)}
+                </strong>
+                {activeDelta != null && (
+                  <span
+                    className="mono"
+                    style={{
+                      fontWeight: 700,
+                      fontSize: '0.72rem',
+                      color: activeDelta >= 0 ? '#34d399' : '#f87171',
+                    }}
+                  >
+                    {activeDelta >= 0 ? '+' : ''}
+                    {activeDelta.toFixed(2).replace('.', ',')}%
+                  </span>
+                )}
+              </div>
+              {typeof activePoint.open === 'number' && (
+                <div className="chart-tooltip-grid">
+                  <span>A: {fmtBr(activePoint.open)}</span>
+                  <span>M: {fmtBr(activePoint.high)}</span>
+                  <span>m: {fmtBr(activePoint.low)}</span>
+                  <span>F: {fmtBr(activePoint.close)}</span>
+                </div>
+              )}
+              {(activePoint.volume > 0 || (showSma && activePoint.smaVal != null)) && (
+                <div
+                  style={{
+                    marginTop: '0.3rem',
+                    paddingTop: '0.25rem',
+                    borderTop: '1px solid rgba(148, 163, 184, 0.2)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.67rem',
+                    opacity: 0.85,
+                  }}
+                >
+                  {activePoint.volume > 0 && <span>Vol {fmtVol(activePoint.volume)}</span>}
+                  {showSma && activePoint.smaVal != null && (
+                    <span style={{ color: '#fbbf24' }}>MM{smaPeriod} {fmtBr(activePoint.smaVal)}</span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <svg
             viewBox={`0 0 ${W} ${H}`}
             style={{ width: '100%', height: 'auto', display: 'block', cursor: 'crosshair', touchAction: 'pan-y' }}
@@ -278,14 +330,15 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
           >
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={strokeColor} stopOpacity="0.24" />
-                <stop offset="100%" stopColor={strokeColor} stopOpacity="0.01" />
+                <stop offset="0%" stopColor={strokeColor} stopOpacity="0.22" />
+                <stop offset="75%" stopColor={strokeColor} stopOpacity="0.04" />
+                <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
               </linearGradient>
             </defs>
 
-            {/* Gridlines & Y labels */}
+            {/* 5 crisp horizontal gridlines & Y-axis labels */}
             {yTicks.map((val, idx) => {
-              const y = padT + (idx / 2) * plotH;
+              const y = padT + (idx / (yTicks.length - 1)) * plotH;
               return (
                 <g key={idx}>
                   <line
@@ -294,17 +347,18 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                     y1={y}
                     y2={y}
                     stroke="var(--border-subtle)"
-                    strokeDasharray="3 3"
+                    strokeDasharray={idx === yTicks.length - 1 ? undefined : '3 3'}
+                    opacity={idx === yTicks.length - 1 ? 0.9 : 0.65}
                   />
                   <text
                     x={padL - 8}
-                    y={y + 4}
+                    y={y + 3.5}
                     textAnchor="end"
                     fontSize="10"
                     fill="var(--text-subtle)"
                     fontFamily="var(--font-mono)"
                   >
-                    R$ {val.toFixed(2)}
+                    {fmtBr(val)}
                   </text>
                 </g>
               );
@@ -320,7 +374,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                 stroke="var(--text-subtle)"
                 strokeWidth="1"
                 strokeDasharray="5 4"
-                opacity="0.55"
+                opacity="0.45"
               />
             )}
 
@@ -346,12 +400,12 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                     height={c.volH}
                     rx="1.5"
                     fill={barColor}
-                    opacity={idx === hoverIdx ? 0.55 : 0.16}
+                    opacity={idx === hoverIdx ? 0.6 : 0.14}
                   />
                 );
               })}
 
-            {/* X axis start / mid / end dates */}
+            {/* X axis start / quarter / mid / 3-quarter / end dates */}
             {[0, Math.floor(coords.length / 2), coords.length - 1].map((idx) => {
               const c = coords[idx];
               if (!c) return null;
@@ -359,7 +413,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                 <text
                   key={idx}
                   x={c.x}
-                  y={H - 6}
+                  y={H - 7}
                   textAnchor={idx === 0 ? 'start' : idx === coords.length - 1 ? 'end' : 'middle'}
                   fontSize="10"
                   fill="var(--text-subtle)"
@@ -370,7 +424,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
               );
             })}
 
-            {/* Series: Area/Line OR TradingView-style OHLC Candlesticks */}
+            {/* Series: Area/Line OR OHLC Candlesticks */}
             {activeMode === 'candles' ? (
               <g>
                 {coords.map((c, idx) => {
@@ -393,7 +447,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                         y={bodyTop}
                         width={candleW}
                         height={bodyH}
-                        rx="1"
+                        rx="1.2"
                         fill={cColor}
                         opacity={idx === hoverIdx ? 1 : 0.9}
                       />
@@ -404,7 +458,27 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
             ) : (
               <>
                 <path d={areaPath} fill={`url(#${gradId})`} />
-                <path d={linePath} fill="none" stroke={strokeColor} strokeWidth="2.2" strokeLinejoin="round" />
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke={strokeColor}
+                  strokeWidth="2.25"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {lastCoord && !activePoint && (
+                  <g>
+                    <circle cx={lastCoord.x} cy={lastCoord.y} r="7" fill={strokeColor} opacity="0.2" />
+                    <circle
+                      cx={lastCoord.x}
+                      cy={lastCoord.y}
+                      r="3.5"
+                      fill={strokeColor}
+                      stroke="var(--bg-surface)"
+                      strokeWidth="1.8"
+                    />
+                  </g>
+                )}
               </>
             )}
 
@@ -420,7 +494,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
               />
             )}
 
-            {/* Hover crosshair + Floating Tooltip */}
+            {/* Hover Crosshair + Y-axis Active Price Tag */}
             {activePoint && (
               <g style={{ pointerEvents: 'none' }}>
                 <line
@@ -430,6 +504,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                   y2={padT + plotH}
                   stroke="var(--text-subtle)"
                   strokeDasharray="3 3"
+                  opacity="0.75"
                 />
                 <line
                   x1={padL}
@@ -440,13 +515,27 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                   strokeDasharray="3 3"
                   opacity="0.55"
                 />
-                <circle
-                  cx={activePoint.x}
-                  cy={activePoint.y}
-                  r="9"
-                  fill={strokeColor}
-                  opacity="0.18"
+                {/* Active Y-axis price pill */}
+                <rect
+                  x={2}
+                  y={Math.min(padT + plotH - 16, Math.max(padT, activePoint.y - 9))}
+                  width={padL - 6}
+                  height={18}
+                  rx="4"
+                  fill="var(--bg-tooltip)"
                 />
+                <text
+                  x={padL - 9}
+                  y={Math.min(padT + plotH - 16, Math.max(padT, activePoint.y - 9)) + 12.5}
+                  textAnchor="end"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fill="var(--text-on-tooltip)"
+                  fontFamily="var(--font-mono)"
+                >
+                  {fmtBr(activePoint.close)}
+                </text>
+                <circle cx={activePoint.x} cy={activePoint.y} r="9" fill={strokeColor} opacity="0.2" />
                 <circle
                   cx={activePoint.x}
                   cy={activePoint.y}
@@ -455,61 +544,6 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                   stroke="var(--bg-surface)"
                   strokeWidth="2"
                 />
-                <rect
-                  x={tipX}
-                  y={tipY}
-                  width={tipW}
-                  height={tipH}
-                  rx="8"
-                  fill="var(--bg-tooltip)"
-                  stroke="var(--border-strong)"
-                />
-                <text
-                  x={tipX + 10}
-                  y={tipY + 17}
-                  fontSize="11.5"
-                  fontWeight="700"
-                  fill="var(--text-on-tooltip)"
-                  fontFamily="var(--font-mono)"
-                >
-                  R$ {fmtBr(activePoint.close)}
-                </text>
-                {activeDelta != null && (
-                  <text
-                    x={tipX + tipW - 10}
-                    y={tipY + 17}
-                    textAnchor="end"
-                    fontSize="10.5"
-                    fontWeight="700"
-                    fill={activeDelta >= 0 ? 'var(--positive-bright)' : 'var(--negative-bright)'}
-                    fontFamily="var(--font-mono)"
-                  >
-                    {activeDelta >= 0 ? '+' : ''}
-                    {activeDelta.toFixed(1)}%
-                  </text>
-                )}
-                <text
-                  x={tipX + 10}
-                  y={tipY + 34}
-                  fontSize="10"
-                  fill="var(--text-on-tooltip)"
-                  opacity="0.72"
-                  fontFamily="var(--font-mono)"
-                >
-                  {formatDateBr(activePoint.date)}
-                </text>
-                {activePoint.volume > 0 && (
-                  <text
-                    x={tipX + 10}
-                    y={tipY + 49}
-                    fontSize="9.5"
-                    fill="var(--text-on-tooltip)"
-                    opacity="0.72"
-                    fontFamily="var(--font-mono)"
-                  >
-                    Vol: {fmtVol(activePoint.volume)}
-                  </text>
-                )}
               </g>
             )}
           </svg>
@@ -529,7 +563,7 @@ const styles = {
   },
   title: {
     margin: 0,
-    fontSize: '0.96rem',
+    fontSize: '0.98rem',
     fontWeight: 700,
     color: 'var(--text-primary)',
   },
@@ -545,7 +579,6 @@ const styles = {
     gap: '0.45rem',
     flexWrap: 'wrap',
   },
-  rangeGroup: { display: 'flex', gap: '0.28rem' },
 };
 
 export default PriceChart;

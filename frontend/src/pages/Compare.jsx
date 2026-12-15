@@ -41,15 +41,23 @@ const METRICS = [
   { group: 'Saúde', label: 'Score Fundamentalista', get: (s) => s.viability?.score, format: (v) => (v != null ? `${v}/100` : '—'), best: 'max' },
 ];
 
+function formatDateBr(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  return `${d}/${m}/${y}`;
+}
+
 function MultiHistoryChart({ tickers }) {
   const [range, setRange] = React.useState('3mo');
   const [series, setSeries] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
+  const [hoverIdx, setHoverIdx] = React.useState(null);
 
   React.useEffect(() => {
     if (tickers.length === 0) return;
     const controller = new AbortController();
     setLoading(true);
+    setHoverIdx(null);
     Promise.all(
       tickers.map((t) =>
         apiFetch(`/api/indicators/${encodeURIComponent(t)}/history?range=${range}`, { signal: controller.signal })
@@ -64,15 +72,14 @@ function MultiHistoryChart({ tickers }) {
   }, [tickers, range]);
 
   const W = 760;
-  const H = 220;
-  const padL = 48;
+  const H = 235;
+  const padL = 52;
   const padR = 16;
   const padT = 18;
-  const padB = 26;
+  const padB = 28;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
-  // Normalize each series to Base 100 (cumulative % return from first day of period)
   const normalized = series.map((s, idx) => {
     const first = s.points[0].close || 1;
     const pts = s.points.map((p) => ({
@@ -87,77 +94,162 @@ function MultiHistoryChart({ tickers }) {
     };
   });
 
+  const maxLen = normalized.reduce((m, s) => Math.max(m, s.pts.length), 0);
   const allPcts = normalized.flatMap((s) => s.pts.map((p) => p.pct));
-  const minPct = allPcts.length ? Math.min(0, ...allPcts) : -5;
-  const maxPct = allPcts.length ? Math.max(0, ...allPcts) : 5;
+  const rawMin = allPcts.length ? Math.min(0, ...allPcts) : -5;
+  const rawMax = allPcts.length ? Math.max(0, ...allPcts) : 5;
+  const rawSpan = rawMax - rawMin || 1;
+  const minPct = rawMin - rawSpan * 0.06;
+  const maxPct = rawMax + rawSpan * 0.06;
   const span = maxPct - minPct || 1;
   const zeroY = padT + plotH - ((0 - minPct) / span) * plotH;
+
+  const updatePointer = (clientX, target) => {
+    if (maxLen < 2) return;
+    const rect = target.getBoundingClientRect();
+    const relX = ((clientX - rect.left) / rect.width) * W;
+    const ratio = Math.min(1, Math.max(0, (relX - padL) / plotW));
+    setHoverIdx(Math.round(ratio * (maxLen - 1)));
+  };
+
+  const hoverX = hoverIdx != null && maxLen > 1 ? padL + (hoverIdx / (maxLen - 1)) * plotW : null;
+  const tipLeftPct = hoverX != null ? (hoverX / W) * 100 : 0;
+  const tipPlaceLeft = tipLeftPct > 62;
+  const refSeries = normalized.find((s) => s.pts.length === maxLen) || normalized[0];
+  const hoverDate = hoverIdx != null && refSeries?.pts[hoverIdx]?.date ? formatDateBr(refSeries.pts[hoverIdx].date) : '';
 
   return (
     <div className="card" style={{ padding: '1.25rem 1.35rem', marginBottom: '1.25rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ color: 'var(--brand)', display: 'flex' }}><TrendingUpIcon size={17} /></span>
             Evolução Histórica Comparada (Retorno % Acumulado)
           </h3>
           <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-            Exibe apenas ativos com série histórica real disponível (sem dados inventados).
+            Passe o mouse sobre o gráfico para comparar o desempenho acumulado em cada pregão.
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '0.35rem' }}>
-          {['1mo', '3mo', '6mo', '1y'].map((r) => (
-            <button key={r} onClick={() => setRange(r)} className={`chip-btn mono ${range === r ? 'active' : ''}`} style={{ padding: '0.26rem 0.65rem', fontSize: '0.74rem' }}>
-              {r.toUpperCase()}
+        <div className="segmented-tabs" role="group" aria-label="Período da comparação">
+          {[
+            { key: '1mo', label: '1M' },
+            { key: '3mo', label: '3M' },
+            { key: '6mo', label: '6M' },
+            { key: '1y', label: '1A' },
+          ].map((r) => (
+            <button key={r.key} type="button" onClick={() => setRange(r.key)} className={`segmented-tab mono ${range === r.key ? 'active' : ''}`}>
+              {r.label}
             </button>
           ))}
         </div>
       </div>
 
       {loading ? (
-        <div className="skeleton" style={{ height: 195 }} />
+        <div className="skeleton" style={{ height: 210 }} />
       ) : normalized.length === 0 ? (
         <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
           Nenhum dos ativos selecionados possui série histórica carregada para este período no momento.
         </div>
       ) : (
         <>
-          <div style={{ display: 'flex', gap: '0.9rem', flexWrap: 'wrap', marginBottom: '0.65rem' }}>
+          <div style={{ display: 'flex', gap: '0.9rem', flexWrap: 'wrap', marginBottom: '0.7rem' }}>
             {normalized.map((s) => (
               <span key={s.symbol} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', fontWeight: 700 }}>
-                <span style={{ width: 10, height: 10, borderRadius: 2, background: s.color }} />
+                <span style={{ width: 10, height: 10, borderRadius: 3, background: s.color }} />
                 <span className="mono">{s.symbol}</span>
                 <span className="num" style={{ color: s.finalPct >= 0 ? 'var(--positive)' : 'var(--negative)' }}>
-                  ({s.finalPct >= 0 ? '+' : ''}{s.finalPct.toFixed(1)}%)
+                  ({s.finalPct >= 0 ? '+' : ''}{s.finalPct.toFixed(1).replace('.', ',')}%)
                 </span>
               </span>
             ))}
           </div>
-          <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
-            {[maxPct, 0, minPct].map((val, i) => {
-              const y = padT + plotH - ((val - minPct) / span) * plotH;
-              return (
-                <g key={i}>
-                  <line x1={padL} x2={W - padR} y1={y} y2={y} stroke="var(--border-subtle)" strokeDasharray={val === 0 ? '5 4' : '2 3'} />
-                  <text x={padL - 6} y={y + 3.5} textAnchor="end" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
-                    {val >= 0 ? '+' : ''}{val.toFixed(0)}%
-                  </text>
-                </g>
-              );
-            })}
-            <line x1={padL} x2={W - padR} y1={zeroY} y2={zeroY} stroke="var(--text-subtle)" strokeWidth="1" opacity="0.5" />
+          <div className="chart-stage">
+            {hoverIdx != null && (
+              <div
+                className="chart-tooltip-float"
+                style={
+                  tipPlaceLeft
+                    ? { right: `calc(${100 - tipLeftPct}% + 12px)` }
+                    : { left: `calc(${tipLeftPct}% + 12px)` }
+                }
+                aria-hidden="true"
+              >
+                {hoverDate && <div className="chart-tooltip-date">{hoverDate}</div>}
+                {normalized.map((s) => {
+                  const pt = s.pts[Math.min(hoverIdx, s.pts.length - 1)];
+                  if (!pt) return null;
+                  return (
+                    <div key={s.symbol} className="chart-tooltip-row">
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <span style={{ width: 7, height: 7, borderRadius: 2, background: s.color }} />
+                        <span className="mono" style={{ fontWeight: 700 }}>{s.symbol}</span>
+                      </span>
+                      <strong className="mono" style={{ color: pt.pct >= 0 ? '#34d399' : '#f87171' }}>
+                        {pt.pct >= 0 ? '+' : ''}{pt.pct.toFixed(2).replace('.', ',')}%
+                      </strong>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <svg
+              viewBox={`0 0 ${W} ${H}`}
+              style={{ width: '100%', height: 'auto', display: 'block', cursor: 'crosshair', touchAction: 'pan-y' }}
+              onMouseMove={(e) => updatePointer(e.clientX, e.currentTarget)}
+              onMouseLeave={() => setHoverIdx(null)}
+              onTouchStart={(e) => { if (e.touches[0]) updatePointer(e.touches[0].clientX, e.currentTarget); }}
+              onTouchMove={(e) => { if (e.touches[0]) updatePointer(e.touches[0].clientX, e.currentTarget); }}
+            >
+              {[rawMax, 0, rawMin].map((val, i) => {
+                const y = padT + plotH - ((val - minPct) / span) * plotH;
+                return (
+                  <g key={i}>
+                    <line x1={padL} x2={W - padR} y1={y} y2={y} stroke="var(--border-subtle)" strokeDasharray={val === 0 ? '5 4' : '2 3'} />
+                    <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
+                      {val >= 0 ? '+' : ''}{val.toFixed(0)}%
+                    </text>
+                  </g>
+                );
+              })}
+              <line x1={padL} x2={W - padR} y1={zeroY} y2={zeroY} stroke="var(--text-subtle)" strokeWidth="1" opacity="0.5" />
 
-            {normalized.map((s) => {
-              const path = s.pts
-                .map((p, idx) => {
-                  const x = padL + (idx / Math.max(1, s.pts.length - 1)) * plotW;
-                  const y = padT + plotH - ((p.pct - minPct) / span) * plotH;
-                  return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-                })
-                .join(' ');
-              return <path key={s.symbol} d={path} fill="none" stroke={s.color} strokeWidth="2.2" strokeLinejoin="round" />;
-            })}
-          </svg>
+              {refSeries?.pts.length > 1 && (
+                <>
+                  <text x={padL} y={H - 6} fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
+                    {formatDateBr(refSeries.pts[0].date)}
+                  </text>
+                  <text x={W - padR} y={H - 6} textAnchor="end" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
+                    {formatDateBr(refSeries.pts[refSeries.pts.length - 1].date)}
+                  </text>
+                </>
+              )}
+
+              {normalized.map((s) => {
+                const path = s.pts
+                  .map((p, idx) => {
+                    const x = padL + (idx / Math.max(1, s.pts.length - 1)) * plotW;
+                    const y = padT + plotH - ((p.pct - minPct) / span) * plotH;
+                    return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+                  })
+                  .join(' ');
+                return <path key={s.symbol} d={path} fill="none" stroke={s.color} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />;
+              })}
+
+              {hoverX != null && (
+                <g style={{ pointerEvents: 'none' }}>
+                  <line x1={hoverX} x2={hoverX} y1={padT} y2={padT + plotH} stroke="var(--text-subtle)" strokeDasharray="3 3" opacity="0.7" />
+                  {normalized.map((s) => {
+                    const idx = Math.min(hoverIdx, s.pts.length - 1);
+                    const pt = s.pts[idx];
+                    if (!pt) return null;
+                    const cx = padL + (idx / Math.max(1, s.pts.length - 1)) * plotW;
+                    const cy = padT + plotH - ((pt.pct - minPct) / span) * plotH;
+                    return <circle key={`dot-${s.symbol}`} cx={cx} cy={cy} r="4" fill={s.color} stroke="var(--bg-surface)" strokeWidth="1.8" />;
+                  })}
+                </g>
+              )}
+            </svg>
+          </div>
         </>
       )}
     </div>

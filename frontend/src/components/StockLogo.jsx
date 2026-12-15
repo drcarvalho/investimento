@@ -2,13 +2,13 @@ import React from 'react';
 import { safeHttpUrl } from '../utils/security';
 
 const BG_PALETTE = [
-  '#0f5132',
-  '#15803d',
-  '#0369a1',
+  '#0f2942',
+  '#059669',
+  '#0284c7',
+  '#1d4ed8',
+  '#4f46e5',
   '#b45309',
-  '#6d28d9',
-  '#9f1239',
-  '#44403c',
+  '#334155',
   '#0f766e',
 ];
 

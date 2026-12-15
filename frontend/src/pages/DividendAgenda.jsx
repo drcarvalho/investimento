@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api';
 import StockLogo from '../components/StockLogo';
 import { formatDateBr, fmtNum } from '../utils/format';
+import { CalendarIcon } from '../components/Icons';
 
 export default function DividendAgenda() {
   const navigate = useNavigate();
@@ -70,8 +71,14 @@ export default function DividendAgenda() {
             {[1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton" style={{ height: 42 }} />)}
           </div>
         ) : events.length === 0 ? (
-          <div style={{ padding: '2.25rem 1.25rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-            Nenhum pagamento de provento sincronizado para este filtro ainda. Abra a aba <strong>Dividendos</strong> de qualquer ativo ou execute o motor diário para popular a agenda.
+          <div className="empty-state">
+            <span className="empty-state-icon" aria-hidden="true">
+              <CalendarIcon size={20} />
+            </span>
+            <h2 className="empty-state-title">Nenhum provento sincronizado</h2>
+            <p className="empty-state-desc">
+              Nenhum pagamento de provento encontrado para este filtro no momento. Abra a aba <strong>Dividendos</strong> de qualquer ativo para consultar o histórico individual.
+            </p>
           </div>
         ) : (
           <>

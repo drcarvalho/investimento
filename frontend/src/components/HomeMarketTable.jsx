@@ -124,19 +124,28 @@ export default function HomeMarketTable({
                     <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-subtle)' }}>
                       {visibleStocks.length} de {totalMatchingCount ?? visibleStocks.length}
                     </span>
-                    <button
-                      type="button"
-                      className="chip-btn desktop-only-inline"
-                      style={{ padding: '0.2rem 0.52rem', fontSize: '0.69rem' }}
-                      onClick={() => {
-                        const next = tableDensity === 'compact' ? 'comfortable' : 'compact';
-                        setTableDensity(next);
-                        try { localStorage.setItem('investanalytics_density', next); } catch {}
-                      }}
-                      title="Alternar densidade das linhas da tabela"
-                    >
-                      {tableDensity === 'compact' ? 'Visão: Compacta' : 'Visão: Confortável'}
-                    </button>
+                    <div className="segmented-tabs desktop-only-inline" role="group" aria-label="Densidade da tabela">
+                      <button
+                        type="button"
+                        className={`segmented-tab ${tableDensity === 'compact' ? 'active' : ''}`}
+                        onClick={() => {
+                          setTableDensity('compact');
+                          try { localStorage.setItem('investanalytics_density', 'compact'); } catch {}
+                        }}
+                      >
+                        Compacta
+                      </button>
+                      <button
+                        type="button"
+                        className={`segmented-tab ${tableDensity === 'comfortable' ? 'active' : ''}`}
+                        onClick={() => {
+                          setTableDensity('comfortable');
+                          try { localStorage.setItem('investanalytics_density', 'comfortable'); } catch {}
+                        }}
+                      >
+                        Confortável
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -701,6 +710,14 @@ export default function HomeMarketTable({
                   </tbody>
                 </table>
                 </div>
+                {fiis.length > 0 && (
+                  <div className="table-footer-bar desktop-only-inline" style={{ display: 'flex' }}>
+                    <span>Mostrando os <strong className="num">{fiis.length}</strong> principais FIIs por liquidez.</span>
+                    <Link to="/ativos?type=fii" className="footer-link">
+                      Explorar todos os FIIs →
+                    </Link>
+                  </div>
+                )}
               </div>
             ) : marketTab === 'etfs' ? (
               <div id="portal-panel-etfs" role="tabpanel" aria-labelledby="portal-tab-etfs">
@@ -825,6 +842,14 @@ export default function HomeMarketTable({
                   </tbody>
                 </table>
                 </div>
+                {etfs.length > 0 && (
+                  <div className="table-footer-bar desktop-only-inline" style={{ display: 'flex' }}>
+                    <span>Mostrando os <strong className="num">{etfs.length}</strong> principais ETFs da B3.</span>
+                    <Link to="/ativos?type=etf" className="footer-link">
+                      Explorar todos os ETFs →
+                    </Link>
+                  </div>
+                )}
               </div>
             ) : marketTab === 'setores' ? (
               <div id="portal-panel-setores" role="tabpanel" aria-labelledby="portal-tab-setores">

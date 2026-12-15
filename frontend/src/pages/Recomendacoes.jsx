@@ -1,6 +1,15 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BarChartIcon, BookOpenIcon, ScaleIcon, InfoIcon, TrendingUpIcon } from '../components/Icons';
+import {
+  BarChartIcon,
+  BookOpenIcon,
+  ScaleIcon,
+  InfoIcon,
+  TrendingUpIcon,
+  AlertTriangleIcon,
+  CheckIcon,
+  TargetIcon,
+} from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import { apiFetch } from '../api';
 
@@ -110,9 +119,12 @@ function Recomendacoes() {
       </div>
 
       {/* Disclaimer educativo */}
-      <div className="card" style={styles.disclaimerBox}>
-        <strong>⚠️ Finalidade educativa:</strong> Esta lista é gerada por critérios quantitativos públicos para fins de <strong>aprendizado</strong>.
-        Não constitui recomendação de compra ou venda. Antes de investir, estude por conta própria e consulte um profissional certificado (CEA/CGA).
+      <div className="card disclaimer-banner disclaimer-banner-warn" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
+        <span className="icon-badge icon-badge-warn" aria-hidden="true"><AlertTriangleIcon size={14} /></span>
+        <div>
+          <strong>Finalidade educativa:</strong> Esta lista é gerada por critérios quantitativos públicos para fins de <strong>aprendizado</strong>.
+          Não constitui recomendação de compra ou venda. Antes de investir, estude por conta própria e consulte um profissional certificado (CEA/CGA).
+        </div>
       </div>
 
       {/* Guia rápido de indicadores */}
@@ -200,10 +212,14 @@ function Recomendacoes() {
               {/* Pontos fortes / riscos — sempre visíveis */}
               <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.65rem' }}>
                 {(item.positives || []).slice(0, 3).map((pos, i) => (
-                  <span key={`p-${i}`} className="pill pill-pos" style={{ fontSize: '0.72rem' }}>✓ {pos}</span>
+                  <span key={`p-${i}`} className="pill pill-pos" style={{ fontSize: '0.72rem' }}>
+                    <CheckIcon size={11} /> {pos}
+                  </span>
                 ))}
                 {(item.risks || []).slice(0, 2).map((rk, i) => (
-                  <span key={`r-${i}`} className="pill pill-neg" style={{ fontSize: '0.72rem' }}>⚠ {rk}</span>
+                  <span key={`r-${i}`} className="pill pill-neg" style={{ fontSize: '0.72rem' }}>
+                    <AlertTriangleIcon size={11} /> {rk}
+                  </span>
                 ))}
               </div>
 
@@ -234,8 +250,9 @@ function Recomendacoes() {
                       {item.explanation}
                     </p>
 
-                    <h4 style={{ margin: '0 0 0.4rem', fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-                      🎯 O que aprender com este ativo:
+                    <h4 style={{ margin: '0 0 0.4rem', fontSize: '0.82rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <span style={{ color: 'var(--brand)', display: 'flex' }}><TargetIcon size={14} /></span>
+                      O que aprender com este ativo
                     </h4>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                       {(item.learningPoints || []).map((point, i) => (
@@ -248,8 +265,9 @@ function Recomendacoes() {
                 {expandedProj === item.symbol && item.projections && (
                   <div style={{ marginTop: '0.65rem', padding: '0.85rem 1rem', background: 'var(--bg-surface-subtle)', borderRadius: 8, borderLeft: '3px solid var(--positive)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                      <strong style={{ fontSize: '0.84rem', color: 'var(--text-primary)' }}>
-                        📈 Cenários Estimados de Subidas / Descidas:
+                      <strong style={{ fontSize: '0.84rem', color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <span style={{ color: 'var(--positive)', display: 'flex' }}><TrendingUpIcon size={15} /></span>
+                        Cenários Estimados de Subidas / Descidas
                       </strong>
                       <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>
                         Modelos Graham + Bazin + ROE + Risco

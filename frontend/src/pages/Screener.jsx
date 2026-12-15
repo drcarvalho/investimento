@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ScaleIcon, StarIcon, XIcon, RefreshIcon } from '../components/Icons';
+import { ScaleIcon, StarIcon, XIcon, RefreshIcon, DownloadIcon, FilterIcon } from '../components/Icons';
 import ViabilityBadge from '../components/ViabilityBadge';
 import { showToast } from '../components/Toast';
 import { useWatchlist } from '../hooks/useWatchlist';
@@ -257,7 +257,7 @@ function Screener() {
             Carregar salvo
           </button>
           <button type="button" className="btn btn-primary btn-sm" onClick={exportCsv} disabled={filtered.length === 0}>
-            Exportar CSV
+            <DownloadIcon size={14} /> Exportar CSV
           </button>
         </div>
       </div>
@@ -370,15 +370,22 @@ function Screener() {
             <span style={{ fontSize: '0.76rem', color: 'var(--text-subtle)' }}>
               Selecione 2 a 5 empresas para comparar
             </span>
-            <button
-              type="button"
-              className="chip-btn desktop-only-inline"
-              style={{ padding: '0.25rem 0.65rem', fontSize: '0.74rem' }}
-              onClick={toggleDensity}
-              title="Alternar espaçamento das linhas da tabela"
-            >
-              Densidade: {compact ? 'Compacta' : 'Confortável'}
-            </button>
+            <div className="segmented-tabs desktop-only-inline" role="group" aria-label="Densidade das linhas">
+              <button
+                type="button"
+                className={`segmented-tab ${compact ? 'active' : ''}`}
+                onClick={() => { if (!compact) toggleDensity(); }}
+              >
+                Compacta
+              </button>
+              <button
+                type="button"
+                className={`segmented-tab ${!compact ? 'active' : ''}`}
+                onClick={() => { if (compact) toggleDensity(); }}
+              >
+                Confortável
+              </button>
+            </div>
           </div>
         </div>
 
@@ -389,11 +396,17 @@ function Screener() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div style={{ padding: '2.5rem 1.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <p style={{ margin: '0 0 0.85rem' }}>
+          <div className="empty-state">
+            <span className="empty-state-icon" aria-hidden="true">
+              {onlyStarred ? <StarIcon size={20} /> : <FilterIcon size={20} />}
+            </span>
+            <h2 className="empty-state-title">
+              {onlyStarred ? 'Nenhum favorito cadastrado' : 'Nenhuma ação encontrada'}
+            </h2>
+            <p className="empty-state-desc">
               {onlyStarred
-                ? 'Você ainda não favoritou nenhuma empresa. Clique na estrela ☆ em qualquer ação para acompanhar seus favoritos aqui.'
-                : 'Nenhuma empresa corresponde aos filtros selecionados.'}
+                ? 'Você ainda não favoritou nenhuma empresa. Clique na estrela em qualquer ação para acompanhar seus favoritos aqui.'
+                : 'Nenhuma empresa corresponde aos filtros selecionados. Ajuste os critérios ou limpe os filtros.'}
             </p>
             {hasFilters && (
               <button type="button" className="btn btn-ghost" onClick={clearFilters}>

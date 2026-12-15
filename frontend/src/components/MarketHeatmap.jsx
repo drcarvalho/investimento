@@ -3,13 +3,13 @@ import { useNavigate } from 'react-router-dom';
 
 function tileBackground(change) {
   const c = change ?? 0;
-  if (c >= 3) return '#0b4f30';
-  if (c >= 1.2) return '#0f6b3e';
-  if (c > 0) return '#15803d';
-  if (c === 0) return '#57534e';
-  if (c > -1.2) return '#b42318';
-  if (c > -3) return '#991b1b';
-  return '#7f1d1d';
+  if (c >= 3) return '#047857';
+  if (c >= 1.2) return '#059669';
+  if (c > 0) return '#10b981';
+  if (c === 0) return '#475569';
+  if (c > -1.2) return '#dc2626';
+  if (c > -3) return '#b91c1c';
+  return '#991b1b';
 }
 
 function MarketHeatmap({ items = [] }) {
@@ -23,11 +23,11 @@ function MarketHeatmap({ items = [] }) {
           Top {items.length} companhias por valor de mercado
         </span>
         <div style={styles.scale}>
-          <span style={{ ...styles.scaleChip, background: '#7f1d1d' }}>≤ -3%</span>
-          <span style={{ ...styles.scaleChip, background: '#b42318' }}>-1%</span>
-          <span style={{ ...styles.scaleChip, background: '#57534e' }}>0%</span>
-          <span style={{ ...styles.scaleChip, background: '#15803d' }}>+1%</span>
-          <span style={{ ...styles.scaleChip, background: '#0b4f30' }}>≥ +3%</span>
+          <span style={{ ...styles.scaleChip, background: '#991b1b' }}>≤ -3%</span>
+          <span style={{ ...styles.scaleChip, background: '#dc2626' }}>-1%</span>
+          <span style={{ ...styles.scaleChip, background: '#475569' }}>0%</span>
+          <span style={{ ...styles.scaleChip, background: '#10b981' }}>+1%</span>
+          <span style={{ ...styles.scaleChip, background: '#047857' }}>≥ +3%</span>
         </div>
       </div>
 

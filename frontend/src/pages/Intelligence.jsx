@@ -128,41 +128,27 @@ function Intelligence() {
       {/* Executive KPI Summary Strip */}
       {!loading && allRankings.length > 0 && (
         <div className="kpi-grid-responsive">
-          <div className="card" style={{ padding: '0.95rem 1.1rem' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-              Empresas Avaliadas
-            </div>
-            <div className="num" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 4 }}>
-              {allRankings.length}
-            </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>Com fundamentos completos</div>
+          <div className="kpi-card">
+            <div className="kpi-card-label">Empresas Avaliadas</div>
+            <div className="kpi-card-value">{allRankings.length}</div>
+            <div className="kpi-card-sub">Com fundamentos completos</div>
           </div>
-          <div className="card" style={{ padding: '0.95rem 1.1rem' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-              Oportunidades Fortes
-            </div>
-            <div className="num" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--positive)', marginTop: 4 }}>
-              {strongCount}
-            </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>Pontuação ≥ 76 / 100</div>
+          <div className="kpi-card">
+            <div className="kpi-card-label">Oportunidades Fortes</div>
+            <div className="kpi-card-value" style={{ color: 'var(--positive)' }}>{strongCount}</div>
+            <div className="kpi-card-sub">Pontuação ≥ 76 / 100</div>
           </div>
-          <div className="card" style={{ padding: '0.95rem 1.1rem' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-              Pontuação Média
-            </div>
-            <div className="num" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 4 }}>
-              {avgScore != null ? `${avgScore}/100` : '—'}
-            </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>Média da carteira analisada</div>
+          <div className="kpi-card">
+            <div className="kpi-card-label">Pontuação Média</div>
+            <div className="kpi-card-value">{avgScore != null ? `${avgScore}/100` : '—'}</div>
+            <div className="kpi-card-sub">Média da carteira analisada</div>
           </div>
-          <div className="card" style={{ padding: '0.95rem 1.1rem' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-              Alertas de Deterioração
-            </div>
-            <div className="num" style={{ fontSize: '1.4rem', fontWeight: 800, color: alerts.length > 0 ? 'var(--negative)' : 'var(--positive)', marginTop: 4 }}>
+          <div className="kpi-card">
+            <div className="kpi-card-label">Alertas de Deterioração</div>
+            <div className="kpi-card-value" style={{ color: alerts.length > 0 ? 'var(--negative)' : 'var(--positive)' }}>
               {alerts.length}
             </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>Sinais de atenção financeira</div>
+            <div className="kpi-card-sub">Sinais de atenção financeira</div>
           </div>
         </div>
       )}

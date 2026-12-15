@@ -1,4 +1,4 @@
-/* === Investimento Flash — Core Design System === */
+/* === Investimento Flash — Core Fintech Design System === */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -33,19 +33,19 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Editorial Serif reserved for display headlines, brand masthead, and section headers */
+/* Fintech Display Typography (Plus Jakarta Sans) */
 h1,
 .display-title,
 .nav-brand,
 .footer-brand {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 h2,
 h3 {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.015em;
 }
@@ -55,8 +55,8 @@ h3 {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-display);
-  font-size: 1.12rem;
-  font-weight: 600;
+  font-size: 1.06rem;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.015em;
@@ -181,17 +181,17 @@ textarea:focus-visible,
   top: 0;
   z-index: 100;
   background: var(--bg-nav);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 3px solid var(--brand);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
 }
 
 .navbar-inner {
   max-width: 1320px;
   margin: 0 auto;
   padding: 0 1.5rem;
-  min-height: 56px;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -201,31 +201,43 @@ textarea:focus-visible,
 .nav-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   color: var(--text-primary);
   text-decoration: none;
-  font-size: 1.18rem;
-  font-weight: 700;
+  font-size: 1.08rem;
+  font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .nav-brand-badge {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: var(--brand-ink);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background: #0b1f3a;
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.28);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.22);
+}
+
+[data-theme='dark'] .nav-brand-badge {
+  background: #13294b;
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.nav-brand-accent {
+  color: var(--positive);
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.15rem;
 }
 
 .nav-link {
@@ -236,7 +248,7 @@ textarea:focus-visible,
   text-decoration: none;
   font-size: 0.84rem;
   font-weight: 500;
-  padding: 0.95rem 0.7rem;
+  padding: 1.05rem 0.72rem;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   white-space: nowrap;
@@ -250,7 +262,7 @@ textarea:focus-visible,
 
 .nav-link.active {
   color: var(--brand);
-  font-weight: 600;
+  font-weight: 700;
   border-bottom-color: var(--brand);
 }
 
@@ -948,11 +960,11 @@ textarea:focus-visible,
   left: 0;
   z-index: 3;
   background: var(--bg-surface);
-  box-shadow: 4px 0 10px -6px rgba(20, 20, 18, 0.14);
+  box-shadow: 4px 0 12px -6px rgba(15, 23, 42, 0.12);
 }
 
 [data-theme='dark'] .sticky-col {
-  box-shadow: 4px 0 12px -6px rgba(0, 0, 0, 0.55);
+  box-shadow: 4px 0 14px -6px rgba(0, 0, 0, 0.65);
 }
 
 .data-table thead .sticky-col {
@@ -967,7 +979,7 @@ textarea:focus-visible,
 .data-table tbody tr.row-selected .sticky-col,
 .data-table tbody tr.row-spotlight .sticky-col {
   background: var(--bg-surface-elevated);
-  box-shadow: inset 3px 0 0 var(--brand), 4px 0 10px -6px rgba(20, 20, 18, 0.14);
+  box-shadow: inset 3px 0 0 var(--brand), 4px 0 12px -6px rgba(15, 23, 42, 0.14);
 }
 
 .sortable-col,
@@ -1587,8 +1599,8 @@ textarea:focus-visible,
   animation: toast-in 0.2s ease;
 }
 
-.toast-success { background: #0b3d26; color: #ecfdf5; border: 1px solid var(--positive-bright); }
-.toast-info { background: #1c1b18; color: #f8f6f0; border: 1px solid var(--border-strong); }
+.toast-success { background: #064e3b; color: #ecfdf5; border: 1px solid var(--positive-bright); }
+.toast-info { background: #0f172a; color: #f8fafc; border: 1px solid var(--border-strong); }
 .toast-error { background: #7f1d1d; color: #fef2f2; border: 1px solid var(--negative-bright); }
 
 @keyframes toast-in {
@@ -1601,9 +1613,9 @@ textarea:focus-visible,
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: rgba(17, 17, 15, 0.6);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(7, 13, 23, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: flex-start;
   justify-content: center;

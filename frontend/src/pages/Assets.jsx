@@ -93,23 +93,23 @@ function Assets() {
       {/* KPI Summary Strip */}
       {!loading && items.length > 0 && (
         <div className="kpi-grid-responsive">
-          <div className="card" style={styles.kpiCard}>
-            <span style={styles.kpiLabel}>{assetType === 'fii' ? 'FIIs Listados' : 'ETFs Listados'}</span>
-            <strong className="num" style={styles.kpiVal}>{items.length}</strong>
+          <div className="kpi-card">
+            <span className="kpi-card-label">{assetType === 'fii' ? 'FIIs Listados' : 'ETFs Listados'}</span>
+            <strong className="kpi-card-value">{items.length}</strong>
           </div>
-          <div className="card" style={styles.kpiCard}>
-            <span style={styles.kpiLabel}>Em Alta Hoje</span>
-            <strong className="num" style={{ ...styles.kpiVal, color: 'var(--positive)' }}>{upCount}</strong>
+          <div className="kpi-card">
+            <span className="kpi-card-label">Em Alta Hoje</span>
+            <strong className="kpi-card-value" style={{ color: 'var(--positive)' }}>{upCount}</strong>
           </div>
           {assetType === 'fii' && (
             <>
-              <div className="card" style={styles.kpiCard}>
-                <span style={styles.kpiLabel}>Com Desconto (P/VP &lt; 1)</span>
-                <strong className="num" style={{ ...styles.kpiVal, color: 'var(--brand)' }}>{discountedFiis}</strong>
+              <div className="kpi-card">
+                <span className="kpi-card-label">Com Desconto (P/VP &lt; 1)</span>
+                <strong className="kpi-card-value" style={{ color: 'var(--brand)' }}>{discountedFiis}</strong>
               </div>
-              <div className="card" style={styles.kpiCard}>
-                <span style={styles.kpiLabel}>DY Anualizado ≥ 9%</span>
-                <strong className="num" style={{ ...styles.kpiVal, color: 'var(--positive)' }}>{highDyFiis}</strong>
+              <div className="kpi-card">
+                <span className="kpi-card-label">DY Anualizado ≥ 9%</span>
+                <strong className="kpi-card-value" style={{ color: 'var(--positive)' }}>{highDyFiis}</strong>
               </div>
             </>
           )}

@@ -1,8 +1,8 @@
 :root {
-  /* Typography */
+  /* Typography — Modern Fintech Precision */
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Plus Jakarta Sans', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Spacing scale (4pt / 8pt grid) */
   --space-1: 4px;
@@ -21,132 +21,135 @@
   --radius-xl: 14px;
   --radius-pill: 999px;
 
-  /* Light theme — Warm Ivory Parchment & Institutional Forest Green */
-  --bg-canvas: #f7f5ef;
+  /* Light theme — Crisp Institutional Alabaster, Deep Navy & Financial Emerald */
+  --bg-canvas: #f4f6fa;
   --bg-surface: #ffffff;
   --bg-surface-elevated: #ffffff;
-  --bg-surface-subtle: #f1ede4;
-  --bg-surface-hover: #e8e2d5;
-  --bg-nav: rgba(247, 245, 239, 0.92);
+  --bg-surface-subtle: #f8fafc;
+  --bg-surface-hover: #eef2f7;
+  --bg-nav: rgba(255, 255, 255, 0.88);
   --bg-hero: #ffffff;
   --bg-input: #ffffff;
-  --bg-tooltip: #191815;
+  --bg-tooltip: #0b192c;
 
-  --text-primary: #141412;
-  --text-secondary: #383631;
-  --text-muted: #5c5951;
-  --text-subtle: #6b675e;
-  --text-on-tooltip: #f7f5ef;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+  --text-on-tooltip: #f8fafc;
 
-  --border-subtle: #e3ddd0;
-  --border-strong: #c9c1af;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
 
-  --brand: #0f5132;
-  --brand-hover: #0a3c24;
+  /* Trust Anchor: Deep Institutional Navy */
+  --brand: #0f2942;
+  --brand-hover: #173c61;
   --brand-ink: #ffffff;
-  --brand-soft: rgba(15, 81, 50, 0.08);
-  --brand-soft-hover: rgba(15, 81, 50, 0.14);
-  --brand-border: rgba(15, 81, 50, 0.25);
+  --brand-soft: rgba(15, 41, 66, 0.07);
+  --brand-soft-hover: rgba(15, 41, 66, 0.13);
+  --brand-border: rgba(15, 41, 66, 0.22);
 
-  --positive: #0f6b3e;
-  --positive-bright: #15803d;
-  --positive-soft: #eaf6ef;
-  --positive-border: rgba(15, 107, 62, 0.24);
+  /* Financial Semantics: Emerald Gain & Crimson Loss */
+  --positive: #059669;
+  --positive-bright: #10b981;
+  --positive-soft: #ecfdf5;
+  --positive-border: rgba(5, 150, 105, 0.24);
 
-  --negative: #b42318;
-  --negative-bright: #dc2626;
-  --negative-soft: #fef0ef;
-  --negative-border: rgba(180, 35, 24, 0.24);
+  --negative: #dc2626;
+  --negative-bright: #ef4444;
+  --negative-soft: #fef2f2;
+  --negative-border: rgba(220, 38, 38, 0.24);
 
-  --warning: #9a5706;
-  --warning-soft: #fef6e6;
-  --warning-border: rgba(154, 87, 6, 0.25);
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --warning-border: rgba(180, 83, 9, 0.24);
 
-  --info: #0369a1;
-  --info-soft: #eef7fc;
-  --info-border: rgba(3, 105, 161, 0.24);
+  --info: #0284c7;
+  --info-soft: #f0f9ff;
+  --info-border: rgba(2, 132, 199, 0.24);
 
   --gold: #d97706;
   --gold-soft: #fef3c7;
 
   /* Data visualization palette */
-  --chart-1: #0f5132;
-  --chart-2: #15803d;
+  --chart-1: #0f2942;
+  --chart-2: #059669;
   --chart-3: #d97706;
-  --chart-4: #0369a1;
-  --chart-5: #7c3aed;
+  --chart-4: #0284c7;
+  --chart-5: #6366f1;
 
-  --purple: #57534e;
-  --cyan: #0f5132;
+  --purple: #64748b;
+  --cyan: #0284c7;
 
   /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(20, 20, 18, 0.04);
-  --shadow-sm: 0 1px 3px rgba(20, 20, 18, 0.05), 0 1px 2px rgba(20, 20, 18, 0.03);
-  --shadow-md: 0 4px 12px rgba(20, 20, 18, 0.07), 0 1px 3px rgba(20, 20, 18, 0.04);
-  --shadow-lg: 0 16px 36px rgba(20, 20, 18, 0.12), 0 4px 12px rgba(20, 20, 18, 0.06);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14), 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 
 [data-theme='dark'] {
-  /* Dark theme — Warm Espresso Charcoal */
-  --bg-canvas: #10100e;
-  --bg-surface: #181714;
-  --bg-surface-elevated: #21201b;
-  --bg-surface-subtle: #1f1e19;
-  --bg-surface-hover: #292721;
-  --bg-nav: rgba(16, 16, 14, 0.90);
-  --bg-hero: #181714;
-  --bg-input: #141310;
-  --bg-tooltip: #262520;
+  /* Dark theme — Obsidian Midnight Navy Terminal */
+  --bg-canvas: #070d17;
+  --bg-surface: #0e1726;
+  --bg-surface-elevated: #142033;
+  --bg-surface-subtle: #111c2e;
+  --bg-surface-hover: #192840;
+  --bg-nav: rgba(10, 17, 29, 0.88);
+  --bg-hero: #0e1726;
+  --bg-input: #0a1220;
+  --bg-tooltip: #17253b;
 
-  --text-primary: #f4f2ec;
-  --text-secondary: #cdc9bf;
-  --text-muted: #9e998e;
-  --text-subtle: #8b867b;
-  --text-on-tooltip: #f4f2ec;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --text-on-tooltip: #f8fafc;
 
-  --border-subtle: #2b2923;
-  --border-strong: #3f3c33;
+  --border-subtle: #1e2e46;
+  --border-strong: #2d4263;
 
-  --brand: #34a86e;
-  --brand-hover: #46bd80;
-  --brand-ink: #07140d;
-  --brand-soft: rgba(52, 168, 110, 0.14);
-  --brand-soft-hover: rgba(52, 168, 110, 0.22);
-  --brand-border: rgba(52, 168, 110, 0.34);
+  /* Luminous Sapphire Accent for Dark Mode Contrast */
+  --brand: #3b82f6;
+  --brand-hover: #60a5fa;
+  --brand-ink: #ffffff;
+  --brand-soft: rgba(59, 130, 246, 0.14);
+  --brand-soft-hover: rgba(59, 130, 246, 0.22);
+  --brand-border: rgba(59, 130, 246, 0.34);
 
-  --positive: #3fb97c;
-  --positive-bright: #46bd80;
-  --positive-soft: rgba(52, 168, 110, 0.15);
-  --positive-border: rgba(52, 168, 110, 0.32);
+  --positive: #34d399;
+  --positive-bright: #10b981;
+  --positive-soft: rgba(16, 185, 129, 0.14);
+  --positive-border: rgba(52, 211, 153, 0.3);
 
-  --negative: #f06e66;
-  --negative-bright: #ef6c64;
-  --negative-soft: rgba(224, 93, 85, 0.15);
-  --negative-border: rgba(224, 93, 85, 0.32);
+  --negative: #f87171;
+  --negative-bright: #ef4444;
+  --negative-soft: rgba(239, 68, 68, 0.14);
+  --negative-border: rgba(248, 113, 113, 0.3);
 
-  --warning: #e5a93b;
-  --warning-soft: rgba(229, 169, 59, 0.15);
-  --warning-border: rgba(229, 169, 59, 0.32);
+  --warning: #fbbf24;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --warning-border: rgba(251, 191, 36, 0.3);
 
   --info: #38bdf8;
-  --info-soft: rgba(56, 189, 248, 0.15);
-  --info-border: rgba(56, 189, 248, 0.32);
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --info-border: rgba(56, 189, 248, 0.3);
 
   --gold: #fbbf24;
   --gold-soft: rgba(245, 158, 11, 0.18);
 
   /* Data visualization palette */
-  --chart-1: #34a86e;
-  --chart-2: #38bdf8;
+  --chart-1: #3b82f6;
+  --chart-2: #10b981;
   --chart-3: #fbbf24;
-  --chart-4: #f06e66;
+  --chart-4: #38bdf8;
   --chart-5: #a78bfa;
 
-  --purple: #a8a29e;
-  --cyan: #34a86e;
+  --purple: #94a3b8;
+  --cyan: #38bdf8;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.42);
-  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.62);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.68);
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 
-const PALETTE = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-3)', 'var(--chart-5)'];
+const PALETTE = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)'];
 
 const AXES = [
   {
@@ -47,7 +47,7 @@ const AXES = [
     label: 'Saúde Fin.',
     score: (s) => {
       const d = s.endividamento?.dividaLiquidaEbitda;
-      if (d == null) return 75; // bancos / sem dívida líquida reportada
+      if (d == null) return 75;
       if (d <= 0) return 100;
       if (d <= 1.5) return 85;
       if (d <= 2.5) return 68;
@@ -58,12 +58,13 @@ const AXES = [
 ];
 
 function RadarChart({ stocks = [] }) {
+  const [focusSymbol, setFocusSymbol] = React.useState(null);
   if (!stocks || stocks.length === 0) return null;
 
   const size = 320;
   const cx = size / 2;
   const cy = size / 2;
-  const maxR = 112;
+  const maxR = 110;
   const levels = [25, 50, 75, 100];
 
   const angleFor = (idx) => (Math.PI * 2 * idx) / AXES.length - Math.PI / 2;
@@ -79,21 +80,37 @@ function RadarChart({ stocks = [] }) {
       <div style={{ flex: '1 1 280px' }}>
         <h3 style={styles.title}>Radar Fundamentalista (5 Pilares)</h3>
         <p style={styles.desc}>
-          Visualização normalizada (0–100) comparando Valuation, Dividendos, Rentabilidade (ROE), Margem Líquida e Saúde Financeira.
+          Visualização normalizada (0–100) comparando Valuation, Dividendos, Rentabilidade (ROE), Margem Líquida e Saúde Financeira. Passe o mouse sobre um ticker para destacar.
         </p>
 
         <div style={styles.legend}>
-          {stocks.map((s, idx) => (
-            <div key={s.symbol} style={styles.legendItem}>
-              <span style={{ ...styles.swatch, background: PALETTE[idx % PALETTE.length] }} />
-              <strong className="mono" style={{ fontSize: '0.84rem', color: 'var(--text-primary)' }}>
-                {s.symbol}
-              </strong>
-              <span className="num" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                ({s.viability?.score ?? '—'} pts)
-              </span>
-            </div>
-          ))}
+          {stocks.map((s, idx) => {
+            const active = focusSymbol === s.symbol;
+            const dimmed = focusSymbol && !active;
+            return (
+              <button
+                key={s.symbol}
+                type="button"
+                onMouseEnter={() => setFocusSymbol(s.symbol)}
+                onMouseLeave={() => setFocusSymbol(null)}
+                onFocus={() => setFocusSymbol(s.symbol)}
+                onBlur={() => setFocusSymbol(null)}
+                style={{
+                  ...styles.legendItem,
+                  opacity: dimmed ? 0.45 : 1,
+                  borderColor: active ? PALETTE[idx % PALETTE.length] : 'var(--border-subtle)',
+                }}
+              >
+                <span style={{ ...styles.swatch, background: PALETTE[idx % PALETTE.length] }} />
+                <strong className="mono" style={{ fontSize: '0.82rem', color: 'var(--text-primary)' }}>
+                  {s.symbol}
+                </strong>
+                <span className="num" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                  {s.viability?.score ?? '—'} pts
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -107,6 +124,7 @@ function RadarChart({ stocks = [] }) {
               points={pts}
               fill="none"
               stroke="var(--border-subtle)"
+              strokeDasharray={lv < 100 ? '2 3' : undefined}
               strokeWidth="1"
             />
           );
@@ -137,18 +155,20 @@ function RadarChart({ stocks = [] }) {
         {stocks.map((s, sIdx) => {
           const color = PALETTE[sIdx % PALETTE.length];
           const pts = AXES.map((ax, i) => pointAt(i, ax.score(s)).join(',')).join(' ');
+          const active = focusSymbol === s.symbol;
+          const dimmed = focusSymbol && !active;
           return (
-            <g key={s.symbol}>
+            <g key={s.symbol} style={{ transition: 'opacity 0.16s ease' }} opacity={dimmed ? 0.18 : 1}>
               <polygon
                 points={pts}
                 fill={color}
-                fillOpacity="0.16"
+                fillOpacity={active ? '0.26' : '0.14'}
                 stroke={color}
-                strokeWidth="2.2"
+                strokeWidth={active ? '2.8' : '2'}
               />
               {AXES.map((ax, i) => {
                 const [px, py] = pointAt(i, ax.score(s));
-                return <circle key={ax.key} cx={px} cy={py} r="3.5" fill={color} />;
+                return <circle key={ax.key} cx={px} cy={py} r={active ? '4.2' : '3.2'} fill={color} />;
               })}
             </g>
           );
@@ -171,7 +191,7 @@ const styles = {
   title: {
     margin: '0 0 0.35rem 0',
     fontSize: '1.02rem',
-    fontWeight: 800,
+    fontWeight: 700,
     color: 'var(--text-primary)',
   },
   desc: {
@@ -184,20 +204,25 @@ const styles = {
   legend: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: '0.65rem 1.15rem',
+    gap: '0.5rem',
   },
   legendItem: {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '0.4rem',
+    gap: '0.45rem',
+    padding: '0.35rem 0.65rem',
+    borderRadius: 'var(--radius-md)',
+    border: '1px solid var(--border-subtle)',
+    background: 'var(--bg-surface-subtle)',
+    cursor: 'pointer',
+    transition: 'opacity 0.15s ease, border-color 0.15s ease',
   },
   swatch: {
-    width: '12px',
-    height: '12px',
+    width: '10px',
+    height: '10px',
     borderRadius: '3px',
     display: 'inline-block',
   },
 };
 
 export default RadarChart;
-

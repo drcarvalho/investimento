@@ -6,6 +6,7 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
   const [data, setData] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
   const [mode, setMode] = React.useState('value'); // 'value' | 'pct'
+  const [hoverIdx, setHoverIdx] = React.useState(null);
 
   React.useEffect(() => {
     let active = true;
@@ -62,10 +63,14 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
 
   if (loading || snapshots.length === 0 || series.length === 0) return null;
 
-  const W = 680;
-  const H = 148;
-  const PAD_X = 14;
-  const PAD_Y = 16;
+  const W = 720;
+  const H = 176;
+  const PAD_L = 66;
+  const PAD_R = 16;
+  const PAD_T = 14;
+  const PAD_B = 26;
+  const PLOT_W = W - PAD_L - PAD_R;
+  const PLOT_H = H - PAD_T - PAD_B;
 
   const isPct = mode === 'pct';
   const allVals = isPct
@@ -74,16 +79,16 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
 
   const rawMin = Math.min(...allVals);
   const rawMax = Math.max(...allVals);
-  const pad = Math.max((rawMax - rawMin) * 0.08, isPct ? 0.5 : rawMax * 0.04 || 1);
+  const pad = Math.max((rawMax - rawMin) * 0.1, isPct ? 0.5 : rawMax * 0.04 || 1);
   const minVal = rawMin - pad;
   const maxVal = rawMax + pad;
   const range = Math.max(maxVal - minVal, 0.01);
 
   const toX = (idx) =>
     series.length === 1
-      ? W / 2
-      : PAD_X + (idx / (series.length - 1)) * (W - PAD_X * 2);
-  const toY = (val) => H - PAD_Y - ((val - minVal) / range) * (H - PAD_Y * 2);
+      ? PAD_L + PLOT_W / 2
+      : PAD_L + (idx / (series.length - 1)) * PLOT_W;
+  const toY = (val) => PAD_T + PLOT_H - ((val - minVal) / range) * PLOT_H;
 
   const primaryPts = series
     .map((s, i) => `${toX(i).toFixed(1)},${toY(isPct ? s.relPct : s.totalValue).toFixed(1)}`)
@@ -96,38 +101,57 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
     : '';
   const areaPts =
     series.length > 1
-      ? `${toX(0).toFixed(1)},${H - PAD_Y} ${primaryPts} ${toX(series.length - 1).toFixed(1)},${H - PAD_Y}`
+      ? `${toX(0).toFixed(1)},${PAD_T + PLOT_H} ${primaryPts} ${toX(series.length - 1).toFixed(1)},${PAD_T + PLOT_H}`
       : '';
 
   const latestPoint = series[series.length - 1];
+  const activePoint = hoverIdx != null && series[hoverIdx] ? series[hoverIdx] : null;
+  const activeX = hoverIdx != null ? toX(hoverIdx) : null;
+  const activeY = activePoint ? toY(isPct ? activePoint.relPct : activePoint.totalValue) : null;
   const fmtPct = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')}%`;
+  const fmtAxisVal = (v) => {
+    if (isPct) return `${v >= 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}%`;
+    if (Math.abs(v) >= 1e6) return `${(v / 1e6).toFixed(1).replace('.', ',')}M`;
+    if (Math.abs(v) >= 1e3) return `${(v / 1e3).toFixed(1).replace('.', ',')}k`;
+    return `${Math.round(v)}`;
+  };
+  const yTicks = [maxVal, minVal + range * 0.5, minVal];
+
+  const updatePointer = (clientX, target) => {
+    if (series.length < 2) return;
+    const rect = target.getBoundingClientRect();
+    const relX = ((clientX - rect.left) / rect.width) * W;
+    const ratio = Math.min(1, Math.max(0, (relX - PAD_L) / PLOT_W));
+    setHoverIdx(Math.round(ratio * (series.length - 1)));
+  };
+
+  const tipLeftPct = activeX != null ? (activeX / W) * 100 : 0;
+  const tipPlaceLeft = tipLeftPct > 62;
 
   return (
     <div className="card" style={{ padding: '1.25rem 1.35rem', marginBottom: '1.25rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
         <div>
-          <h2 className="section-title" style={{ fontSize: '0.96rem', margin: 0 }}>
+          <h2 className="section-title" style={{ fontSize: '0.98rem', margin: 0 }}>
             Evolução Patrimonial ({snapshots.length} {snapshots.length === 1 ? 'registro' : 'registros'})
           </h2>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>
+          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
             {isPct
               ? `Variação acumulada da carteira vs. Selic pro-rata (${formatDateBr(first.date)} – ${formatDateBr(latest.date)}).`
               : `Patrimônio atualizado vs. custo investido (${formatDateBr(first.date)} – ${formatDateBr(latest.date)}).`}
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className="segmented-tabs" role="group" aria-label="Modo de visualização patrimonial">
           <button
             type="button"
-            className={`chip-btn ${mode === 'value' ? 'active' : ''}`}
-            style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem' }}
+            className={`segmented-tab ${mode === 'value' ? 'active' : ''}`}
             onClick={() => setMode('value')}
           >
             Patrimônio (R$)
           </button>
           <button
             type="button"
-            className={`chip-btn ${mode === 'pct' ? 'active' : ''}`}
-            style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem' }}
+            className={`segmented-tab ${mode === 'pct' ? 'active' : ''}`}
             onClick={() => setMode('pct')}
           >
             Rentab. (%) vs. Selic
@@ -135,17 +159,17 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap', alignItems: 'center', fontSize: '0.74rem', marginBottom: '0.5rem' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--text-secondary)' }}>
-          <span style={{ width: 10, height: 3, background: 'var(--brand)', display: 'inline-block' }} />
+      <div style={{ display: 'flex', gap: '0.95rem', flexWrap: 'wrap', alignItems: 'center', fontSize: '0.76rem', marginBottom: '0.6rem' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)' }}>
+          <span style={{ width: 12, height: 3, borderRadius: 2, background: 'var(--positive-bright)', display: 'inline-block' }} />
           {isPct ? 'Carteira:' : 'Patrimônio:'}{' '}
           <strong className="num">
             {isPct ? fmtPct(latestPoint.relPct) : displayBrl(latest.totalValue)}
           </strong>
         </span>
         {hasSecondary && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--text-muted)' }}>
-            <span style={{ width: 10, height: 2, borderTop: '2px dashed var(--text-subtle)', display: 'inline-block' }} />
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)' }}>
+            <span style={{ width: 12, height: 2, borderTop: '2px dashed var(--text-subtle)', display: 'inline-block' }} />
             {isPct ? 'Selic período:' : 'Custo:'}{' '}
             <strong className="num">
               {isPct ? fmtPct(latestPoint.selicCumPct ?? 0) : displayBrl(latest.totalCost)}
@@ -153,33 +177,114 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
           </span>
         )}
         {selicAnnual != null && !isPct && (
-          <span className="pill pill-neutral num" style={{ fontSize: '0.7rem' }}>
+          <span className="pill pill-neutral num" style={{ fontSize: '0.69rem' }}>
             Ref. Selic: {selicAnnual.toFixed(2).replace('.', ',')}% a.a.
           </span>
         )}
       </div>
 
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        style={{ width: '100%', height: 150, display: 'block', overflow: 'visible' }}
-        role="img"
-        aria-label={isPct ? 'Gráfico de rentabilidade acumulada da carteira versus Selic' : 'Gráfico de evolução patrimonial da carteira'}
-      >
-        <line x1={PAD_X} y1={H - PAD_Y} x2={W - PAD_X} y2={H - PAD_Y} stroke="var(--border-subtle)" strokeWidth="1" />
-        <line x1={PAD_X} y1={PAD_Y} x2={W - PAD_X} y2={PAD_Y} stroke="var(--border-subtle)" strokeDasharray="3 3" strokeWidth="1" />
-
-        {series.length > 1 ? (
-          <>
-            <polygon points={areaPts} fill="var(--brand)" opacity="0.1" />
+      <div className="chart-stage">
+        {activePoint && (
+          <div
+            className="chart-tooltip-float"
+            style={
+              tipPlaceLeft
+                ? { right: `calc(${100 - tipLeftPct}% + 12px)` }
+                : { left: `calc(${tipLeftPct}% + 12px)` }
+            }
+            aria-hidden="true"
+          >
+            <div className="chart-tooltip-date">{formatDateBr(activePoint.date)}</div>
+            <div className="chart-tooltip-row">
+              <span style={{ opacity: 0.8 }}>{isPct ? 'Carteira' : 'Patrimônio'}</span>
+              <strong className="mono" style={{ color: '#34d399' }}>
+                {isPct ? fmtPct(activePoint.relPct) : displayBrl(activePoint.totalValue)}
+              </strong>
+            </div>
             {hasSecondary && (
-              <polyline points={secondaryPts} fill="none" stroke="var(--text-subtle)" strokeWidth="1.5" strokeDasharray="4 4" />
+              <div className="chart-tooltip-row">
+                <span style={{ opacity: 0.8 }}>{isPct ? 'Selic' : 'Custo'}</span>
+                <span className="mono">
+                  {isPct ? fmtPct(activePoint.selicCumPct ?? 0) : displayBrl(activePoint.totalCost)}
+                </span>
+              </div>
             )}
-            <polyline points={primaryPts} fill="none" stroke="var(--brand)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          </>
-        ) : (
-          <circle cx={toX(0)} cy={toY(isPct ? latestPoint.relPct : latest.totalValue)} r="5" fill="var(--brand)" />
+          </div>
         )}
-      </svg>
+
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          style={{ width: '100%', height: 'auto', display: 'block', cursor: series.length > 1 ? 'crosshair' : 'default', touchAction: 'pan-y' }}
+          role="img"
+          aria-label={isPct ? 'Gráfico de rentabilidade acumulada da carteira versus Selic' : 'Gráfico de evolução patrimonial da carteira'}
+          onMouseMove={(e) => updatePointer(e.clientX, e.currentTarget)}
+          onMouseLeave={() => setHoverIdx(null)}
+          onTouchStart={(e) => { if (e.touches[0]) updatePointer(e.touches[0].clientX, e.currentTarget); }}
+          onTouchMove={(e) => { if (e.touches[0]) updatePointer(e.touches[0].clientX, e.currentTarget); }}
+        >
+          <defs>
+            <linearGradient id="pf-evo-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--positive-bright)" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="var(--positive-bright)" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+
+          {yTicks.map((val, idx) => {
+            const y = toY(val);
+            return (
+              <g key={idx}>
+                <line
+                  x1={PAD_L}
+                  y1={y}
+                  x2={W - PAD_R}
+                  y2={y}
+                  stroke="var(--border-subtle)"
+                  strokeDasharray={idx === 2 ? undefined : '3 3'}
+                  strokeWidth="1"
+                />
+                <text
+                  x={PAD_L - 8}
+                  y={y + 3.5}
+                  textAnchor="end"
+                  fontSize="10"
+                  fill="var(--text-subtle)"
+                  fontFamily="var(--font-mono)"
+                >
+                  {fmtAxisVal(val)}
+                </text>
+              </g>
+            );
+          })}
+
+          {series.length > 1 && (
+            <>
+              <text x={PAD_L} y={H - 6} fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
+                {formatDateBr(first.date)}
+              </text>
+              <text x={W - PAD_R} y={H - 6} textAnchor="end" fontSize="10" fill="var(--text-subtle)" fontFamily="var(--font-mono)">
+                {formatDateBr(latest.date)}
+              </text>
+              <polygon points={areaPts} fill="url(#pf-evo-grad)" />
+              {hasSecondary && (
+                <polyline points={secondaryPts} fill="none" stroke="var(--text-subtle)" strokeWidth="1.5" strokeDasharray="4 4" />
+              )}
+              <polyline points={primaryPts} fill="none" stroke="var(--positive-bright)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          )}
+
+          {series.length === 1 && (
+            <circle cx={toX(0)} cy={toY(isPct ? latestPoint.relPct : latest.totalValue)} r="5" fill="var(--positive-bright)" />
+          )}
+
+          {activePoint && activeX != null && activeY != null && (
+            <g style={{ pointerEvents: 'none' }}>
+              <line x1={activeX} x2={activeX} y1={PAD_T} y2={PAD_T + PLOT_H} stroke="var(--text-subtle)" strokeDasharray="3 3" opacity="0.7" />
+              <circle cx={activeX} cy={activeY} r="8" fill="var(--positive-bright)" opacity="0.2" />
+              <circle cx={activeX} cy={activeY} r="4" fill="var(--positive-bright)" stroke="var(--bg-surface)" strokeWidth="2" />
+            </g>
+          )}
+        </svg>
+      </div>
     </div>
   );
 }

@@ -56,16 +56,17 @@ const styles = {
     gap: '0.4rem',
   },
   title: {
-    fontSize: '0.72rem',
+    fontSize: '0.69rem',
     fontWeight: 700,
     color: 'var(--text-muted)',
     textTransform: 'uppercase',
-    letterSpacing: '0.04em',
+    letterSpacing: '0.055em',
   },
   value: {
-    fontSize: '1.35rem',
-    fontWeight: 700,
+    fontSize: '1.38rem',
+    fontWeight: 800,
     lineHeight: 1.2,
+    letterSpacing: '-0.02em',
   },
   subtitle: {
     fontSize: '0.73rem',

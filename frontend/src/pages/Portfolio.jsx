@@ -7,6 +7,7 @@ import {
   EyeOffIcon,
   RefreshIcon,
   ScaleIcon,
+  WalletIcon,
   XIcon,
 } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
@@ -20,31 +21,38 @@ import { escapeCsvCell, sanitizeTicker } from '../utils/security';
 
 const SECTOR_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-4)', 'var(--chart-3)', 'var(--text-subtle)', 'var(--negative)', 'var(--chart-5)'];
 
-function SectorDonut({ sectors = [] }) {
+function SectorDonut({ sectors = [], hoveredSector, onHoverSector }) {
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
   let cumulativePct = 0;
+  const activeSector = sectors.find((s) => s.sector === hoveredSector);
 
   return (
-    <div style={{ position: 'relative', width: 148, height: 148, flexShrink: 0 }}>
-      <svg width="148" height="148" viewBox="0 0 148 148" style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
-        <circle cx="74" cy="74" r={radius} fill="none" stroke="var(--border-subtle)" strokeWidth="18" />
+    <div style={{ position: 'relative', width: 152, height: 152, flexShrink: 0 }}>
+      <svg width="152" height="152" viewBox="0 0 152 152" style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
+        <circle cx="76" cy="76" r={radius} fill="none" stroke="var(--border-subtle)" strokeWidth="18" />
         {sectors.map((s, idx) => {
           const pct = Math.max(0, Math.min(100, s.pct));
           const dashLen = (pct / 100) * circumference;
           const dashOffset = -(cumulativePct / 100) * circumference;
           cumulativePct += pct;
+          const isHovered = hoveredSector === s.sector;
+          const dimmed = hoveredSector && !isHovered;
           return (
             <circle
               key={s.sector}
-              cx="74"
-              cy="74"
+              cx="76"
+              cy="76"
               r={radius}
               fill="none"
               stroke={SECTOR_COLORS[idx % SECTOR_COLORS.length]}
-              strokeWidth="18"
+              strokeWidth={isHovered ? '22' : '18'}
               strokeDasharray={`${Math.max(0, dashLen - 1.5)} ${circumference}`}
               strokeDashoffset={dashOffset}
+              opacity={dimmed ? 0.35 : 1}
+              style={{ cursor: 'pointer', transition: 'opacity 0.15s ease, stroke-width 0.15s ease' }}
+              onMouseEnter={() => onHoverSector?.(s.sector)}
+              onMouseLeave={() => onHoverSector?.(null)}
             />
           );
         })}
@@ -58,14 +66,29 @@ function SectorDonut({ sectors = [] }) {
           alignItems: 'center',
           justifyContent: 'center',
           textAlign: 'center',
+          pointerEvents: 'none',
+          padding: '0 16px',
         }}
       >
-        <span className="num" style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>
-          {sectors.length}
-        </span>
-        <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-          {sectors.length === 1 ? 'Setor' : 'Setores'}
-        </span>
+        {activeSector ? (
+          <>
+            <span className="num" style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>
+              {activeSector.pct.toFixed(1).replace('.', ',')}%
+            </span>
+            <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
+              {activeSector.sector}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="num" style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>
+              {sectors.length}
+            </span>
+            <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {sectors.length === 1 ? 'Setor' : 'Setores'}
+            </span>
+          </>
+        )}
       </div>
     </div>
   );
@@ -123,6 +146,7 @@ function Portfolio() {
   const [suggestions, setSuggestions] = React.useState([]);
   const [acOpen, setAcOpen] = React.useState(false);
   const [selectedQuote, setSelectedQuote] = React.useState(null);
+  const [hoveredSector, setHoveredSector] = React.useState(null);
   const qtyInputRef = React.useRef(null);
   const toolsRef = React.useRef(null);
   const acRef = React.useRef(null);
@@ -532,30 +556,29 @@ function Portfolio() {
 
       {/* Executive KPI Strip */}
       <div className="kpi-grid-responsive">
-        <div className="card" style={styles.kpiCard}>
-          <span style={styles.kpiLabel}>Patrimônio Atual</span>
-          <strong className="num" style={styles.kpiValue}>
+        <div className="kpi-card">
+          <span className="kpi-card-label">Patrimônio Atual</span>
+          <strong className="kpi-card-value">
             {loading ? '—' : displayBrl(summary.totalValue ?? summary.totalCost)}
           </strong>
-          <span style={styles.kpiSub}>
+          <span className="kpi-card-sub">
             {summary.assetCount || 0} {(summary.assetCount || 0) === 1 ? 'ativo na carteira' : 'ativos na carteira'}
           </span>
         </div>
 
-        <div className="card" style={styles.kpiCard}>
-          <span style={styles.kpiLabel}>Total Investido</span>
-          <strong className="num" style={styles.kpiValue}>
+        <div className="kpi-card">
+          <span className="kpi-card-label">Total Investido</span>
+          <strong className="kpi-card-value">
             {loading ? '—' : displayBrl(summary.totalCost)}
           </strong>
-          <span style={styles.kpiSub}>Custo acumulado dos aportes</span>
+          <span className="kpi-card-sub">Custo acumulado dos aportes</span>
         </div>
 
-        <div className="card" style={styles.kpiCard}>
-          <span style={styles.kpiLabel}>Resultado Acumulado</span>
+        <div className="kpi-card">
+          <span className="kpi-card-label">Resultado Acumulado</span>
           <strong
-            className="num"
+            className="kpi-card-value"
             style={{
-              ...styles.kpiValue,
               color:
                 summary.totalProfitLoss == null
                   ? 'var(--text-primary)'
@@ -567,9 +590,8 @@ function Portfolio() {
             {loading ? '—' : displayBrl(summary.totalProfitLoss)}
           </strong>
           <span
-            className="num"
+            className="kpi-card-sub num"
             style={{
-              ...styles.kpiSub,
               fontWeight: 700,
               color:
                 summary.totalProfitLossPct == null
@@ -583,12 +605,12 @@ function Portfolio() {
           </span>
         </div>
 
-        <div className="card" style={styles.kpiCard}>
-          <span style={styles.kpiLabel}>Dividendos Estimados</span>
-          <strong className="num" style={{ ...styles.kpiValue, color: 'var(--positive)' }}>
+        <div className="kpi-card">
+          <span className="kpi-card-label">Dividendos Estimados</span>
+          <strong className="kpi-card-value" style={{ color: 'var(--positive)' }}>
             {loading ? '—' : displayBrl(summary.estimatedAnnualDividends)}
           </strong>
-          <span style={styles.kpiSub}>
+          <span className="kpi-card-sub">
             ~{displayBrl(summary.estimatedMonthlyDividends)} / mês (base DY 12m)
           </span>
         </div>
@@ -780,14 +802,21 @@ function Portfolio() {
             )}
           </div>
           <div className="portfolio-alloc-grid">
-            <SectorDonut sectors={bySector} />
+            <SectorDonut sectors={bySector} hoveredSector={hoveredSector} onHoverSector={setHoveredSector} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               {bySector.map((s, idx) => {
                 const color = SECTOR_COLORS[idx % SECTOR_COLORS.length];
+                const isHovered = hoveredSector === s.sector;
+                const dimmed = hoveredSector && !isHovered;
                 return (
-                  <div key={s.sector}>
+                  <div
+                    key={s.sector}
+                    style={{ opacity: dimmed ? 0.45 : 1, transition: 'opacity 0.15s ease', cursor: 'pointer' }}
+                    onMouseEnter={() => setHoveredSector(s.sector)}
+                    onMouseLeave={() => setHoveredSector(null)}
+                  >
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 4, gap: '0.5rem' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600, color: 'var(--text-secondary)', minWidth: 0 }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600, color: isHovered ? 'var(--text-primary)' : 'var(--text-secondary)', minWidth: 0 }}>
                         <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} />
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.sector}</span>
                       </span>
@@ -828,14 +857,15 @@ function Portfolio() {
             {[1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 44 }} />)}
           </div>
         ) : positions.length === 0 ? (
-          <div style={{ padding: '2.75rem 1.5rem', textAlign: 'center' }}>
-            <h2 style={{ margin: '0 0 0.4rem 0', fontSize: '1.1rem', color: 'var(--text-primary)' }}>
-              Sua carteira está vazia
-            </h2>
-            <p style={{ margin: '0 auto 1.15rem', fontSize: '0.86rem', color: 'var(--text-muted)', maxWidth: 480 }}>
+          <div className="empty-state">
+            <span className="empty-state-icon" aria-hidden="true">
+              <WalletIcon size={20} />
+            </span>
+            <h2 className="empty-state-title">Sua carteira está vazia</h2>
+            <p className="empty-state-desc">
               Registre seus primeiros aportes acima para acompanhar patrimônio, rentabilidade e dividendos estimados.
             </p>
-            <div style={{ display: 'flex', gap: '0.45rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '0.45rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '0.25rem' }}>
               {['PETR4', 'ITUB4', 'VALE3', 'MXRF11', 'BOVA11'].map((sym) => (
                 <button
                   key={sym}
@@ -868,7 +898,7 @@ function Portfolio() {
                   </button>
                 ))}
               </div>
-              <div className="pf-toolbar-controls" style={{ width: '100%' }}>
+              <div className="pf-toolbar-controls">
                 <input
                   type="search"
                   inputMode="search"

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircleIcon, ChevronRightIcon, RefreshIcon, StarIcon, ScaleIcon, XIcon } from '../components/Icons';
+import { CheckCircleIcon, ChevronRightIcon, RefreshIcon, StarIcon, ScaleIcon, XIcon, BookOpenIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import ViabilityBadge from '../components/ViabilityBadge';
 import { showToast } from '../components/Toast';
@@ -300,18 +300,18 @@ function Studies() {
       <WatchlistsManager navigate={navigate} />
 
       {/* Summary Metrics */}
-      <div style={styles.statsGrid}>
-        <div className="card" style={styles.statCard}>
-          <span style={styles.statLabel}>Teses Salvas</span>
-          <strong className="num" style={styles.statVal}>{notes.length}</strong>
+      <div className="kpi-grid-responsive">
+        <div className="kpi-card">
+          <span className="kpi-card-label">Teses Salvas</span>
+          <strong className="kpi-card-value">{notes.length}</strong>
         </div>
-        <div className="card" style={styles.statCard}>
-          <span style={styles.statLabel}>Abaixo do Preço-Alvo</span>
-          <strong className="num" style={{ ...styles.statVal, color: 'var(--positive)' }}>{belowTargetCount}</strong>
+        <div className="kpi-card">
+          <span className="kpi-card-label">Abaixo do Preço-Alvo</span>
+          <strong className="kpi-card-value" style={{ color: 'var(--positive)' }}>{belowTargetCount}</strong>
         </div>
-        <div className="card" style={styles.statCard}>
-          <span style={styles.statLabel}>Progresso Médio Checklist</span>
-          <strong className="num" style={{ ...styles.statVal, color: 'var(--brand)' }}>{avgProgress}%</strong>
+        <div className="kpi-card">
+          <span className="kpi-card-label">Progresso Médio Checklist</span>
+          <strong className="kpi-card-value" style={{ color: 'var(--brand)' }}>{avgProgress}%</strong>
         </div>
       </div>
 
@@ -326,16 +326,20 @@ function Studies() {
           ))}
         </div>
       ) : notes.length === 0 ? (
-        <div className="card" style={styles.emptyCard}>
-          <h2 style={{ margin: '0 0 0.45rem 0', fontSize: '1.15rem' }}>Nenhuma tese registrada ainda</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', maxWidth: 480, margin: '0 auto 1.25rem' }}>
-            Abra qualquer ação, clique na aba <strong>Caderno de Tese</strong> e salve sua análise, riscos, preço-alvo e checklist. Tudo aparecerá organizado aqui!
+        <div className="card empty-state">
+          <span className="empty-state-icon" aria-hidden="true">
+            <BookOpenIcon size={20} />
+          </span>
+          <h2 className="empty-state-title">Nenhuma tese registrada ainda</h2>
+          <p className="empty-state-desc">
+            Abra qualquer ação, clique na aba <strong>Caderno de Tese</strong> e salve sua análise, riscos, preço-alvo e checklist. Tudo aparecerá organizado aqui.
           </p>
-          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '0.25rem' }}>
             {['PETR4', 'VALE3', 'ITUB4', 'BBAS3', 'WEGE3'].map((sym) => (
               <button
                 key={sym}
-                className="btn btn-primary mono"
+                type="button"
+                className="btn btn-primary btn-sm mono"
                 onClick={() => navigate(`/acoes/${sym}?tab=tese`)}
               >
                 Estudar {sym} →

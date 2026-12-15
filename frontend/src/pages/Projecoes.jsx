@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BarChartIcon, BookOpenIcon, InfoIcon } from '../components/Icons';
+import { BarChartIcon, BookOpenIcon, InfoIcon, AlertTriangleIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import { apiFetch } from '../api';
 import {
@@ -282,10 +282,13 @@ function Projecoes() {
       </div>
 
       {/* Disclaimer */}
-      <div className="card" style={styles.disclaimerBox}>
-        <strong>⚠️ Importante:</strong> Estas projeções são <strong>estimativas educativas</strong> baseadas exclusivamente em indicadores fundamentalistas públicos.
-        O mercado real é influenciado por fatores macroeconômicos, políticos e comportamentais que nenhum modelo captura completamente.
-        <strong> Nunca tome decisões de investimento baseado apenas em projeções quantitativas.</strong>
+      <div className="card disclaimer-banner disclaimer-banner-danger" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
+        <span className="icon-badge icon-badge-neg" aria-hidden="true"><AlertTriangleIcon size={14} /></span>
+        <div>
+          <strong>Importante:</strong> Estas projeções são <strong>estimativas educativas</strong> baseadas exclusivamente em indicadores fundamentalistas públicos.
+          O mercado real é influenciado por fatores macroeconômicos, políticos e comportamentais que nenhum modelo captura completamente.
+          <strong> Nunca tome decisões de investimento baseado apenas em projeções quantitativas.</strong>
+        </div>
       </div>
 
       {/* Methodology toggle */}
@@ -468,8 +471,10 @@ function Projecoes() {
 
       {/* Footer disclaimer */}
       {!loading && assets.length > 0 && (
-        <div className="card" style={{ padding: '1rem 1.2rem', marginTop: '1.2rem', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-          <strong>📖 Como interpretar as projeções:</strong>
+        <div className="card" style={{ padding: '1.05rem 1.25rem', marginTop: '1.2rem', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+          <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-primary)' }}>
+            <BookOpenIcon size={15} /> Como interpretar as projeções:
+          </strong>
           <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem' }}>
             <li><span style={{ color: 'var(--positive)' }}>Cenário otimista</span>: supõe que o preço converge ao valor justo (Graham/Bazin), com crescimento forte e dividendos reinvestidos.</li>
             <li><span style={{ color: 'var(--brand)' }}>Cenário base</span>: convergência parcial ao valor justo, apenas crescimento orgânico e dividendos normais.</li>

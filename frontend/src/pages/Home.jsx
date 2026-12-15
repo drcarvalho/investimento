@@ -480,10 +480,13 @@ function Home() {
                 })}
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                {spotlightMeta && (
+                  <StockLogo src={spotlightMeta.logo} symbol={spotlightSymbol} size={28} radius={7} />
+                )}
                 {spotlightMeta?.price != null && (
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem' }}>
-                    <span className="num" style={{ fontWeight: 800, fontSize: '0.98rem', color: 'var(--text-primary)' }}>
+                    <span className="num" style={{ fontWeight: 800, fontSize: '1.02rem', color: 'var(--text-primary)' }}>
                       R$ {fmtNum(spotlightMeta.price)}
                     </span>
                     {spotlightMeta.fairValue?.grahamPrice != null && (
@@ -491,7 +494,7 @@ function Home() {
                         className={`pill num ${
                           (spotlightMeta.fairValue.grahamUpside ?? 0) >= 0 ? 'pill-pos' : 'pill-neg'
                         }`}
-                        style={{ fontSize: '0.66rem', padding: '0.12rem 0.45rem' }}
+                        style={{ fontSize: '0.66rem', padding: '0.12rem 0.48rem' }}
                         title="Preço Justo pela fórmula de Benjamin Graham (√22,5 × LPA × VPA)"
                       >
                         Graham R$ {fmtNum(spotlightMeta.fairValue.grahamPrice)}
@@ -501,7 +504,7 @@ function Home() {
                 )}
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  className="btn btn-primary btn-sm"
                   onClick={() => navigate(`/acoes/${spotlightSymbol}`)}
                 >
                   Análise {spotlightSymbol} →
@@ -726,11 +729,11 @@ const styles = {
   pageTitle: {
     margin: 0,
     fontFamily: 'var(--font-display)',
-    fontSize: 'clamp(1.45rem, 2.4vw, 1.85rem)',
-    fontWeight: 600,
-    letterSpacing: '-0.025em',
+    fontSize: 'clamp(1.45rem, 2.4vw, 1.9rem)',
+    fontWeight: 800,
+    letterSpacing: '-0.03em',
     color: 'var(--text-primary)',
-    lineHeight: 1.18,
+    lineHeight: 1.16,
   },
   pageSub: {
     margin: '0.22rem 0 0',

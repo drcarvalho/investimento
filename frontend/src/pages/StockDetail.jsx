@@ -1,7 +1,8 @@
 import React from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import IndicatorCard from '../components/IndicatorCard';
-import ViabilityBadge, { getViabilityColor } from '../components/ViabilityBadge';
+import { getViabilityColor } from '../components/ViabilityBadge';
+import ViabilityBadge from '../components/ViabilityBadge';
 import PriceChart from '../components/PriceChart';
 import DividendsPanel from '../components/DividendsPanel';
 import CorporateEventsPanel from '../components/CorporateEventsPanel';
@@ -31,113 +32,6 @@ import { apiFetch } from '../api';
 import { safeHttpUrl } from '../utils/security';
 import { fmtNum, fmtMoney, fmtVol } from '../utils/format';
 import StockLogo from '../components/StockLogo';
-
-function RadialScore({ score, color }) {
-  const radius = 38;
-  const circumference = 2 * Math.PI * radius;
-  const pct = Math.min(100, Math.max(0, score ?? 0));
-  const offset = circumference - (pct / 100) * circumference;
-
-  return (
-    <div style={{ position: 'relative', width: 92, height: 92, flexShrink: 0 }}>
-      <svg width="92" height="92" viewBox="0 0 92 92" style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx="46" cy="46" r={radius} fill="none" stroke="var(--border-subtle)" strokeWidth="8" />
-        <circle
-          cx="46"
-          cy="46"
-          r={radius}
-          fill="none"
-          stroke={color || 'var(--brand)'}
-          strokeWidth="8"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          style={{ transition: 'stroke-dashoffset 0.6s ease' }}
-        />
-      </svg>
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <span className="num" style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-          {score ?? '—'}
-        </span>
-        <span style={{ fontSize: '0.62rem', color: 'var(--text-subtle)', fontWeight: 700 }}>/100</span>
-      </div>
-    </div>
-  );
-}
-
-function FairPriceBox({ title, formula, fairPrice, currentPrice, upside }) {
-  const isDiscount = upside != null && upside >= 0;
-  const maxRef = Math.max(fairPrice || 0, currentPrice || 0, 1);
-  const currentBar = currentPrice ? Math.round((currentPrice / maxRef) * 100) : 0;
-  const fairBar = fairPrice ? Math.round((fairPrice / maxRef) * 100) : 0;
-
-  return (
-    <div style={styles.fairBox}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
-        <div>
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>{title}</div>
-          <div className="mono" style={{ fontSize: '0.69rem', color: 'var(--text-subtle)' }}>{formula}</div>
-        </div>
-        {upside != null && (
-          <span className={`pill num ${isDiscount ? 'pill-pos' : 'pill-neg'}`}>
-            {isDiscount ? '+' : ''}{fmtNum(upside, 1, '%')}
-          </span>
-        )}
-      </div>
-
-      <div className="num" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0.5rem 0 0.35rem' }}>
-        {fairPrice ? `R$ ${fmtNum(fairPrice)}` : '—'}
-      </div>
-
-      {upside != null && (
-        <div style={{ fontSize: '0.73rem', color: isDiscount ? 'var(--positive)' : 'var(--negative)', fontWeight: 600, marginBottom: '0.55rem' }}>
-          {isDiscount
-            ? `Margem de segurança estimada de ${fmtNum(upside, 1, '%')}`
-            : `Negociada ${fmtNum(Math.abs(upside), 1, '%')} acima da referência`}
-        </div>
-      )}
-
-      {fairPrice && currentPrice && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.7rem' }}>
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', marginBottom: 2 }}>
-              <span>Preço Atual</span>
-              <span className="num">R$ {fmtNum(currentPrice)}</span>
-            </div>
-            <div style={styles.miniTrack}>
-              <div style={{ width: `${currentBar}%`, height: '100%', background: 'var(--text-subtle)', borderRadius: 4 }} />
-            </div>
-          </div>
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', marginBottom: 2 }}>
-              <span>Valor Justo</span>
-              <span className="num">R$ {fmtNum(fairPrice)}</span>
-            </div>
-            <div style={styles.miniTrack}>
-              <div
-                style={{
-                  width: `${fairBar}%`,
-                  height: '100%',
-                  background: isDiscount ? 'var(--positive-bright)' : 'var(--negative-bright)',
-                  borderRadius: 4,
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function FinancialBars({ fin }) {
   const perfItems = [
@@ -577,6 +471,29 @@ function StockDetail() {
           {stock.marketCap && (
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
               Valor de Mercado: <strong className="num" style={{ color: 'var(--text-primary)' }}>{fmtMoney(stock.marketCap)}</strong>
+            </div>
+          )}
+          {pos52 != null && (
+            <div style={{ marginTop: '0.55rem', minWidth: 190 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.67rem', color: 'var(--text-subtle)', marginBottom: 3 }} className="mono">
+                <span>52s: R$ {fmtNum(stock.fiftyTwoWeekLow)}</span>
+                <span>R$ {fmtNum(stock.fiftyTwoWeekHigh)}</span>
+              </div>
+              <div style={{ position: 'relative', height: 5, background: 'var(--border-subtle)', borderRadius: 999 }}>
+                <div style={{ width: `${pos52}%`, height: '100%', background: 'var(--brand)', borderRadius: 999 }} />
+                <span
+                  style={{
+                    position: 'absolute',
+                    left: `calc(${pos52}% - 4px)`,
+                    top: -1.5,
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    background: 'var(--positive-bright)',
+                    border: '1.5px solid var(--bg-surface)',
+                  }}
+                />
+              </div>
             </div>
           )}
         </div>

@@ -88,12 +88,12 @@ function getPageTitle(pathname) {
 function NotFoundPage() {
   const navigate = useNavigate();
   return (
-    <div className="card" style={{ padding: '3rem 1.75rem', textAlign: 'center', maxWidth: 560, margin: '2rem auto' }}>
+    <div className="card empty-state" style={{ maxWidth: 560, margin: '2rem auto' }}>
       <span className="page-eyebrow">Erro 404</span>
-      <h1 style={{ margin: '0.25rem 0 0.5rem', fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+      <h1 className="empty-state-title" style={{ fontSize: '1.5rem' }}>
         Página não encontrada
       </h1>
-      <p style={{ margin: '0 0 1.4rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+      <p className="empty-state-desc" style={{ marginBottom: '0.6rem' }}>
         Este endereço não existe ou foi alterado. Volte ao painel principal ou busque um ativo.
       </p>
       <div style={{ display: 'flex', gap: '0.65rem', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -208,11 +208,11 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
         <div className="navbar-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', minWidth: 0 }}>
             <Link to="/" className="nav-brand">
-              <span className="nav-brand-badge">
+              <span className="nav-brand-badge" aria-hidden="true">
                 <TrendingUpIcon size={17} />
               </span>
               <span>
-                Investimento <span style={{ color: 'var(--brand)' }}>Flash</span>
+                Investimento <span className="nav-brand-accent">Flash</span>
               </span>
             </Link>
 
@@ -605,7 +605,7 @@ function App() {
   React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#10100e' : '#f7f5ef');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#070d17' : '#f4f6fa');
     try {
       localStorage.setItem('investanalytics_theme', theme);
     } catch {}
