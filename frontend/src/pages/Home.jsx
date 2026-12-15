@@ -395,31 +395,11 @@ function Home() {
             </button>
           )}
         </div>
-        <div className="home-quick-tickers mobile-hscroll">
+        <div className="home-quick-tickers mobile-hscroll" aria-label={recentStocks.length > 0 ? 'Ativos vistos recentemente' : 'Ativos populares'}>
           <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-subtle)', marginRight: '0.15rem' }}>
-            Populares:
+            {recentStocks.length > 0 ? 'Recentes:' : 'Populares:'}
           </span>
-          {['PETR4', 'VALE3', 'ITUB4', 'WEGE3', 'MXRF11'].map((sym) => (
-            <button
-              key={sym}
-              type="button"
-              className="chip-btn mono"
-              style={{ padding: '0.2rem 0.54rem', fontSize: '0.72rem' }}
-              onClick={() => navigate(`/acoes/${sym}`)}
-            >
-              {sym}
-            </button>
-          ))}
-        </div>
-      </form>
-
-      {/* ADVFN-style Recently Viewed Quotes Strip */}
-      {recentStocks.length > 0 && (
-        <div className="recent-strip mobile-hscroll" aria-label="Ativos vistos recentemente">
-          <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-subtle)' }}>
-            Vistos recentemente:
-          </span>
-          {recentStocks.map((sym) => {
+          {(recentStocks.length > 0 ? recentStocks.slice(0, 5) : ['PETR4', 'VALE3', 'ITUB4', 'WEGE3', 'MXRF11']).map((sym) => {
             const info = stockBySymbol[sym];
             const chg = info?.change;
             return (
@@ -427,11 +407,11 @@ function Home() {
                 key={sym}
                 type="button"
                 className="chip-btn mono"
-                style={{ padding: '0.22rem 0.56rem', fontSize: '0.72rem', gap: '0.35rem' }}
+                style={{ padding: '0.2rem 0.54rem', fontSize: '0.72rem', gap: '0.32rem' }}
                 onClick={() => navigate(`/acoes/${sym}`)}
               >
-                <span style={{ fontWeight: 700 }}>{sym}</span>
-                {typeof chg === 'number' && (
+                <span>{sym}</span>
+                {recentStocks.length > 0 && typeof chg === 'number' && (
                   <span style={{ color: chg >= 0 ? 'var(--positive)' : 'var(--negative)', fontWeight: 700 }}>
                     {chg >= 0 ? '+' : ''}
                     {chg.toFixed(1).replace('.', ',')}%
@@ -441,7 +421,7 @@ function Home() {
             );
           })}
         </div>
-      )}
+      </form>
 
       {error && (
         <div className="error-banner" role="alert">

@@ -356,10 +356,10 @@ function StockDetail() {
           Verifique o ticker digitado ou explore as ações disponíveis no Screening.
         </p>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-          <button onClick={() => navigate('/acoes')} className="btn btn-primary">
+          <button type="button" onClick={() => navigate('/acoes')} className="btn btn-primary">
             <FilterIcon size={15} /> Ir para Screening
           </button>
-          <button onClick={() => navigate('/')} className="btn btn-ghost">
+          <button type="button" onClick={() => navigate('/')} className="btn btn-ghost">
             Voltar ao Mercado
           </button>
         </div>
@@ -415,48 +415,50 @@ function StockDetail() {
           </nav>
         </div>
 
-        <div className="stock-actions-bar" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div className="stock-actions-bar" style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-ghost btn-sm"
             onClick={() => toggle(stock.symbol)}
             aria-pressed={starred}
             style={starred ? { borderColor: 'var(--gold)', color: 'var(--gold)' } : undefined}
           >
-            <StarIcon size={15} filled={starred} />
+            <StarIcon size={14} filled={starred} />
             {starred ? 'Favoritado' : 'Favoritar'}
           </button>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn btn-secondary btn-sm"
             onClick={() => setQuickPortfolioOpen((v) => !v)}
             aria-expanded={quickPortfolioOpen}
           >
-            <WalletIcon size={15} /> + Carteira
+            <WalletIcon size={14} /> + Carteira
           </button>
           <button
             type="button"
-            className="btn btn-ghost no-print"
+            className="icon-btn no-print"
             onClick={handleShare}
+            aria-label="Compartilhar ficha do ativo"
             title="Copiar link ou compartilhar ficha do ativo"
           >
-            <ExternalLinkIcon size={15} /> Compartilhar
+            <ExternalLinkIcon size={14} />
           </button>
           <button
             type="button"
-            className="btn btn-ghost no-print"
+            className="icon-btn no-print"
             onClick={() => window.print()}
+            aria-label="Imprimir ou salvar ficha em PDF"
             title="Imprimir ou salvar ficha em PDF"
           >
-            <PrinterIcon size={15} /> PDF
+            <PrinterIcon size={14} />
           </button>
           <button
             type="button"
             onClick={handleSmartCompare}
             disabled={loadingCompare}
-            className="btn btn-primary"
+            className="btn btn-primary btn-sm"
           >
-            <ScaleIcon size={15} /> {loadingCompare ? 'Buscando pares...' : `Comparar ${stock.symbol}`}
+            <ScaleIcon size={14} /> {loadingCompare ? 'Buscando...' : `Comparar ${stock.symbol}`}
           </button>
         </div>
       </div>
@@ -598,6 +600,7 @@ function StockDetail() {
       >
         {tabs.map((t) => (
           <button
+            type="button"
             key={t.key}
             id={`tab-${t.key}`}
             role="tab"

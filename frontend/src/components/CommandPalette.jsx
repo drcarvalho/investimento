@@ -182,6 +182,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
             className="cmd-input"
           />
           <button
+            type="button"
             onClick={onClose}
             style={{ background: 'none', border: 'none', color: 'var(--text-subtle)', cursor: 'pointer', display: 'flex', padding: 4 }}
             aria-label="Fechar busca"
@@ -207,6 +208,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                 if (item.type === 'direct') {
                   return (
                     <button
+                      type="button"
                       key={item.key}
                       className={`cmd-item ${idx === activeIdx ? 'kb-active' : ''}`}
                       onMouseEnter={() => setActiveIdx(idx)}
@@ -221,6 +223,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                 const isPos = (s.change ?? 0) >= 0;
                 return (
                   <button
+                    type="button"
                     key={item.key}
                     className={`cmd-item ${idx === activeIdx ? 'kb-active' : ''}`}
                     onMouseEnter={() => setActiveIdx(idx)}
@@ -256,6 +259,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                     const idx = runningIdx++;
                     return (
                       <button
+                        type="button"
                         key={`rec-${sym}`}
                         className={`cmd-item ${idx === activeIdx ? 'kb-active' : ''}`}
                         onMouseEnter={() => setActiveIdx(idx)}
@@ -282,6 +286,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                       const idx = runningIdx++;
                       return (
                         <button
+                          type="button"
                           key={`fav-${sym}`}
                           className={`cmd-item ${idx === activeIdx ? 'kb-active' : ''}`}
                           onMouseEnter={() => setActiveIdx(idx)}
@@ -303,6 +308,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                 const idx = runningIdx++;
                 return (
                   <button
+                    type="button"
                     key={act.id}
                     className={`cmd-item ${idx === activeIdx ? 'kb-active' : ''}`}
                     onMouseEnter={() => setActiveIdx(idx)}

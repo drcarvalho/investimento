@@ -95,20 +95,29 @@ export default function PortfolioImportPanel({ onImported, onClose }) {
         <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
           <button
             type="button"
-            className="btn btn-ghost"
-            style={{ fontSize: '0.78rem' }}
+            className="btn btn-ghost btn-sm"
             onClick={() => setCsvText('PETR4;100;34,50\nITUB4;200;31,20\nMXRF11;150;10,15')}
           >
             Usar exemplo
           </button>
-          <label className="btn btn-ghost" style={{ fontSize: '0.78rem', cursor: 'pointer' }}>
+          <label
+            htmlFor="pf-csv-file"
+            tabIndex={0}
+            className="btn btn-secondary btn-sm"
+            style={{ cursor: 'pointer' }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.currentTarget.control?.click();
+              }
+            }}
+          >
             Escolher arquivo CSV
-            <input type="file" accept=".csv,.txt" onChange={handleImportFile} style={{ display: 'none' }} />
+            <input id="pf-csv-file" type="file" accept=".csv,.txt" onChange={handleImportFile} className="sr-only" />
           </label>
           <button
             type="button"
-            className="btn btn-ghost"
-            style={{ fontSize: '0.78rem' }}
+            className="btn btn-ghost btn-sm"
             onClick={onClose}
           >
             Fechar

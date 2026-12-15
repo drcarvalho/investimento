@@ -50,6 +50,7 @@ export function ToastContainer() {
           </span>
           <span style={{ flex: 1 }}>{t.message}</span>
           <button
+            type="button"
             onClick={() => dismiss(t.id)}
             style={{ background: 'none', border: 'none', color: 'inherit', opacity: 0.7, cursor: 'pointer', display: 'flex', padding: 0 }}
             aria-label="Fechar notificação"

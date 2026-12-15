@@ -27,13 +27,12 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
   }, [refreshKey]);
 
   const snapshots = data?.snapshots || [];
-  if (loading || snapshots.length === 0) return null;
-
-  const latest = snapshots[snapshots.length - 1];
-  const first = snapshots[0];
+  const latest = snapshots[snapshots.length - 1] || null;
+  const first = snapshots[0] || null;
   const selicAnnual = data?.selicAnnualPct;
 
   const series = React.useMemo(() => {
+    if (!first || snapshots.length === 0) return [];
     const startMs = new Date(first.date).getTime();
     const firstRet =
       first.profitLossPct != null
@@ -60,6 +59,8 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
       };
     });
   }, [snapshots, first, selicAnnual]);
+
+  if (loading || snapshots.length === 0 || series.length === 0) return null;
 
   const W = 680;
   const H = 148;

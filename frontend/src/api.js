@@ -125,6 +125,9 @@ async function performFetch(url, path, options) {
     if (timedOut) {
       throw new Error('Tempo limite excedido ao consultar o servidor. Tente novamente em instantes.');
     }
+    if (err?.name === 'TypeError') {
+      throw new Error('Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.');
+    }
     throw err;
   } finally {
     clearTimeout(timeoutId);

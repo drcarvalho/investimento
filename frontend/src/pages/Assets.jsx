@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { SearchIcon, StarIcon, RefreshIcon } from '../components/Icons';
+import { SearchIcon, StarIcon, RefreshIcon, XIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import { useWatchlist } from '../hooks/useWatchlist';
 import { apiFetch } from '../api';
@@ -85,7 +85,7 @@ function Assets() {
             Cotações em tempo real combinadas com P/VP e Dividend Yield oficiais da CVM.
           </p>
         </div>
-        <button className="btn btn-ghost" onClick={() => loadAssets(assetType)}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => loadAssets(assetType)}>
           <RefreshIcon size={14} /> Atualizar
         </button>
       </div>
@@ -116,42 +116,57 @@ function Assets() {
         </div>
       )}
 
-      {/* Tabs: FIIs | ETFs */}
-      <div className="tabs-bar">
-        <button
-          className={`tab-btn ${assetType === 'fii' ? 'active' : ''}`}
-          onClick={() => setAssetType('fii')}
-        >
-          Fundos Imobiliários (FIIs)
-        </button>
-        <button
-          className={`tab-btn ${assetType === 'etf' ? 'active' : ''}`}
-          onClick={() => setAssetType('etf')}
-        >
-          ETFs de Índice
-        </button>
+      {/* Unified Tabs + Inline Search Row */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', borderBottom: '1px solid var(--border-subtle)', marginBottom: '1.15rem', paddingBottom: '0.25rem' }}>
+        <div className="tabs-bar" style={{ borderBottom: 'none', marginBottom: 0 }}>
+          <button
+            type="button"
+            className={`tab-btn ${assetType === 'fii' ? 'active' : ''}`}
+            onClick={() => setAssetType('fii')}
+          >
+            Fundos Imobiliários (FIIs)
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${assetType === 'etf' ? 'active' : ''}`}
+            onClick={() => setAssetType('etf')}
+          >
+            ETFs de Índice
+          </button>
+        </div>
+
+        <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 340 }}>
+          <span style={styles.searchIcon}><SearchIcon size={15} /></span>
+          <input
+            type="search"
+            inputMode="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={assetType === 'fii' ? 'Filtrar FII (ex: MXRF11, HGLG11...)' : 'Filtrar ETF (ex: BOVA11, SMAL11...)'}
+            aria-label={assetType === 'fii' ? 'Filtrar FII' : 'Filtrar ETF'}
+            className="field-input"
+            style={{ paddingLeft: '2.35rem', paddingRight: query ? '2.1rem' : '0.78rem' }}
+          />
+          {query && (
+            <button
+              type="button"
+              className="home-search-clear"
+              onClick={() => setQuery('')}
+              aria-label="Limpar busca"
+              title="Limpar busca"
+            >
+              <XIcon size={14} />
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
         <div className="error-banner" role="alert">
           <span>Erro ao carregar ativos: {error}</span>
-          <button className="btn btn-primary" onClick={() => loadAssets(assetType)}>Tentar novamente</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => loadAssets(assetType)}>Tentar novamente</button>
         </div>
       )}
-
-      {/* Search bar */}
-      <div style={{ position: 'relative', maxWidth: 420, marginBottom: '1rem' }}>
-        <span style={styles.searchIcon}><SearchIcon size={15} /></span>
-        <input
-          type="search"
-          inputMode="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={assetType === 'fii' ? 'Filtrar FII (ex: MXRF11, HGLG11, KNSC11...)' : 'Filtrar ETF (ex: BOVA11, SMAL11, GOLD11...)'}
-          className="field-input"
-          style={{ paddingLeft: '2.35rem' }}
-        />
-      </div>
 
       <div className="card" style={{ overflow: 'hidden' }}>
         <div style={styles.meta}>

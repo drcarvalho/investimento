@@ -118,6 +118,7 @@ function Portfolio() {
   const [selicRate, setSelicRate] = React.useState(null);
   const [importOpen, setImportOpen] = React.useState(false);
   const [rebalanceOpen, setRebalanceOpen] = React.useState(false);
+  const [txFormOpen, setTxFormOpen] = React.useState(false);
   const [toolsOpen, setToolsOpen] = React.useState(false);
   const [suggestions, setSuggestions] = React.useState([]);
   const [acOpen, setAcOpen] = React.useState(false);
@@ -418,23 +419,21 @@ function Portfolio() {
             Registre suas posições e acompanhe preço médio, resultado frente à cotação atual, alocação por setor e renda estimada em dividendos.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-          {positions.length >= 2 && (
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate(`/comparar?tickers=${positions.slice(0, 5).map((p) => p.symbol).join(',')}`)}
-              style={{ fontSize: '0.8rem' }}
-            >
-              <ScaleIcon size={14} /> Comparar carteira
-            </button>
-          )}
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            type="button"
+            className={`btn ${txFormOpen ? 'btn-secondary' : 'btn-primary'} btn-sm no-print`}
+            onClick={() => setTxFormOpen((v) => !v)}
+            aria-expanded={txFormOpen || (!loading && positions.length === 0)}
+          >
+            {txFormOpen ? 'Fechar lançamento' : '+ Novo lançamento'}
+          </button>
           {positions.length > 0 && (
             <button
               type="button"
-              className={`btn ${rebalanceOpen ? 'btn-primary' : 'btn-ghost'} no-print`}
+              className={`btn ${rebalanceOpen ? 'btn-primary' : 'btn-secondary'} btn-sm no-print`}
               onClick={() => setRebalanceOpen((v) => !v)}
               aria-expanded={rebalanceOpen}
-              style={{ fontSize: '0.8rem' }}
             >
               {rebalanceOpen ? 'Fechar Aporte & IRPF' : 'Aporte & IRPF'}
             </button>
@@ -442,16 +441,28 @@ function Portfolio() {
           <div className="pf-tools-wrap no-print" ref={toolsRef}>
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost btn-sm"
               onClick={() => setToolsOpen((v) => !v)}
               aria-expanded={toolsOpen}
               aria-haspopup="menu"
-              style={{ fontSize: '0.8rem' }}
             >
               Ferramentas ▾
             </button>
             {toolsOpen && (
               <div className="pf-tools-menu" role="menu">
+                {positions.length >= 2 && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="pf-tools-item"
+                    onClick={() => {
+                      setToolsOpen(false);
+                      navigate(`/comparar?tickers=${positions.slice(0, 5).map((p) => p.symbol).join(',')}`);
+                    }}
+                  >
+                    <span>Comparar carteira</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   role="menuitem"
@@ -492,17 +503,22 @@ function Portfolio() {
           </div>
           <button
             type="button"
-            className="btn btn-ghost no-print"
+            className="icon-btn no-print"
             onClick={toggleHideValues}
             aria-pressed={hideValues}
-            style={{ fontSize: '0.8rem' }}
+            aria-label={hideValues ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros'}
             title={hideValues ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros'}
           >
-            {hideValues ? <EyeIcon size={14} /> : <EyeOffIcon size={14} />}
-            <span>{hideValues ? 'Mostrar' : 'Ocultar'}</span>
+            {hideValues ? <EyeIcon size={15} /> : <EyeOffIcon size={15} />}
           </button>
-          <button type="button" className="btn btn-ghost no-print" onClick={() => loadPortfolio(true)} style={{ fontSize: '0.8rem' }}>
-            <RefreshIcon size={14} /> Atualizar
+          <button
+            type="button"
+            className="icon-btn no-print"
+            onClick={() => loadPortfolio(true)}
+            aria-label="Atualizar carteira"
+            title="Atualizar carteira"
+          >
+            <RefreshIcon size={15} />
           </button>
         </div>
       </div>
@@ -510,7 +526,7 @@ function Portfolio() {
       {error && (
         <div className="error-banner" role="alert">
           <span>Não foi possível carregar sua carteira: {error}</span>
-          <button className="btn btn-primary" onClick={loadPortfolio}>Tentar novamente</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={loadPortfolio}>Tentar novamente</button>
         </div>
       )}
 
@@ -591,7 +607,8 @@ function Portfolio() {
         <PortfolioRebalancePanel positions={positions} summary={summary} />
       )}
 
-      {/* Add Position / Transaction Form */}
+      {/* Add Position / Transaction Form (collapsed on desktop when positions exist; 1-click toggle) */}
+      {(txFormOpen || (!loading && positions.length === 0)) && (
       <form onSubmit={handleAdd} className="card" style={styles.formCard}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
           <div>
@@ -742,6 +759,7 @@ function Portfolio() {
           </div>
         </div>
       </form>
+      )}
 
       {/* Sector & Class Allocation (Donut + Horizontal Bars) */}
       {!loading && bySector.length > 0 && (

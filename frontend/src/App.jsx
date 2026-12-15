@@ -314,6 +314,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
             )}
 
             <button
+              type="button"
               className="icon-btn"
               onClick={toggleTheme}
               title={theme === 'dark' ? 'Alternar para modo claro' : 'Alternar para modo escuro'}

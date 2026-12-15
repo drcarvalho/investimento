@@ -293,7 +293,7 @@ export function StudyNotes({ symbol, currentPrice }) {
             Caderno de Tese & Estudo — {symbol}
           </h3>
         </div>
-        <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
+        <button type="button" className="btn btn-primary" onClick={handleSave} disabled={saving}>
           <CheckCircleIcon size={15} />
           {saving ? 'Salvando...' : 'Salvar Anotações'}
         </button>

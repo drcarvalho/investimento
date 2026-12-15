@@ -30,13 +30,17 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="card" style={{ maxWidth: 520, margin: '3rem auto', padding: '2rem', textAlign: 'center' }}>
-          <h2 style={{ margin: '0 0 0.5rem 0', color: 'var(--text-primary)' }}>Algo deu errado nesta tela</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: '1.25rem' }}>
-            Ocorreu um erro inesperado ao renderizar os dados. Você pode recarregar ou voltar ao início.
+        <div className="card" role="alert" style={{ maxWidth: 520, margin: '3rem auto', padding: '2.2rem 1.8rem', textAlign: 'center' }}>
+          <span className="page-eyebrow">Falha inesperada</span>
+          <h1 style={{ margin: '0.15rem 0 0.5rem 0', fontSize: '1.4rem', color: 'var(--text-primary)' }}>
+            Algo deu errado nesta tela
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: '0 0 1.35rem', lineHeight: 1.55 }}>
+            Ocorreu um erro inesperado ao renderizar os dados. Você pode recarregar a página ou voltar ao painel principal.
           </p>
-          <div style={{ display: 'flex', gap: '0.65rem', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', gap: '0.65rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <button
+              type="button"
               className="btn btn-primary"
               onClick={() => {
                 this.setState({ hasError: false });
@@ -45,7 +49,7 @@ class ErrorBoundary extends React.Component {
             >
               Voltar ao Mercado
             </button>
-            <button className="btn btn-ghost" onClick={() => window.location.reload()}>
+            <button type="button" className="btn btn-ghost" onClick={() => window.location.reload()}>
               Recarregar
             </button>
           </div>
@@ -58,4 +62,3 @@ class ErrorBoundary extends React.Component {
 }
 
 export default ErrorBoundary;
-

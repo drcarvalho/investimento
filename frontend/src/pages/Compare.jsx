@@ -287,19 +287,19 @@ function Compare() {
             Coloque até 5 ativos lado a lado para comparar múltiplos, rentabilidade, dívida e retorno histórico.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
           {tickers[0] && (
-            <button className="btn btn-primary" onClick={loadSectorPeers} style={{ fontSize: '0.8rem' }}>
-              <BuildingIcon size={14} /> Pares do setor de {tickers[0]}
+            <button type="button" className="btn btn-primary btn-sm" onClick={loadSectorPeers}>
+              <BuildingIcon size={14} /> Pares de {tickers[0]}
             </button>
           )}
           {tickers.length > 0 && (
             <>
-              <button className="btn btn-ghost" onClick={copyLink} style={{ fontSize: '0.8rem' }}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={copyLink}>
                 Copiar link
               </button>
-              <button type="button" className="btn btn-ghost" onClick={() => window.print()} style={{ fontSize: '0.8rem' }}>
-                <PrinterIcon size={14} /> Imprimir / PDF
+              <button type="button" className="icon-btn" onClick={() => window.print()} aria-label="Imprimir ou salvar PDF" title="Imprimir ou salvar PDF">
+                <PrinterIcon size={14} />
               </button>
             </>
           )}
@@ -310,30 +310,32 @@ function Compare() {
       <div className="card" style={styles.selectorBar}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', flex: '1 1 280px' }}>
           <div style={styles.chipsWrap}>
-            {tickers.map((t, idx) => (
-              <span
-                key={t}
-                className="pill mono"
-                style={{
-                  padding: '0.35rem 0.7rem',
-                  fontSize: '0.82rem',
-                  background: `${LINE_COLORS[idx % LINE_COLORS.length]}18`,
-                  color: LINE_COLORS[idx % LINE_COLORS.length],
-                  border: `1px solid ${LINE_COLORS[idx % LINE_COLORS.length]}44`,
-                }}
-              >
-                {t}
-                <button
-                  type="button"
-                  onClick={() => removeTicker(t)}
-                  style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}
-                  title={`Remover ${t}`}
-                  aria-label={`Remover ${t} da comparação`}
+            {tickers.map((t, idx) => {
+              const chipColor = LINE_COLORS[idx % LINE_COLORS.length];
+              return (
+                <span
+                  key={t}
+                  className="pill pill-neutral mono"
+                  style={{
+                    padding: '0.3rem 0.65rem',
+                    fontSize: '0.8rem',
+                    gap: '0.4rem',
+                  }}
                 >
-                  <XIcon size={13} />
-                </button>
-              </span>
-            ))}
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: chipColor, display: 'inline-block', flexShrink: 0 }} aria-hidden="true" />
+                  <span>{t}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeTicker(t)}
+                    style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', padding: 0 }}
+                    title={`Remover ${t}`}
+                    aria-label={`Remover ${t} da comparação`}
+                  >
+                    <XIcon size={13} />
+                  </button>
+                </span>
+              );
+            })}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-subtle)' }}>Duelos prontos:</span>

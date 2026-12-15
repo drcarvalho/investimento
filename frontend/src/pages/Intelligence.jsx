@@ -107,22 +107,22 @@ function Intelligence() {
             Pontuação transparente por valuation, rentabilidade, dividendos, dívida e crescimento — com alertas de deterioração.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
           {canRunEngine && (
-            <button className="btn btn-emerald" onClick={runEngineNow} disabled={runningEngine}>
+            <button type="button" className="btn btn-emerald btn-sm" onClick={runEngineNow} disabled={runningEngine}>
               <ShieldCheckIcon size={14} />
-              {runningEngine ? 'Atualizando análises...' : 'Atualizar Análises'}
+              {runningEngine ? 'Atualizando...' : 'Atualizar Análises'}
             </button>
           )}
-          <button className="btn btn-ghost" onClick={loadAll}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={loadAll}>
             <RefreshIcon size={14} /> Recarregar
           </button>
         </div>
       </div>
 
       {/* Informative Disclaimer */}
-      <div className="card" style={styles.disclaimerBox}>
-        <strong>Nota metodológica:</strong> Os rankings e alertas são calculados de forma determinística a partir de indicadores públicos para fins de estudo. Não constituem recomendação personalizada de compra ou venda nem garantia de rentabilidade.
+      <div className="card disclaimer-banner">
+        <strong>Nota metodológica:</strong> Rankings e alertas calculados de forma determinística com dados públicos para estudo (não constituem recomendação).
       </div>
 
       {/* Executive KPI Summary Strip */}
@@ -170,7 +170,7 @@ function Intelligence() {
       {error && (
         <div className="error-banner" role="alert">
           <span>Não foi possível carregar as análises: {error}</span>
-          <button className="btn btn-primary" onClick={loadAll}>Tentar novamente</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={loadAll}>Tentar novamente</button>
         </div>
       )}
 
@@ -192,6 +192,7 @@ function Intelligence() {
         }}
       >
         <button
+          type="button"
           id="intel-tab-oportunidades"
           role="tab"
           aria-selected={tab === 'oportunidades'}
@@ -203,6 +204,7 @@ function Intelligence() {
           <BarChartIcon size={15} /> Ranking de Oportunidades ({rankData?.count || 0})
         </button>
         <button
+          type="button"
           id="intel-tab-fiis"
           role="tab"
           aria-selected={tab === 'fiis'}
@@ -214,6 +216,7 @@ function Intelligence() {
           <BuildingIcon size={15} /> Ranking de FIIs ({fiiRankData?.count || 0})
         </button>
         <button
+          type="button"
           id="intel-tab-alertas"
           role="tab"
           aria-selected={tab === 'alertas'}
@@ -225,6 +228,7 @@ function Intelligence() {
           <TrendingDownIcon size={15} /> Alertas de Deterioração ({alerts.length})
         </button>
         <button
+          type="button"
           id="intel-tab-bot"
           role="tab"
           aria-selected={tab === 'bot'}
