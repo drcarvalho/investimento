@@ -101,6 +101,7 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
             <input
               id="pf-aporte-val"
               type="number"
+              inputMode="decimal"
               min="50"
               step="50"
               value={aporteAmount}
@@ -120,10 +121,48 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
       </div>
 
       {subTab === 'aporte' ? (
-        <div style={{ overflowX: 'auto' }}>
+        <div>
           <div style={{ fontSize: '0.74rem', color: Math.abs(totalTargetPct - 100) <= 1 ? 'var(--positive)' : 'var(--warning)', marginBottom: '0.6rem' }}>
             Soma das metas: <strong className="num">{totalTargetPct.toFixed(1).replace('.', ',')}%</strong> {Math.abs(totalTargetPct - 100) > 1 ? '(ajuste para somar ~100%)' : '✓'}
           </div>
+          <div className="mobile-cards-list" style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', marginBottom: '0.25rem' }}>
+            {plan.map((item) => (
+              <div key={`m-ap-${item.symbol}`} className="mobile-asset-card">
+                <div className="mobile-asset-top">
+                  <div>
+                    <strong className="mono" style={{ fontSize: '0.92rem' }}>{item.symbol}</strong>
+                    <div className="num" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                      Atual: {fmtBrl(item.curVal)} · Cotação: {fmtBrl(item.unitPrice)}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div className="num" style={{ fontWeight: 800, fontSize: '0.92rem', color: item.suggestedQty > 0 ? 'var(--positive)' : 'var(--text-subtle)' }}>
+                      {item.suggestedQty > 0 ? `Comprar +${item.suggestedQty}` : 'Manter'}
+                    </div>
+                    <div className="num" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                      {item.actualSpend > 0 ? fmtBrl(item.actualSpend) : '—'}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>Meta na carteira (%)</span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={targets[item.symbol] ?? 0}
+                    onChange={(e) => setTargets((prev) => ({ ...prev, [item.symbol]: Number(e.target.value) }))}
+                    className="field-input mono"
+                    style={{ width: 88, textAlign: 'right', padding: '0.3rem 0.5rem' }}
+                    aria-label={`Meta percentual de ${item.symbol}`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
           <table className="data-table compact" style={{ minWidth: 640 }}>
             <thead>
               <tr>
@@ -163,9 +202,33 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       ) : (
-        <div style={{ overflowX: 'auto' }}>
+        <div>
+          <div className="mobile-cards-list" style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+            {positions.map((p) => {
+              const isFii = p.asset_type === 'fii';
+              const cost = p.quantity * p.avg_price;
+              return (
+                <div key={`m-ir-${p.symbol}`} className="mobile-asset-card">
+                  <div className="mobile-asset-top">
+                    <div>
+                      <strong className="mono" style={{ fontSize: '0.9rem' }}>{p.symbol}</strong>
+                      <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                        {isFii ? 'Grupo 07 · Código 03 (FII)' : 'Grupo 03 · Código 01 (Ações)'}
+                      </div>
+                    </div>
+                    <strong className="num" style={{ fontSize: '0.9rem' }}>{fmtBrl(cost)}</strong>
+                  </div>
+                  <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)' }} className="num">
+                    {p.quantity} un. × PM {fmtBrl(p.avg_price)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
           <table className="data-table compact" style={{ minWidth: 660 }}>
             <thead>
               <tr>
@@ -194,6 +257,7 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
               })}
             </tbody>
           </table>
+          </div>
           <p style={{ margin: '0.75rem 0 0', fontSize: '0.73rem', color: 'var(--text-subtle)' }}>
             Auxiliar informativo baseado nas posições registradas. Confira sempre com o Informe de Rendimentos oficial da sua corretora e da B3.
           </p>

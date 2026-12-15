@@ -71,7 +71,8 @@ export default function FundamentalsHistoryPanel({ symbol }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${history.length}, minmax(0, 1fr))`, gap: '0.75rem', alignItems: 'end', height: 150, paddingTop: '0.5rem' }}>
+      <div style={{ overflowX: 'auto' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${history.length}, minmax(56px, 1fr))`, gap: '0.75rem', alignItems: 'end', height: 150, paddingTop: '0.5rem', minWidth: history.length > 4 ? history.length * 64 : undefined }}>
         {history.map((row) => {
           const val = row[metric];
           const isNum = typeof val === 'number' && Number.isFinite(val);
@@ -96,6 +97,7 @@ export default function FundamentalsHistoryPanel({ symbol }) {
             </div>
           );
         })}
+      </div>
       </div>
     </section>
   );

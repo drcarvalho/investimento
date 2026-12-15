@@ -74,7 +74,46 @@ export default function DividendAgenda() {
             Nenhum pagamento de provento sincronizado para este filtro ainda. Abra a aba <strong>Dividendos</strong> de qualquer ativo ou execute o motor diário para popular a agenda.
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <>
+          <div className="mobile-cards-list">
+            {events.map((ev, idx) => (
+              <div
+                key={`m-${ev.symbol}-${ev.payDate}-${idx}`}
+                className="mobile-asset-card is-clickable"
+                onClick={() => navigate(`/acoes/${ev.symbol}`)}
+              >
+                <div className="mobile-asset-top">
+                  <div className="mobile-asset-id">
+                    <StockLogo src={ev.logo} symbol={ev.symbol} size={30} radius={7} />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <span className="mono" style={{ fontWeight: 700, fontSize: '0.92rem' }}>{ev.symbol}</span>
+                        <span className="pill pill-neutral" style={{ fontSize: '0.64rem', padding: '0.08rem 0.42rem' }}>
+                          {ev.eventType}
+                        </span>
+                      </div>
+                      <div className="mobile-asset-name">{ev.name}</div>
+                    </div>
+                  </div>
+                  <div className="mobile-asset-price">
+                    <div className="num" style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--positive)' }}>
+                      R$ {fmtNum(ev.amount, 4)}
+                    </div>
+                    <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                      {formatDateBr(ev.payDate)}
+                    </div>
+                  </div>
+                </div>
+                {ev.yieldOnPay != null && (
+                  <div className="mobile-asset-footer" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                    <span>Yield no evento</span>
+                    <strong className="num" style={{ color: 'var(--text-primary)' }}>{fmtNum(ev.yieldOnPay, 2, '%')}</strong>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
             <table className="data-table compact" style={{ minWidth: 680 }}>
               <thead>
                 <tr>
@@ -112,6 +151,7 @@ export default function DividendAgenda() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>

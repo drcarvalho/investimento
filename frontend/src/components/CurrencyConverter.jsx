@@ -48,6 +48,7 @@ function CurrencyConverter({ ptax }) {
         <input
           id="ptax-converter-input"
           type="number"
+          inputMode="decimal"
           min="0"
           step="any"
           value={amount}

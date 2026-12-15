@@ -148,7 +148,7 @@ const styles = {
   subtitle: { margin: '0 0 1.4rem 0', fontSize: '0.88rem', color: 'var(--text-muted)' },
   twoCol: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
     gap: '1.15rem',
   },
   formulaBlock: {
@@ -181,7 +181,7 @@ const styles = {
   },
   glossaryGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
     gap: '1rem',
   },
 };

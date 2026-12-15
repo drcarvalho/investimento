@@ -365,7 +365,7 @@ function Compare() {
                 if (v && !tickers.includes(v)) setTickers([...tickers, v]);
               }}
               className="field-input"
-              style={{ width: 'auto', minWidth: 165 }}
+              style={{ flex: '1 1 150px', minWidth: 145 }}
             >
               <option value="">+ Escolher ação...</option>
               {available
@@ -381,7 +381,7 @@ function Compare() {
               onChange={(e) => setNewTicker(e.target.value.toUpperCase())}
               placeholder="Ou digite ticker..."
               className="field-input mono"
-              style={{ width: 155 }}
+              style={{ flex: '1 1 130px', minWidth: 120 }}
             />
             <button type="submit" className="btn btn-primary">Adicionar</button>
           </form>
@@ -426,7 +426,7 @@ function Compare() {
             <table className="data-table" style={{ minWidth: '700px' }}>
               <thead>
                 <tr>
-                  <th className="sticky-col" style={{ width: '220px' }}>Indicador</th>
+                  <th className="sticky-col compare-sticky-col" style={{ width: '220px' }}>Indicador</th>
                   {dataList.map((s) => (
                     <th key={s.symbol} style={{ textAlign: 'center', padding: '1rem 0.75rem' }}>
                       <Link
@@ -455,7 +455,7 @@ function Compare() {
 
                   return (
                     <tr key={m.label}>
-                      <td className="sticky-col" style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
+                      <td className="sticky-col compare-sticky-col" style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
                         <div style={{ fontSize: '0.64rem', textTransform: 'uppercase', color: 'var(--text-subtle)', fontWeight: 700 }}>
                           {m.group}
                         </div>

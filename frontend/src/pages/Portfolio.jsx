@@ -515,7 +515,7 @@ function Portfolio() {
       )}
 
       {/* Executive KPI Strip */}
-      <div style={styles.kpiGrid}>
+      <div className="kpi-grid-responsive">
         <div className="card" style={styles.kpiCard}>
           <span style={styles.kpiLabel}>Patrimônio Atual</span>
           <strong className="num" style={styles.kpiValue}>
@@ -685,6 +685,7 @@ function Portfolio() {
               ref={qtyInputRef}
               id="pf-qty"
               type="number"
+              inputMode="numeric"
               min="1"
               step="1"
               value={quantity}
@@ -713,6 +714,7 @@ function Portfolio() {
             <input
               id="pf-avg"
               type="number"
+              inputMode="decimal"
               min="0.01"
               step="0.01"
               value={avgPrice}
@@ -848,22 +850,23 @@ function Portfolio() {
                   </button>
                 ))}
               </div>
-              <div className="pf-toolbar-controls">
+              <div className="pf-toolbar-controls" style={{ width: '100%' }}>
                 <input
                   type="search"
+                  inputMode="search"
                   className="field-input"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Filtrar ticker ou setor..."
                   aria-label="Filtrar posições por ticker ou setor"
-                  style={{ minWidth: 190, height: 34, fontSize: '0.8rem' }}
+                  style={{ flex: '1 1 170px', minWidth: 140, height: 38, fontSize: '0.8rem' }}
                 />
                 <select
                   className="field-input"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   aria-label="Ordenar posições"
-                  style={{ height: 34, fontSize: '0.8rem', minWidth: 155 }}
+                  style={{ flex: '1 1 145px', height: 38, fontSize: '0.8rem', minWidth: 140 }}
                 >
                   <option value="value_desc">Maior valor atual</option>
                   <option value="profit_desc">Maior retorno (%)</option>
@@ -871,7 +874,161 @@ function Portfolio() {
                 </select>
               </div>
             </div>
-          <div style={{ overflowX: 'auto' }}>
+
+          <div className="mobile-cards-list">
+            {filteredPositions.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '1.8rem 1rem', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                  <span>Nenhuma posição corresponde aos filtros selecionados.</span>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ fontSize: '0.78rem' }}
+                    onClick={() => {
+                      setTypeFilter('all');
+                      setSearchTerm('');
+                    }}
+                  >
+                    Limpar filtros
+                  </button>
+                </div>
+              </div>
+            ) : (
+              filteredPositions.map((p) => {
+                const isEditing = editingId === p.id;
+                const isGain = (p.profit_loss ?? 0) >= 0;
+                return (
+                  <div key={`m-${p.id}`} className="mobile-asset-card">
+                    <div className="mobile-asset-top">
+                      <div className="mobile-asset-id">
+                        <StockLogo src={p.logo} symbol={p.symbol} size={34} radius={8} />
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <Link to={`/acoes/${p.symbol}`} className="ticker-link" style={{ fontSize: '0.95rem' }}>
+                            {p.symbol}
+                          </Link>
+                          <div className="mobile-asset-name">{p.sector}</div>
+                        </div>
+                      </div>
+                      <div className="mobile-asset-price">
+                        <div className="num" style={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                          {displayBrl(p.current_value)}
+                        </div>
+                        {p.profit_loss != null && (
+                          <div className="num" style={{ fontSize: '0.74rem', fontWeight: 700, color: isGain ? 'var(--positive)' : 'var(--negative)' }}>
+                            {displayBrl(p.profit_loss)} ({hideValues ? '••' : fmtPct(p.profit_loss_pct)})
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {isEditing ? (
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.55rem', padding: '0.55rem', background: 'var(--bg-surface-subtle)', borderRadius: 6, border: '1px solid var(--border-subtle)' }}>
+                        <div style={styles.field}>
+                          <label style={styles.label} htmlFor={`m-qty-${p.id}`}>Quantidade</label>
+                          <input
+                            id={`m-qty-${p.id}`}
+                            type="number"
+                            inputMode="numeric"
+                            min="1"
+                            step="1"
+                            value={editQty}
+                            onChange={(e) => setEditQty(e.target.value)}
+                            className="field-input mono"
+                          />
+                        </div>
+                        <div style={styles.field}>
+                          <label style={styles.label} htmlFor={`m-avg-${p.id}`}>Preço Médio</label>
+                          <input
+                            id={`m-avg-${p.id}`}
+                            type="number"
+                            inputMode="decimal"
+                            min="0.01"
+                            step="0.01"
+                            value={editAvg}
+                            onChange={(e) => setEditAvg(e.target.value)}
+                            className="field-input mono"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mobile-asset-metrics">
+                        <div className="mobile-metric-cell">
+                          <span className="mobile-metric-label">Qtd.</span>
+                          <span className="mobile-metric-val">{hideValues ? '••••' : p.quantity.toLocaleString('pt-BR')}</span>
+                        </div>
+                        <div className="mobile-metric-cell">
+                          <span className="mobile-metric-label">P. Médio</span>
+                          <span className="mobile-metric-val">{displayBrl(p.avg_price)}</span>
+                        </div>
+                        <div className="mobile-metric-cell">
+                          <span className="mobile-metric-label">Cotação</span>
+                          <span className="mobile-metric-val">{displayBrl(p.current_price)}</span>
+                        </div>
+                        <div className="mobile-metric-cell">
+                          <span className="mobile-metric-label">Div. Ano</span>
+                          <span className="mobile-metric-val" style={{ color: p.estimated_annual_dividend ? 'var(--positive)' : 'var(--text-subtle)' }}>
+                            {displayBrl(p.estimated_annual_dividend)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="mobile-asset-footer">
+                      <span className="num" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                        Investido: <strong>{displayBrl(p.total_cost)}</strong>
+                      </span>
+                      <div style={{ display: 'inline-flex', gap: '0.4rem', alignItems: 'center' }}>
+                        {isEditing ? (
+                          <>
+                            <button type="button" className="btn btn-emerald" style={{ padding: '0.3rem 0.7rem', fontSize: '0.76rem' }} onClick={() => saveEdit(p.id, p.symbol)}>
+                              Salvar
+                            </button>
+                            <button type="button" className="btn btn-ghost" style={{ padding: '0.3rem 0.65rem', fontSize: '0.76rem' }} onClick={() => setEditingId(null)}>
+                              Cancelar
+                            </button>
+                          </>
+                        ) : confirmDeleteId === p.id ? (
+                          <>
+                            <button type="button" className="btn btn-danger-soft" style={{ padding: '0.3rem 0.7rem', fontSize: '0.76rem' }} onClick={() => handleDelete(p.id, p.symbol)}>
+                              Confirmar exclusão
+                            </button>
+                            <button type="button" className="btn btn-ghost" style={{ padding: '0.3rem 0.65rem', fontSize: '0.76rem' }} onClick={() => setConfirmDeleteId(null)}>
+                              Não
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              style={{ padding: '0.3rem 0.7rem', fontSize: '0.76rem' }}
+                              onClick={() => {
+                                setConfirmDeleteId(null);
+                                startEdit(p);
+                              }}
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              style={{ padding: '0.3rem 0.6rem', fontSize: '0.76rem', color: 'var(--negative)' }}
+                              onClick={() => setConfirmDeleteId(p.id)}
+                              aria-label={`Remover ${p.symbol} da carteira`}
+                            >
+                              Remover
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ minWidth: '880px' }}>
               <thead>
                 <tr>
@@ -1105,7 +1262,50 @@ function Portfolio() {
             </button>
           </div>
           {historyOpen && (
-            <div style={{ overflowX: 'auto' }}>
+            <>
+            <div className="mobile-cards-list">
+              {transactions.slice(0, 30).map((tx) => (
+                <div key={`m-tx-${tx.id}`} className="mobile-asset-card">
+                  <div className="mobile-asset-top">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <strong className="mono" style={{ fontSize: '0.9rem' }}>{tx.symbol}</strong>
+                      <span
+                        className={`pill ${
+                          tx.tx_type === 'BUY' ? 'pill-brand' : tx.tx_type === 'SELL' ? 'pill-warn' : 'pill-pos'
+                        }`}
+                        style={{ fontSize: '0.66rem' }}
+                      >
+                        {tx.tx_type === 'BUY' ? 'Compra' : tx.tx_type === 'SELL' ? 'Venda' : 'Provento'}
+                      </span>
+                    </div>
+                    <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-subtle)' }}>{tx.tx_date}</span>
+                  </div>
+                  <div className="mobile-asset-metrics cols-3">
+                    <div className="mobile-metric-cell">
+                      <span className="mobile-metric-label">Qtd.</span>
+                      <span className="mobile-metric-val">{hideValues ? '••••' : tx.quantity}</span>
+                    </div>
+                    <div className="mobile-metric-cell">
+                      <span className="mobile-metric-label">Unit.</span>
+                      <span className="mobile-metric-val">{displayBrl(tx.price)}</span>
+                    </div>
+                    <div className="mobile-metric-cell">
+                      <span className="mobile-metric-label">Total</span>
+                      <span className="mobile-metric-val">{displayBrl(tx.total_amount)}</span>
+                    </div>
+                  </div>
+                  {tx.realized_pnl != null && (
+                    <div className="mobile-asset-footer" style={{ fontSize: '0.74rem' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>Resultado realizado</span>
+                      <strong className="num" style={{ color: tx.realized_pnl >= 0 ? 'var(--positive)' : 'var(--negative)' }}>
+                        {displayBrl(tx.realized_pnl)}
+                      </strong>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
               <table className="data-table compact" style={{ minWidth: 640 }}>
                 <thead>
                   <tr>
@@ -1160,6 +1360,7 @@ function Portfolio() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       )}
@@ -1215,7 +1416,7 @@ const styles = {
   formCard: { padding: '1.15rem 1.25rem', marginBottom: '1.25rem' },
   formGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
     gap: '0.85rem',
   },
   field: { display: 'flex', flexDirection: 'column', gap: '0.3rem' },

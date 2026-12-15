@@ -343,7 +343,7 @@ function Home() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div className="home-topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
             type="button"
             className="btn btn-ghost"
@@ -375,7 +375,9 @@ function Home() {
             <SearchIcon size={15} />
           </span>
           <input
-            type="text"
+            type="search"
+            inputMode="search"
+            enterKeyHint="search"
             value={tableQuery}
             onChange={(e) => setTableQuery(e.target.value)}
             placeholder="Filtrar ou abrir ativo (ex: PETR4, Itaú, Bancos...)"
@@ -394,7 +396,7 @@ function Home() {
             </button>
           )}
         </div>
-        <div className="home-quick-tickers">
+        <div className="home-quick-tickers mobile-hscroll">
           <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-subtle)', marginRight: '0.15rem' }}>
             Populares:
           </span>
@@ -414,7 +416,7 @@ function Home() {
 
       {/* ADVFN-style Recently Viewed Quotes Strip */}
       {recentStocks.length > 0 && (
-        <div className="recent-strip" aria-label="Ativos vistos recentemente">
+        <div className="recent-strip mobile-hscroll" aria-label="Ativos vistos recentemente">
           <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-subtle)' }}>
             Vistos recentemente:
           </span>

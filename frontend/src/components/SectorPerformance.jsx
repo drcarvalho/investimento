@@ -50,7 +50,7 @@ function SectorPerformance({ sectors = [] }) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', justifyContent: 'flex-end', minWidth: 155 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'flex-end', minWidth: 112 }}>
               <span
                 className="num"
                 style={{

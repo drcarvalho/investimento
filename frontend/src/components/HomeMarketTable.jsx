@@ -84,7 +84,7 @@ export default function HomeMarketTable({
 
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-ghost desktop-only-inline"
                 style={{ padding: '0.32rem 0.72rem', fontSize: '0.76rem', marginRight: '0.9rem' }}
                 onClick={() => navigate(marketTab === 'fiis' || marketTab === 'etfs' ? '/ativos' : '/acoes')}
               >
@@ -106,7 +106,7 @@ export default function HomeMarketTable({
               <div id="portal-panel-acoes" role="tabpanel" aria-labelledby="portal-tab-acoes">
                 {/* Oceans14 / UOL Quick Filter Bar */}
                 <div className="portal-filter-bar">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
+                  <div className="mobile-hscroll" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap', maxWidth: '100%' }}>
                     {QUICK_FILTERS.map((f) => (
                       <button
                         key={f.key}
@@ -126,7 +126,7 @@ export default function HomeMarketTable({
                     </span>
                     <button
                       type="button"
-                      className="chip-btn"
+                      className="chip-btn desktop-only-inline"
                       style={{ padding: '0.2rem 0.52rem', fontSize: '0.69rem' }}
                       onClick={() => {
                         const next = tableDensity === 'compact' ? 'comfortable' : 'compact';
@@ -140,7 +140,164 @@ export default function HomeMarketTable({
                   </div>
                 </div>
 
-                <div style={{ overflowX: 'auto' }}>
+                <div className="mobile-cards-list">
+                  {visibleStocks.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '1.8rem 1rem', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                      {allStocks.length === 0 ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                          <span>Não foi possível carregar as ações no momento.</span>
+                          <button type="button" className="btn btn-ghost" style={{ fontSize: '0.78rem' }} onClick={() => fetchAll(true)}>
+                            Tentar novamente
+                          </button>
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                          <span>Nenhuma ação atende aos filtros selecionados.</span>
+                          {(stockFilter !== 'all' || tableQuery) && (
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              style={{ fontSize: '0.78rem' }}
+                              onClick={() => {
+                                setStockFilter('all');
+                                setTableQuery?.('');
+                              }}
+                            >
+                              Limpar filtros
+                            </button>
+                          )}
+                          {tableQuery && (
+                            <button
+                              type="button"
+                              className="btn btn-primary"
+                              style={{ fontSize: '0.78rem' }}
+                              onClick={() => navigate(`/buscar?q=${encodeURIComponent(tableQuery)}`)}
+                            >
+                              Buscar “{tableQuery}” na B3 →
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    visibleStocks.map((s) => {
+                      const isPos = (s.change ?? 0) >= 0;
+                      const starred = isStarred(s.symbol);
+                      const isSpotlight = s.symbol === spotlightSymbol;
+                      return (
+                        <div
+                          key={`m-${s.symbol}`}
+                          className={`mobile-asset-card is-clickable ${isSpotlight ? 'row-spotlight' : ''}`}
+                          onClick={() => navigate(`/acoes/${s.symbol}`)}
+                        >
+                          <div className="mobile-asset-top">
+                            <div className="mobile-asset-id">
+                              <button
+                                type="button"
+                                className={`star-btn ${starred ? 'starred' : ''}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggle(s.symbol);
+                                }}
+                                aria-label={starred ? `Remover ${s.symbol} dos favoritos` : `Favoritar ${s.symbol}`}
+                                aria-pressed={starred}
+                              >
+                                <StarIcon size={15} filled={starred} />
+                              </button>
+                              <StockLogo src={s.logo} symbol={s.symbol} size={30} radius={7} />
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                                  <span className="mono" style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                                    {s.symbol}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSpotlightSymbol(s.symbol);
+                                    }}
+                                    aria-label={`Ver gráfico de ${s.symbol} no destaque`}
+                                    aria-pressed={isSpotlight}
+                                    style={{
+                                      ...styles.miniChartBtn,
+                                      minWidth: 28,
+                                      minHeight: 26,
+                                      ...(isSpotlight
+                                        ? { background: 'var(--brand)', borderColor: 'var(--brand)', color: '#ffffff' }
+                                        : null),
+                                    }}
+                                  >
+                                    <BarChartIcon size={13} />
+                                  </button>
+                                </div>
+                                <div className="mobile-asset-name">{s.name}</div>
+                              </div>
+                            </div>
+                            <div className="mobile-asset-price">
+                              <div className="num" style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                                {s.price != null ? `R$ ${fmtNum(s.price)}` : '—'}
+                              </div>
+                              <div
+                                className="num"
+                                style={{
+                                  fontSize: '0.75rem',
+                                  fontWeight: 700,
+                                  color: s.change == null ? 'var(--text-subtle)' : isPos ? 'var(--positive)' : 'var(--negative)',
+                                }}
+                              >
+                                {s.change != null ? `${isPos ? '+' : ''}${fmtNum(s.change, 2, '%')}` : '—'}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mobile-asset-metrics">
+                            <div className="mobile-metric-cell">
+                              <span className="mobile-metric-label">P/L</span>
+                              <span className="mobile-metric-val">{fmtNum(s.valuation?.pl)}</span>
+                            </div>
+                            <div className="mobile-metric-cell">
+                              <span className="mobile-metric-label">P/VP</span>
+                              <span className="mobile-metric-val">{fmtNum(s.valuation?.pvp)}</span>
+                            </div>
+                            <div className="mobile-metric-cell">
+                              <span className="mobile-metric-label">DY</span>
+                              <span
+                                className="mobile-metric-val"
+                                style={{ color: (s.valuation?.dividendYield ?? 0) >= 6 ? 'var(--positive)' : 'var(--text-primary)' }}
+                              >
+                                {fmtNum(s.valuation?.dividendYield, 2, '%')}
+                              </span>
+                            </div>
+                            <div className="mobile-metric-cell">
+                              <span className="mobile-metric-label">ROE</span>
+                              <span
+                                className="mobile-metric-val"
+                                style={{ color: (s.rentabilidade?.roe ?? 0) >= 15 ? 'var(--positive)' : 'var(--text-primary)' }}
+                              >
+                                {fmtNum(s.rentabilidade?.roe, 1, '%')}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="mobile-asset-footer">
+                            <ViabilityBadge viability={s.viability} />
+                            {s.fairValue?.grahamUpside != null && (
+                              <span
+                                className={`pill num ${s.fairValue.grahamUpside >= 0 ? 'pill-pos' : 'pill-neg'}`}
+                                style={{ fontSize: '0.68rem', padding: '0.14rem 0.45rem' }}
+                              >
+                                Graham {s.fairValue.grahamUpside >= 0 ? '+' : ''}
+                                {fmtNum(s.fairValue.grahamUpside, 0, '%')}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
                   <table className={`data-table ${tableDensity}`} style={{ minWidth: '760px' }}>
                     <thead>
                       <tr>
@@ -394,7 +551,76 @@ export default function HomeMarketTable({
                 )}
               </div>
             ) : marketTab === 'fiis' ? (
-              <div id="portal-panel-fiis" role="tabpanel" aria-labelledby="portal-tab-fiis" style={{ overflowX: 'auto' }}>
+              <div id="portal-panel-fiis" role="tabpanel" aria-labelledby="portal-tab-fiis">
+                <div className="mobile-cards-list">
+                  {fiis.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '2rem 1rem', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                      {!fiisLoaded ? (
+                        'Carregando fundos imobiliários...'
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                          <span>{fiisError ? 'Falha temporária ao carregar FIIs.' : 'Nenhum FII disponível no momento.'}</span>
+                          <button type="button" className="btn btn-ghost" style={{ fontSize: '0.78rem' }} onClick={() => setFiisLoaded(false)}>
+                            Tentar novamente
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      {fiis.map((f) => {
+                        const isPos = (f.change ?? 0) >= 0;
+                        return (
+                          <div
+                            key={`mfii-${f.symbol}`}
+                            className="mobile-asset-card is-clickable"
+                            onClick={() => navigate(`/acoes/${f.symbol}`)}
+                          >
+                            <div className="mobile-asset-top">
+                              <div className="mobile-asset-id">
+                                <StockLogo src={f.logo} symbol={f.symbol} size={30} radius={7} />
+                                <div style={{ minWidth: 0, flex: 1 }}>
+                                  <div className="mono" style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                                    {f.symbol}
+                                  </div>
+                                  <div className="mobile-asset-name">{f.sector || f.name}</div>
+                                </div>
+                              </div>
+                              <div className="mobile-asset-price">
+                                <div className="num" style={{ fontWeight: 800, fontSize: '0.9rem' }}>
+                                  {f.price != null ? `R$ ${fmtNum(f.price)}` : '—'}
+                                </div>
+                                <div className="num" style={{ fontSize: '0.74rem', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)' }}>
+                                  {f.change != null ? `${isPos ? '+' : ''}${fmtNum(f.change, 2, '%')}` : '—'}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="mobile-asset-metrics cols-2">
+                              <div className="mobile-metric-cell">
+                                <span className="mobile-metric-label">P/VP (CVM)</span>
+                                <span className="mobile-metric-val" style={{ color: f.pvp != null && f.pvp < 1 ? 'var(--positive)' : 'var(--text-primary)' }}>
+                                  {fmtNum(f.pvp)}
+                                </span>
+                              </div>
+                              <div className="mobile-metric-cell">
+                                <span className="mobile-metric-label">DY Anual.</span>
+                                <span className="mobile-metric-val" style={{ color: (f.dy ?? 0) >= 9 ? 'var(--positive)' : 'var(--text-primary)' }}>
+                                  {fmtNum(f.dy, 2, '%')}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      <div className="table-footer-bar">
+                        <Link to="/ativos?type=fii" className="footer-link">
+                          Explorar todos os FIIs →
+                        </Link>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
                 <table className="data-table compact" style={{ minWidth: '580px' }}>
                   <thead>
                     <tr>
@@ -474,9 +700,69 @@ export default function HomeMarketTable({
                     )}
                   </tbody>
                 </table>
+                </div>
               </div>
             ) : marketTab === 'etfs' ? (
-              <div id="portal-panel-etfs" role="tabpanel" aria-labelledby="portal-tab-etfs" style={{ overflowX: 'auto' }}>
+              <div id="portal-panel-etfs" role="tabpanel" aria-labelledby="portal-tab-etfs">
+                <div className="mobile-cards-list">
+                  {etfs.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '2rem 1rem', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                      {!etfsLoaded ? (
+                        'Carregando ETFs...'
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                          <span>{etfsError ? 'Falha temporária ao carregar ETFs.' : 'Nenhum ETF disponível no momento.'}</span>
+                          <button type="button" className="btn btn-ghost" style={{ fontSize: '0.78rem' }} onClick={() => setEtfsLoaded(false)}>
+                            Tentar novamente
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      {etfs.map((etf) => {
+                        const isPos = (etf.change ?? 0) >= 0;
+                        return (
+                          <div
+                            key={`metf-${etf.symbol}`}
+                            className="mobile-asset-card is-clickable"
+                            onClick={() => navigate(`/acoes/${etf.symbol}`)}
+                          >
+                            <div className="mobile-asset-top">
+                              <div className="mobile-asset-id">
+                                <StockLogo src={etf.logo} symbol={etf.symbol} size={30} radius={7} />
+                                <div style={{ minWidth: 0, flex: 1 }}>
+                                  <div className="mono" style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                                    {etf.symbol}
+                                  </div>
+                                  <div className="mobile-asset-name">{etf.name}</div>
+                                </div>
+                              </div>
+                              <div className="mobile-asset-price">
+                                <div className="num" style={{ fontWeight: 800, fontSize: '0.9rem' }}>
+                                  {etf.price != null ? `R$ ${fmtNum(etf.price)}` : '—'}
+                                </div>
+                                <div className="num" style={{ fontSize: '0.74rem', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)' }}>
+                                  {etf.change != null ? `${isPos ? '+' : ''}${fmtNum(etf.change, 2, '%')}` : '—'}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="mobile-asset-footer" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                              <span>Volume no pregão</span>
+                              <strong className="num" style={{ color: 'var(--text-secondary)' }}>{fmtVol(etf.volume)}</strong>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      <div className="table-footer-bar">
+                        <Link to="/ativos?type=etf" className="footer-link">
+                          Explorar todos os ETFs →
+                        </Link>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
                 <table className="data-table compact" style={{ minWidth: '520px' }}>
                   <thead>
                     <tr>
@@ -538,6 +824,7 @@ export default function HomeMarketTable({
                     )}
                   </tbody>
                 </table>
+                </div>
               </div>
             ) : marketTab === 'setores' ? (
               <div id="portal-panel-setores" role="tabpanel" aria-labelledby="portal-tab-setores">

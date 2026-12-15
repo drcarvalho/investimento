@@ -30,11 +30,16 @@ export default function AuthModal({ open, onClose, auth }) {
 
   React.useEffect(() => {
     if (!open) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -63,24 +68,14 @@ export default function AuthModal({ open, onClose, auth }) {
 
   return (
     <div
+      className="auth-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(15, 23, 42, 0.55)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1rem',
-        zIndex: 120,
-      }}
       onClick={onClose}
     >
       <div
-        className="card"
-        style={{ width: '100%', maxWidth: 420, padding: '1.4rem' }}
+        className="card auth-modal-card"
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.4rem' }}>

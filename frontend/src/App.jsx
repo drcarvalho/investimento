@@ -172,11 +172,16 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
 
   React.useEffect(() => {
     if (!mobileMenuOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setMobileMenuOpen(false);
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [mobileMenuOpen]);
 
   React.useEffect(() => {
@@ -270,7 +275,8 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
                 <SearchIcon size={14} />
-                <span>Buscar ativo...</span>
+                <span className="nav-cmd-full-label">Buscar ativo...</span>
+                <span className="nav-cmd-short-label">Buscar</span>
               </span>
               <span className="cmd-kbd">{typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘ K' : 'Ctrl K'}</span>
             </button>
@@ -349,11 +355,12 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
           role="dialog"
           aria-modal="true"
           aria-label="Todas as seções do Investimento Flash"
-          onMouseDown={(e) => {
+          onClick={(e) => {
             if (e.target === e.currentTarget) setMobileMenuOpen(false);
           }}
         >
           <div className="mobile-sheet">
+            <div className="mobile-sheet-handle" aria-hidden="true" />
             <div className="mobile-sheet-header">
               <div>
                 <div className="page-eyebrow" style={{ marginBottom: 0 }}>Navegação completa</div>
@@ -367,6 +374,46 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
               >
                 <XIcon size={16} />
               </button>
+            </div>
+            <div className="mobile-sheet-quick-row">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                style={{ width: '100%', justifyContent: 'center', fontSize: '0.8rem' }}
+                onClick={toggleTheme}
+              >
+                {theme === 'dark' ? <SunIcon size={15} /> : <MoonIcon size={15} />}
+                <span>{theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}</span>
+              </button>
+              {watchlist.length > 0 ? (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{ width: '100%', justifyContent: 'center', fontSize: '0.8rem' }}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    navigate(`/comparar?tickers=${watchlist.slice(0, 4).join(',')}`);
+                  }}
+                >
+                  <span style={{ color: '#fbbf24', display: 'inline-flex' }}>
+                    <StarIcon size={14} filled />
+                  </span>
+                  <span>Favoritos ({watchlist.length})</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{ width: '100%', justifyContent: 'center', fontSize: '0.8rem' }}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    navigate('/buscar');
+                  }}
+                >
+                  <SearchIcon size={14} />
+                  <span>Busca Global</span>
+                </button>
+              )}
             </div>
             <div className="mobile-sheet-grid">
               {MOBILE_SECONDARY_ITEMS.map((item) => {

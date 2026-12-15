@@ -87,27 +87,27 @@ function WatchlistsManager({ navigate }) {
 
   return (
     <section style={{ marginBottom: '1.75rem' }}>
-      <div className="section-heading">
+      <div className="section-heading" style={{ flexWrap: 'wrap' }}>
         <h2 className="section-title">
           <span style={{ color: '#f59e0b', display: 'flex' }}><StarIcon size={18} filled /></span>
           Listas de Acompanhamento
         </h2>
-        <form onSubmit={createList} style={{ display: 'flex', gap: '0.45rem' }}>
+        <form onSubmit={createList} style={{ display: 'flex', gap: '0.45rem', flex: '1 1 260px', maxWidth: 360 }}>
           <input
             type="text"
             value={newListName}
             onChange={(e) => setNewListName(e.target.value)}
             placeholder="Nova lista (ex: Dividendos, FIIs...)"
             className="field-input"
-            style={{ width: 215, padding: '0.42rem 0.65rem', fontSize: '0.82rem' }}
+            style={{ flex: 1, minWidth: 0, padding: '0.42rem 0.65rem', fontSize: '0.82rem' }}
           />
-          <button type="submit" className="btn btn-primary" style={{ padding: '0.42rem 0.85rem', fontSize: '0.8rem' }}>
+          <button type="submit" className="btn btn-primary" style={{ padding: '0.42rem 0.85rem', fontSize: '0.8rem', flexShrink: 0 }}>
             + Criar Lista
           </button>
         </form>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '0.95rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '0.95rem' }}>
         {lists.map((list) => (
           <div key={list.id} className="card" style={{ padding: '1rem 1.15rem', display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
@@ -467,7 +467,7 @@ const styles = {
   subtitle: { margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' },
   statsGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
     gap: '0.9rem',
     marginBottom: '1.4rem',
   },
@@ -488,7 +488,7 @@ const styles = {
   emptyCard: { padding: '3rem 1.5rem', textAlign: 'center' },
   cardsGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 290px), 1fr))',
     gap: '1.1rem',
   },
   priceBox: {

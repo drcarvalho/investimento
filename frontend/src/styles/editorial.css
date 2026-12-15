@@ -511,12 +511,6 @@ textarea:focus-visible {
   }
 }
 
-@media (max-width: 440px) {
-  .nav-cmd-trigger span > span {
-    display: none;
-  }
-}
-
 /* Mobile "Mais" bottom sheet */
 .mobile-sheet-backdrop {
   position: fixed;
@@ -824,5 +818,476 @@ textarea:focus-visible {
   .pf-tools-menu {
     left: 0;
     right: auto;
+  }
+}
+
+/* === Mobile-First Usability & Ergonomics System === */
+.app-shell {
+  overflow-x: clip;
+}
+
+.desktop-table-wrap {
+  display: block;
+}
+
+.mobile-cards-list {
+  display: none;
+}
+
+.mobile-only-block {
+  display: none;
+}
+
+.desktop-only-inline {
+  display: inline-flex;
+}
+
+/* Shared Responsive Grids (prevent overflow on 320px-375px screens) */
+.kpi-grid-responsive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.two-col-responsive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 1.15rem;
+}
+
+.cards-grid-responsive {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 0.9rem;
+}
+
+.alerts-grid-responsive {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 1rem;
+}
+
+/* Mobile Sheet Drag Handle & Quick Controls */
+.mobile-sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: -0.25rem auto 0.15rem;
+  flex-shrink: 0;
+}
+
+.mobile-sheet-quick-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+/* Auth modal responsive container */
+.auth-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 240;
+}
+
+.auth-modal-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 1.4rem;
+}
+
+/* Mobile Asset Cards (replaces wide horizontal tables on phones) */
+.mobile-asset-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.88rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  transition: background-color 0.12s ease;
+}
+
+.mobile-asset-card:last-child {
+  border-bottom: none;
+}
+
+.mobile-asset-card.is-clickable {
+  cursor: pointer;
+}
+
+.mobile-asset-card.is-clickable:active {
+  background: var(--bg-surface-hover);
+}
+
+.mobile-asset-card.row-spotlight {
+  background: var(--brand-soft);
+}
+
+.mobile-asset-card.row-selected {
+  background: var(--brand-soft);
+}
+
+.mobile-asset-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.mobile-asset-id {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.mobile-asset-name {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-asset-price {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.mobile-asset-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.mobile-asset-metrics.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mobile-asset-metrics.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mobile-metric-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.mobile-metric-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-subtle);
+}
+
+.mobile-metric-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-asset-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Screener filter collapse toggle (mobile only) */
+.screener-filter-toggle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Prevent iOS Safari auto-zoom on focus by keeping form controls >= 16px */
+  .field-input,
+  .home-search-input,
+  .cmd-input,
+  input[type="text"],
+  input[type="search"],
+  input[type="number"],
+  input[type="date"],
+  input[type="password"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .app-main {
+    padding: 0.9rem 0.85rem calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .navbar-inner {
+    padding: 0.55rem 0.85rem;
+    gap: 0.5rem;
+  }
+
+  .star-btn {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0.4rem;
+  }
+
+  .chip-btn,
+  .pf-pill {
+    min-height: 36px;
+  }
+
+  .segmented-tab {
+    min-height: 34px;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .desktop-only-inline {
+    display: none;
+  }
+
+  .mobile-only-block {
+    display: block;
+  }
+
+  .mobile-hscroll {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .mobile-hscroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-hscroll > * {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .desktop-table-wrap {
+    display: none;
+  }
+
+  .mobile-cards-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kpi-grid-responsive {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .cards-grid-responsive {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .cards-grid-responsive .indicator-card {
+    padding: 0.78rem 0.85rem;
+  }
+
+  .cards-grid-responsive .indicator-card:nth-child(odd) .tooltip-popover {
+    left: -6px;
+    right: auto;
+  }
+
+  .cards-grid-responsive .indicator-card:nth-child(even) .tooltip-popover {
+    right: -6px;
+    left: auto;
+  }
+
+  .tooltip-popover {
+    max-width: min(230px, 72vw);
+  }
+
+  /* Show compact "Buscar" label on mobile topbar instead of shrinking to icon-only */
+  .nav-cmd-trigger {
+    min-width: auto;
+    padding: 0.42rem 0.72rem;
+    min-height: 40px;
+  }
+
+  .nav-cmd-trigger .nav-cmd-full-label {
+    display: none;
+  }
+
+  .nav-cmd-trigger .nav-cmd-short-label {
+    display: inline;
+  }
+
+  /* Command palette becomes full-width top sheet on mobile (stays clear of virtual keyboard) */
+  .cmd-backdrop {
+    padding: 0;
+    align-items: flex-start;
+  }
+
+  .cmd-modal {
+    max-width: 100%;
+    max-height: 82dvh;
+    border-radius: 0 0 16px 16px;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+
+  .cmd-input-row {
+    padding: 0.85rem 0.95rem;
+  }
+
+  .cmd-item {
+    min-height: 48px;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .cmd-footer {
+    display: none;
+  }
+
+  /* Auth modal becomes bottom sheet on mobile */
+  .auth-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .auth-modal-card {
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+    padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Screener collapsible filters on mobile */
+  .screener-filter-toggle {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .screener-filters-body.is-collapsed-mobile {
+    display: none;
+  }
+
+  /* Floating compare bar adapts to phone width above bottom nav */
+  .floating-bar {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(4.65rem + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    border-radius: 12px;
+    padding: 0.65rem 0.85rem;
+    justify-content: space-between;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .scroll-top-btn {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    right: 0.85rem;
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Compare table sticky column stays compact on mobile */
+  .compare-sticky-col {
+    width: 118px !important;
+    min-width: 118px !important;
+    max-width: 128px !important;
+    font-size: 0.76rem !important;
+  }
+
+  /* Home topbar & market table header mobile ergonomics */
+  .portal-topbar {
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .home-topbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .home-topbar-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .home-search-strip {
+    padding: 0.65rem 0.75rem;
+    gap: 0.55rem;
+  }
+
+  .home-quick-tickers {
+    width: 100%;
+  }
+
+  .spotlight-topbar {
+    padding: 0.65rem 0.8rem;
+    gap: 0.55rem;
+  }
+
+  .spotlight-tickers {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .spotlight-tickers::-webkit-scrollbar {
+    display: none;
+  }
+
+  .spotlight-ticker-btn {
+    flex-shrink: 0;
+  }
+
+  .stock-actions-bar {
+    width: 100%;
+    display: flex;
+    gap: 0.45rem;
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .stock-actions-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stock-actions-bar .btn {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 641px) {
+  .nav-cmd-trigger .nav-cmd-short-label {
+    display: none;
   }
 }

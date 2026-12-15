@@ -127,7 +127,7 @@ function Intelligence() {
 
       {/* Executive KPI Summary Strip */}
       {!loading && allRankings.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '0.85rem', marginBottom: '1.15rem' }}>
+        <div className="kpi-grid-responsive">
           <div className="card" style={{ padding: '0.95rem 1.1rem' }}>
             <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
               Empresas Avaliadas
@@ -464,7 +464,7 @@ function Intelligence() {
                   Nenhum alerta crítico de deterioração detectado no conjunto atual.
                 </div>
               ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem' }}>
+                <div className="alerts-grid-responsive">
                   {alerts.map((a) => (
                     <div
                       key={a.symbol}
@@ -605,7 +605,7 @@ const styles = {
   pillarsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '0.75rem', marginBottom: '0.85rem' },
   explanation: { margin: '0 0 0.85rem 0', fontSize: '0.84rem', lineHeight: 1.55, color: 'var(--text-secondary)' },
   bottomRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.75rem' },
-  statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.9rem', marginBottom: '1.25rem' },
+  statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '0.9rem', marginBottom: '1.25rem' },
   statCard: { padding: '1rem 1.15rem', display: 'flex', flexDirection: 'column', gap: '0.2rem' },
   statLabel: { fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' },
   statVal: { fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-primary)' },

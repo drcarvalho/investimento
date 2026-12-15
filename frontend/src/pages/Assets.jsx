@@ -92,7 +92,7 @@ function Assets() {
 
       {/* KPI Summary Strip */}
       {!loading && items.length > 0 && (
-        <div style={styles.kpiRow}>
+        <div className="kpi-grid-responsive">
           <div className="card" style={styles.kpiCard}>
             <span style={styles.kpiLabel}>{assetType === 'fii' ? 'FIIs Listados' : 'ETFs Listados'}</span>
             <strong className="num" style={styles.kpiVal}>{items.length}</strong>
@@ -143,7 +143,8 @@ function Assets() {
       <div style={{ position: 'relative', maxWidth: 420, marginBottom: '1rem' }}>
         <span style={styles.searchIcon}><SearchIcon size={15} /></span>
         <input
-          type="text"
+          type="search"
+          inputMode="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={assetType === 'fii' ? 'Filtrar FII (ex: MXRF11, HGLG11, KNSC11...)' : 'Filtrar ETF (ex: BOVA11, SMAL11, GOLD11...)'}
@@ -162,7 +163,83 @@ function Assets() {
             {[1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton" style={{ height: 42 }} />)}
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <>
+          <div className="mobile-cards-list">
+            {filtered.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '2rem 1rem', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                  <span>Nenhum ativo encontrado para “{query}”.</span>
+                  {query && (
+                    <button type="button" className="btn btn-ghost" style={{ fontSize: '0.78rem' }} onClick={() => setQuery('')}>
+                      Limpar busca
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              filtered.map((item) => {
+                const isPos = (item.change ?? 0) >= 0;
+                const starred = isStarred(item.symbol);
+                return (
+                  <div
+                    key={`m-${item.symbol}`}
+                    className="mobile-asset-card is-clickable"
+                    onClick={() => navigate(`/acoes/${item.symbol}`)}
+                  >
+                    <div className="mobile-asset-top">
+                      <div className="mobile-asset-id">
+                        <button
+                          type="button"
+                          className={`star-btn ${starred ? 'starred' : ''}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggle(item.symbol);
+                          }}
+                          aria-label={starred ? `Remover ${item.symbol} dos favoritos` : `Favoritar ${item.symbol}`}
+                          aria-pressed={starred}
+                        >
+                          <StarIcon size={15} filled={starred} />
+                        </button>
+                        <StockLogo src={item.logo} symbol={item.symbol} size={30} radius={7} />
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                            <span className="mono" style={{ fontWeight: 700, fontSize: '0.92rem' }}>{item.symbol}</span>
+                            <span className="pill pill-brand" style={{ fontSize: '0.62rem', padding: '0.08rem 0.42rem' }}>
+                              {item.assetType.toUpperCase()}
+                            </span>
+                          </div>
+                          <div className="mobile-asset-name">{item.name}</div>
+                        </div>
+                      </div>
+                      <div className="mobile-asset-price">
+                        <div className="num" style={{ fontWeight: 800, fontSize: '0.92rem' }}>R$ {fmt(item.price)}</div>
+                        <div className="num" style={{ fontSize: '0.75rem', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)' }}>
+                          {isPos ? '+' : ''}{fmt(item.change, 2, '%')}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mobile-asset-metrics cols-3">
+                      <div className="mobile-metric-cell">
+                        <span className="mobile-metric-label">DY (12m)</span>
+                        <span className="mobile-metric-val" style={{ color: item.dy != null ? 'var(--positive)' : 'var(--text-subtle)' }}>
+                          {fmt(item.dy, 2, '%')}
+                        </span>
+                      </div>
+                      <div className="mobile-metric-cell">
+                        <span className="mobile-metric-label">P/VP</span>
+                        <span className="mobile-metric-val">{fmt(item.pvp)}</span>
+                      </div>
+                      <div className="mobile-metric-cell">
+                        <span className="mobile-metric-label">Volume</span>
+                        <span className="mobile-metric-val">{fmtVol(item.volume)}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+          <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ minWidth: 720 }}>
               <thead>
                 <tr>
@@ -253,6 +330,7 @@ function Assets() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>

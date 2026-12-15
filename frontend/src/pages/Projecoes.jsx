@@ -155,6 +155,7 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
           <input
             id="proj-capital"
             type="number"
+            inputMode="decimal"
             min="100"
             step="500"
             value={capitalInput}
@@ -167,6 +168,7 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
           <input
             id="proj-selic"
             type="number"
+            inputMode="decimal"
             min="0"
             max="30"
             step="0.25"
@@ -194,7 +196,7 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
       </div>
 
       {/* Scenario summary cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '0.75rem', marginBottom: '0.9rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginBottom: '0.9rem' }}>
         {[
           { key: 'bear', title: 'Pessimista (Bear)', color: '#f43f5e' },
           { key: 'base', title: 'Base (Neutro)', color: '#0f766e' },

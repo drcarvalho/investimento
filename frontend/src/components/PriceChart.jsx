@@ -275,7 +275,6 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
             onTouchMove={(e) => {
               if (e.touches[0]) updatePointer(e.touches[0].clientX, e.currentTarget);
             }}
-            onTouchEnd={() => setHoverIdx(null)}
           >
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">

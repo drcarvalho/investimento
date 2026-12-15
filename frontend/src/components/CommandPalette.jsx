@@ -34,11 +34,18 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
 
   React.useEffect(() => {
     if (open) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
       setQuery('');
       setResults([]);
       setActiveIdx(0);
-      setTimeout(() => inputRef.current?.focus(), 20);
+      const timer = setTimeout(() => inputRef.current?.focus(), 20);
+      return () => {
+        clearTimeout(timer);
+        document.body.style.overflow = prevOverflow;
+      };
     }
+    return undefined;
   }, [open]);
 
   React.useEffect(() => {
@@ -165,11 +172,13 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
           </span>
           <input
             ref={inputRef}
-            type="text"
+            type="search"
+            inputMode="search"
+            enterKeyHint="search"
             maxLength={40}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar ação (PETR4, Itaú, Vale...) ou escolher atalho..."
+            placeholder="Buscar ticker ou empresa (PETR4, Itaú...)"
             className="cmd-input"
           />
           <button

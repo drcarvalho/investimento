@@ -155,7 +155,7 @@ function FinancialBars({ fin }) {
   const maxDebt = Math.max(...debtItems.map((i) => Math.abs(i.value)), 1);
 
   return (
-    <div style={styles.twoColGrid}>
+    <div className="two-col-responsive">
       {perfItems.length > 0 && (
         <div className="card" style={{ padding: '1.15rem 1.25rem' }}>
           <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '0.85rem' }}>
@@ -415,7 +415,7 @@ function StockDetail() {
           </nav>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div className="stock-actions-bar" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
             type="button"
             className="btn btn-ghost"
@@ -499,6 +499,7 @@ function StockDetail() {
               <input
                 id="quick-qty"
                 type="number"
+                inputMode="numeric"
                 min="1"
                 step="1"
                 value={quickQty}
@@ -514,6 +515,7 @@ function StockDetail() {
               <input
                 id="quick-price"
                 type="number"
+                inputMode="decimal"
                 min="0.01"
                 step="0.01"
                 value={quickPrice}
@@ -618,7 +620,7 @@ function StockDetail() {
           <PriceChart symbol={stock.symbol} />
 
           {/* Quick Key Metrics Strip */}
-          <div style={styles.cardsGrid}>
+          <div className="cards-grid-responsive">
             <IndicatorCard
               title="P/L"
               value={fmtNum(v.pl)}
@@ -715,7 +717,7 @@ function StockDetail() {
                 Toque ou passe o mouse em (i) para estudar cada indicador
               </span>
             </div>
-            <div style={styles.cardsGrid}>
+            <div className="cards-grid-responsive">
               <IndicatorCard title="P/L" value={fmtNum(v.pl)} subtitle="Preço / Lucro" color="#0f766e" highlight={v.pl > 0 && v.pl <= 12 ? 'positive' : v.pl < 0 ? 'negative' : undefined} tooltip="Indica em quantos anos você recuperaria o valor investido com o lucro atual da empresa." />
               <IndicatorCard title="P/VP" value={fmtNum(v.pvp)} subtitle="Preço / Valor Patrimonial" color="#0f766e" highlight={v.pvp > 0 && v.pvp <= 1.2 ? 'positive' : undefined} tooltip="Compara o preço de mercado com o patrimônio líquido contábil por ação." />
               <IndicatorCard title="Dividend Yield" value={fmtNum(v.dividendYield, 2, '%')} subtitle="Proventos (12m)" color="#10b981" highlight={v.dividendYield >= 6 ? 'positive' : undefined} tooltip="Percentual pago em dividendos e JCP nos últimos 12 meses." />
@@ -732,7 +734,7 @@ function StockDetail() {
                 Rentabilidade e Eficiência
               </h2>
             </div>
-            <div style={styles.cardsGrid}>
+            <div className="cards-grid-responsive">
               <IndicatorCard title="ROE" value={fmtNum(r.roe, 2, '%')} subtitle="Retorno s/ Patrimônio" color="#10b981" highlight={r.roe >= 15 ? 'positive' : r.roe < 0 ? 'negative' : undefined} tooltip="Eficiência da empresa em gerar lucro com capital próprio." />
               <IndicatorCard title="ROA" value={fmtNum(r.roa, 2, '%')} subtitle="Retorno sobre Ativos" color="#10b981" tooltip="Retorno gerado sobre o total de ativos da companhia." />
               <IndicatorCard title="ROIC" value={fmtNum(r.roic, 2, '%')} subtitle="Retorno s/ Capital Investido" color="#10b981" tooltip="Retorno operacional sobre todo o capital alocado no negócio." />
@@ -751,7 +753,7 @@ function StockDetail() {
                 Endividamento e Negociação
               </h2>
             </div>
-            <div style={styles.cardsGrid}>
+            <div className="cards-grid-responsive">
               <IndicatorCard title="Dív. Líquida (R$)" value={fmtMoney(e.dividaLiquida)} subtitle="Dívida Bruta − Caixa" color="#f59e0b" tooltip="Saldo real de dívida após descontar o caixa disponível. Negativo indica caixa líquido." />
               <IndicatorCard title="Dív. Líquida / EBITDA" value={fmtNum(e.dividaLiquidaEbitda)} subtitle={e.dividaLiquidaEbitda != null && e.dividaLiquidaEbitda < 0 ? 'Caixa líquido positivo' : 'Alavancagem operacional'} color="#f59e0b" highlight={e.dividaLiquidaEbitda != null ? (e.dividaLiquidaEbitda <= 2 ? 'positive' : e.dividaLiquidaEbitda > 3.5 ? 'negative' : undefined) : undefined} tooltip="Abaixo de 2,5x é saudável; negativo indica mais caixa que dívida." />
               <IndicatorCard title="Dív. Líquida / PL" value={fmtNum(e.dividaLiquidaPl)} subtitle="Alavancagem patrimonial" color="#f59e0b" tooltip="Proporção da dívida líquida sobre o patrimônio líquido." />

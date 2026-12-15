@@ -37,6 +37,7 @@ function Screener() {
   const [sortDir, setSortDir] = React.useState('desc');
   const [selected, setSelected] = React.useState([]);
   const [visibleLimit, setVisibleLimit] = React.useState(30);
+  const [filtersOpenMobile, setFiltersOpenMobile] = React.useState(false);
   const [compact, setCompact] = React.useState(() => {
     try {
       return localStorage.getItem('investanalytics_screener_density') === 'compact';
@@ -236,6 +237,7 @@ function Screener() {
 
   const sortArrow = (k) => (sortKey === k ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '');
   const hasFilters = query || sector !== 'Todos' || viability !== 'Todos' || minDy || maxPl || minRoe || maxPvp || onlyStarred;
+  const activeAdvancedFilterCount = [sector !== 'Todos', viability !== 'Todos', minDy, maxPl, minRoe, maxPvp].filter(Boolean).length;
 
   return (
     <div>
@@ -270,7 +272,7 @@ function Screener() {
       )}
 
       {/* Quick Presets */}
-      <div style={styles.presetsRow}>
+      <div className="mobile-hscroll" style={styles.presetsRow}>
         <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}>Estratégias:</span>
         <button onClick={() => applyPreset('atrativas')} className={`chip-btn ${activePreset === 'atrativas' ? 'active' : ''}`}>
           Selo Atrativa
@@ -296,45 +298,60 @@ function Screener() {
 
       {/* Filter Panel */}
       <div className="card" style={styles.filterCard}>
-        <div style={styles.filterGrid}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <div style={styles.field}>
             <label htmlFor="scr-query" style={styles.label}>Ticker / Empresa</label>
-            <input id="scr-query" type="text" value={query} onChange={(e) => { setQuery(e.target.value); setActivePreset(''); }} placeholder="Ex: PETR4, Banco..." className="field-input" />
+            <input id="scr-query" type="search" inputMode="search" value={query} onChange={(e) => { setQuery(e.target.value); setActivePreset(''); }} placeholder="Ex: PETR4, Banco..." className="field-input" />
           </div>
-          <div style={styles.field}>
-            <label htmlFor="scr-sector" style={styles.label}>Setor</label>
-            <select id="scr-sector" value={sector} onChange={(e) => { setSector(e.target.value); setActivePreset(''); }} className="field-input">
-              <option value="Todos">Todos os setores</option>
-              {sectors.map((sec) => (
-                <option key={sec} value={sec}>{sec}</option>
-              ))}
-            </select>
-          </div>
-          <div style={styles.field}>
-            <label htmlFor="scr-viability" style={styles.label}>Viabilidade</label>
-            <select id="scr-viability" value={viability} onChange={(e) => { setViability(e.target.value); setActivePreset(''); }} className="field-input">
-              <option value="Todos">Todos os selos</option>
-              <option value="azulim">Atrativa</option>
-              <option value="viavel">Viável</option>
-              <option value="atencao">Requer atenção</option>
-              <option value="risco">Alto risco</option>
-            </select>
-          </div>
-          <div style={styles.field}>
-            <label htmlFor="scr-min-dy" style={styles.label}>DY Mínimo (%)</label>
-            <input id="scr-min-dy" type="number" step="0.5" value={minDy} onChange={(e) => { setMinDy(e.target.value); setActivePreset(''); }} placeholder="Ex: 6" className="field-input" />
-          </div>
-          <div style={styles.field}>
-            <label htmlFor="scr-max-pl" style={styles.label}>P/L Máximo</label>
-            <input id="scr-max-pl" type="number" step="1" value={maxPl} onChange={(e) => { setMaxPl(e.target.value); setActivePreset(''); }} placeholder="Ex: 15" className="field-input" />
-          </div>
-          <div style={styles.field}>
-            <label htmlFor="scr-min-roe" style={styles.label}>ROE Mínimo (%)</label>
-            <input id="scr-min-roe" type="number" step="1" value={minRoe} onChange={(e) => { setMinRoe(e.target.value); setActivePreset(''); }} placeholder="Ex: 15" className="field-input" />
-          </div>
-          <div style={styles.field}>
-            <label htmlFor="scr-max-pvp" style={styles.label}>P/VP Máximo</label>
-            <input id="scr-max-pvp" type="number" step="0.1" value={maxPvp} onChange={(e) => { setMaxPvp(e.target.value); setActivePreset(''); }} placeholder="Ex: 2" className="field-input" />
+
+          <button
+            type="button"
+            className="btn btn-ghost screener-filter-toggle"
+            onClick={() => setFiltersOpenMobile((v) => !v)}
+            aria-expanded={filtersOpenMobile}
+          >
+            <span>
+              Filtros avançados{activeAdvancedFilterCount > 0 ? ` (${activeAdvancedFilterCount} ativo${activeAdvancedFilterCount > 1 ? 's' : ''})` : ''}
+            </span>
+            <span aria-hidden="true">{filtersOpenMobile ? '▲' : '▼'}</span>
+          </button>
+
+          <div className={`screener-filters-body ${filtersOpenMobile ? '' : 'is-collapsed-mobile'}`} style={styles.filterGrid}>
+            <div style={styles.field}>
+              <label htmlFor="scr-sector" style={styles.label}>Setor</label>
+              <select id="scr-sector" value={sector} onChange={(e) => { setSector(e.target.value); setActivePreset(''); }} className="field-input">
+                <option value="Todos">Todos os setores</option>
+                {sectors.map((sec) => (
+                  <option key={sec} value={sec}>{sec}</option>
+                ))}
+              </select>
+            </div>
+            <div style={styles.field}>
+              <label htmlFor="scr-viability" style={styles.label}>Viabilidade</label>
+              <select id="scr-viability" value={viability} onChange={(e) => { setViability(e.target.value); setActivePreset(''); }} className="field-input">
+                <option value="Todos">Todos os selos</option>
+                <option value="azulim">Atrativa</option>
+                <option value="viavel">Viável</option>
+                <option value="atencao">Requer atenção</option>
+                <option value="risco">Alto risco</option>
+              </select>
+            </div>
+            <div style={styles.field}>
+              <label htmlFor="scr-min-dy" style={styles.label}>DY Mínimo (%)</label>
+              <input id="scr-min-dy" type="number" inputMode="decimal" step="0.5" value={minDy} onChange={(e) => { setMinDy(e.target.value); setActivePreset(''); }} placeholder="Ex: 6" className="field-input" />
+            </div>
+            <div style={styles.field}>
+              <label htmlFor="scr-max-pl" style={styles.label}>P/L Máximo</label>
+              <input id="scr-max-pl" type="number" inputMode="decimal" step="1" value={maxPl} onChange={(e) => { setMaxPl(e.target.value); setActivePreset(''); }} placeholder="Ex: 15" className="field-input" />
+            </div>
+            <div style={styles.field}>
+              <label htmlFor="scr-min-roe" style={styles.label}>ROE Mínimo (%)</label>
+              <input id="scr-min-roe" type="number" inputMode="decimal" step="1" value={minRoe} onChange={(e) => { setMinRoe(e.target.value); setActivePreset(''); }} placeholder="Ex: 15" className="field-input" />
+            </div>
+            <div style={styles.field}>
+              <label htmlFor="scr-max-pvp" style={styles.label}>P/VP Máximo</label>
+              <input id="scr-max-pvp" type="number" inputMode="decimal" step="0.1" value={maxPvp} onChange={(e) => { setMaxPvp(e.target.value); setActivePreset(''); }} placeholder="Ex: 2" className="field-input" />
+            </div>
           </div>
         </div>
       </div>
@@ -350,7 +367,7 @@ function Screener() {
               Selecione 2 a 5 empresas para comparar
             </span>
             <button
-              className="chip-btn"
+              className="chip-btn desktop-only-inline"
               style={{ padding: '0.25rem 0.65rem', fontSize: '0.74rem' }}
               onClick={toggleDensity}
               title="Alternar espaçamento das linhas da tabela"
@@ -381,7 +398,98 @@ function Screener() {
           </div>
         ) : (
           <>
-          <div style={{ overflowX: 'auto' }}>
+          <div className="mobile-cards-list">
+            {filtered.slice(0, visibleLimit).map((s) => {
+              const isPos = (s.change ?? 0) >= 0;
+              const gUpside = s.fairValue?.grahamUpside;
+              const isChecked = selected.includes(s.symbol);
+              const starred = isStarred(s.symbol);
+              return (
+                <div
+                  key={`m-${s.symbol}`}
+                  className={`mobile-asset-card is-clickable ${isChecked ? 'row-selected' : ''}`}
+                  onClick={() => navigate(`/acoes/${s.symbol}`)}
+                >
+                  <div className="mobile-asset-top">
+                    <div className="mobile-asset-id">
+                      <button
+                        type="button"
+                        className={`star-btn ${starred ? 'starred' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggle(s.symbol);
+                        }}
+                        aria-label={starred ? `Remover ${s.symbol} dos favoritos` : `Adicionar ${s.symbol} aos favoritos`}
+                      >
+                        <StarIcon size={15} filled={starred} />
+                      </button>
+                      <StockLogo src={s.logo} symbol={s.symbol} size={32} radius={7} />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-primary)' }} className="mono">
+                          {s.symbol}
+                        </div>
+                        <div className="mobile-asset-name">{s.name}</div>
+                      </div>
+                    </div>
+                    <div className="mobile-asset-price">
+                      <div className="num" style={{ fontWeight: 800, fontSize: '0.94rem' }}>R$ {fmt(s.price)}</div>
+                      <div className="num" style={{ fontSize: '0.75rem', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)' }}>
+                        {s.change != null ? `${isPos ? '+' : ''}${fmt(s.change, 2, '%')}` : '—'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mobile-asset-metrics">
+                    <div className="mobile-metric-cell">
+                      <span className="mobile-metric-label">P/L</span>
+                      <span className="mobile-metric-val">{fmt(s.valuation?.pl)}</span>
+                    </div>
+                    <div className="mobile-metric-cell">
+                      <span className="mobile-metric-label">P/VP</span>
+                      <span className="mobile-metric-val">{fmt(s.valuation?.pvp)}</span>
+                    </div>
+                    <div className="mobile-metric-cell">
+                      <span className="mobile-metric-label">DY</span>
+                      <span className="mobile-metric-val" style={{ color: (s.valuation?.dividendYield ?? 0) >= 6 ? 'var(--positive)' : 'var(--text-primary)' }}>
+                        {fmt(s.valuation?.dividendYield, 2, '%')}
+                      </span>
+                    </div>
+                    <div className="mobile-metric-cell">
+                      <span className="mobile-metric-label">ROE</span>
+                      <span className="mobile-metric-val" style={{ color: (s.rentabilidade?.roe ?? 0) >= 15 ? 'var(--positive)' : 'var(--text-primary)' }}>
+                        {fmt(s.rentabilidade?.roe, 1, '%')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mobile-asset-footer">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                      <ViabilityBadge viability={s.viability} />
+                      {gUpside != null && (
+                        <span className={`pill num ${gUpside >= 0 ? 'pill-pos' : 'pill-neg'}`} style={{ fontSize: '0.68rem' }}>
+                          Graham {gUpside >= 0 ? '+' : ''}{fmt(gUpside, 0, '%')}
+                        </span>
+                      )}
+                    </div>
+                    <label
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.74rem', fontWeight: 600, color: isChecked ? 'var(--brand)' : 'var(--text-muted)', padding: '0.25rem 0.45rem', cursor: 'pointer' }}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleSelect(s.symbol)}
+                        disabled={!isChecked && selected.length >= 5}
+                        style={{ width: 18, height: 18, accentColor: 'var(--brand)' }}
+                      />
+                      <span>Comparar</span>
+                    </label>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
             <table className={`data-table ${compact ? 'compact' : ''}`} style={{ minWidth: '940px' }}>
               <thead>
                 <tr>

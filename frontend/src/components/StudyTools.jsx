@@ -68,11 +68,11 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
       <div style={styles.simGrid}>
         <div style={styles.field}>
           <label htmlFor="sim-init" style={styles.label}>Aporte Inicial (R$)</label>
-          <input id="sim-init" type="number" min="0" step="500" value={initialAmount} onChange={(e) => setInitialAmount(e.target.value)} className="field-input mono" />
+          <input id="sim-init" type="number" inputMode="decimal" min="0" step="500" value={initialAmount} onChange={(e) => setInitialAmount(e.target.value)} className="field-input mono" />
         </div>
         <div style={styles.field}>
           <label htmlFor="sim-monthly" style={styles.label}>Aporte Mensal (R$)</label>
-          <input id="sim-monthly" type="number" min="0" step="100" value={monthlyAmount} onChange={(e) => setMonthlyAmount(e.target.value)} className="field-input mono" />
+          <input id="sim-monthly" type="number" inputMode="decimal" min="0" step="100" value={monthlyAmount} onChange={(e) => setMonthlyAmount(e.target.value)} className="field-input mono" />
         </div>
         <div style={styles.field}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
@@ -91,7 +91,7 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
               ))}
             </div>
           </div>
-          <input id="sim-years" type="number" min="1" max="35" value={years} onChange={(e) => setYears(e.target.value)} className="field-input mono" />
+          <input id="sim-years" type="number" inputMode="numeric" min="1" max="35" value={years} onChange={(e) => setYears(e.target.value)} className="field-input mono" />
         </div>
       </div>
 
@@ -489,7 +489,7 @@ const styles = {
   },
   notesGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))',
     gap: '1.25rem',
   },
   checklistBox: {

@@ -58,7 +58,7 @@ function FairPriceBox({ title, formula, fairPrice, currentPrice, upside }) {
 
 export default function StockValuationPanel({ viab, viabDotColor, fv, currentPrice }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', gap: '1.15rem' }}>
+    <div className="two-col-responsive">
       <div className="card" style={{ padding: '1.35rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
           <h2 className="section-title" style={{ fontSize: '0.98rem' }}>
