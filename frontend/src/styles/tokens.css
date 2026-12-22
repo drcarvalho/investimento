@@ -33,135 +33,138 @@
   --transition-fast: 0.15s cubic-bezier(0.22, 1, 0.36, 1);
   --transition-smooth: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Light theme — Petróleo institucional sobre neutros frios.
+  /* Light theme — Benchmark (TradingView/Bloomberg/Yahoo/Investing + XP/B3):
+     canvas neutro claro, tinta quase-preta, cor reservada para significado e
+     um acento próprio. Petróleo institucional sobre neutros frios.
      Identidade: azul-petróleo profundo (confiança) + dourado pontual no "Flash".
      Marca é distinta de alta (verde-azulado) e baixa (vermelho-alaranjado).
      Contrastes WCAG AA verificados por script (texto >= 4.5:1). */
-  --bg-canvas: #EDF2F4;
-  --bg-glow: rgba(11, 94, 117, 0.06);
+  --bg-canvas: #F4F6F8;
+  --bg-glow: rgba(10, 92, 126, 0.05);
   --bg-glow-2: rgba(138, 90, 0, 0.04);
-  --table-row-alt: rgba(230, 238, 241, 0.55);
-  --focus-ring: rgba(11, 94, 117, 0.30);
+  --table-row-alt: rgba(234, 240, 244, 0.55);
+  --focus-ring: rgba(10, 92, 126, 0.30);
   --bg-surface: #FFFFFF;
   --bg-surface-elevated: #FFFFFF;
-  --bg-surface-subtle: #F3F7F8;
-  --bg-surface-hover: #E6EEF1;
+  --bg-surface-subtle: #F7F9FA;
+  --bg-surface-hover: #EAF0F4;
   --bg-nav: rgba(255, 255, 255, 0.92);
   --bg-hero: #FFFFFF;
   --bg-input: #FFFFFF;
-  --bg-tooltip: #07202B;
+  --bg-tooltip: #0A141C;
 
-  --text-primary: #0A2432;
-  --text-secondary: #2C4452;
-  --text-muted: #3F5B69;
-  --text-subtle: #46626F;
-  --text-on-tooltip: #F2F7F9;
+  --text-primary: #0E1B24;
+  --text-secondary: #2E414E;
+  --text-muted: #425A68;
+  --text-subtle: #4A6271;
+  --text-on-tooltip: #F4F7F9;
 
-  --border-subtle: #D5E0E5;
-  --border-strong: #B9CBD3;
+  --border-subtle: #D9E2E8;
+  --border-strong: #BCCBD4;
 
   /* Marca: petróleo. --brand é fundo/borda; --brand-text é texto sobre surface/soft. */
-  --brand: #0B5E75;
-  --brand-hover: #084A5E;
-  --brand-text: #0B5E75;
+  --brand: #0A5C7E;
+  --brand-hover: #074A66;
+  --brand-text: #0A5C7E;
   --brand-ink: #FFFFFF;
-  --brand-soft: rgba(11, 94, 117, 0.08);
-  --brand-soft-hover: rgba(11, 94, 117, 0.14);
-  --brand-border: rgba(11, 94, 117, 0.28);
+  --brand-soft: rgba(10, 92, 126, 0.08);
+  --brand-soft-hover: rgba(10, 92, 126, 0.14);
+  --brand-border: rgba(10, 92, 126, 0.28);
 
   /* Alta: verde-azulado. Baixa: vermelho-alaranjado (matiz + luminosidade distintos). */
-  --positive: #076B4E;
-  --positive-bright: #12805C;
+  --positive: #067A5B;
+  --positive-bright: #0A8A66;
   --positive-ink: #FFFFFF;
-  --positive-soft: rgba(18, 128, 92, 0.10);
-  --positive-border: rgba(7, 107, 78, 0.28);
+  --positive-soft: rgba(10, 138, 102, 0.10);
+  --positive-border: rgba(6, 122, 91, 0.28);
 
-  --negative: #B83A22;
-  --negative-bright: #D14D2E;
+  --negative: #C23B2A;
+  --negative-bright: #D14A35;
   --negative-ink: #FFFFFF;
-  --negative-soft: rgba(209, 77, 46, 0.09);
-  --negative-border: rgba(184, 58, 34, 0.28);
+  --negative-soft: rgba(209, 74, 53, 0.09);
+  --negative-border: rgba(194, 59, 42, 0.28);
 
   --warning: #8F5700;
   --warning-ink: #FFFFFF;
   --warning-soft: rgba(217, 138, 8, 0.12);
   --warning-border: rgba(143, 87, 0, 0.30);
 
-  --info: #2F5D8A;
-  --info-soft: rgba(47, 93, 138, 0.10);
-  --info-border: rgba(47, 93, 138, 0.28);
+  --info: #2563A8;
+  --info-soft: rgba(37, 99, 168, 0.10);
+  --info-border: rgba(37, 99, 168, 0.28);
 
   /* Dourado: acento pontual (Flash, favoritos, rankings), nunca cor de fundo ampla. */
   --gold: #8A5A00;
   --gold-soft: rgba(217, 138, 8, 0.14);
 
   /* Gráficos: matizes bem separados (petróleo, verde, âmbar, violeta, rosa). */
-  --chart-1: #0E6E8C;
-  --chart-2: #12805C;
+  --chart-1: #0A6E96;
+  --chart-2: #0A8A66;
   --chart-3: #B97A08;
   --chart-4: #7C5CBF;
   --chart-5: #C24B7A;
-  --chart-grid: rgba(10, 36, 50, 0.08);
+  --chart-grid: rgba(14, 27, 36, 0.08);
 
   --purple: #6D4FA1;
-  --cyan: #0E6E8C;
+  --cyan: #0A6E96;
 
   /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(10, 36, 50, 0.04);
-  --shadow-sm: 0 1px 3px rgba(10, 36, 50, 0.06), 0 1px 2px rgba(10, 36, 50, 0.03);
-  --shadow-md: 0 8px 20px rgba(10, 36, 50, 0.08), 0 2px 6px rgba(10, 36, 50, 0.04);
-  --shadow-lg: 0 18px 40px rgba(10, 36, 50, 0.14), 0 4px 14px rgba(10, 36, 50, 0.06);
+  --shadow-xs: 0 1px 2px rgba(14, 27, 36, 0.04);
+  --shadow-sm: 0 1px 3px rgba(14, 27, 36, 0.06), 0 1px 2px rgba(14, 27, 36, 0.03);
+  --shadow-md: 0 8px 20px rgba(14, 27, 36, 0.08), 0 2px 6px rgba(14, 27, 36, 0.04);
+  --shadow-lg: 0 18px 40px rgba(14, 27, 36, 0.14), 0 4px 14px rgba(14, 27, 36, 0.06);
 }
 
 [data-theme='dark'] {
-  /* Dark theme — Petróleo profundo (canvas quase-preto azulado, sem neon).
+  /* Dark theme — canvas grafite azul-preto quase neutro (padrão TradingView/
+     Bloomberg/XP), superfícies um passo acima, sem neon.
      Fundos semânticos claros usam tinta escura (--*-ink), não branco:
      branco sobre esses tons reprovaria no WCAG AA. */
-  --bg-canvas: #07151D;
-  --bg-glow: rgba(46, 155, 184, 0.10);
-  --bg-glow-2: rgba(232, 184, 75, 0.04);
-  --table-row-alt: rgba(158, 182, 193, 0.045);
-  --focus-ring: rgba(99, 199, 224, 0.45);
-  --bg-surface: #0E2230;
-  --bg-surface-elevated: #143041;
-  --bg-surface-subtle: #0A1B26;
-  --bg-surface-hover: #17384A;
-  --bg-nav: rgba(7, 21, 29, 0.92);
-  --bg-hero: #0E2230;
-  --bg-input: #081A24;
-  --bg-tooltip: #04101A;
+  --bg-canvas: #0A0F14;
+  --bg-glow: rgba(42, 155, 196, 0.08);
+  --bg-glow-2: rgba(242, 193, 78, 0.035);
+  --table-row-alt: rgba(148, 170, 188, 0.045);
+  --focus-ring: rgba(108, 199, 232, 0.45);
+  --bg-surface: #121A22;
+  --bg-surface-elevated: #18222D;
+  --bg-surface-subtle: #0E151D;
+  --bg-surface-hover: #1C2936;
+  --bg-nav: rgba(10, 15, 20, 0.92);
+  --bg-hero: #121A22;
+  --bg-input: #0B1219;
+  --bg-tooltip: #05090D;
 
-  --text-primary: #F2F7F9;
-  --text-secondary: #C9D8DF;
-  --text-muted: #AEC3CC;
-  --text-subtle: #9FB6C1;
-  --text-on-tooltip: #F2F7F9;
+  --text-primary: #F4F7F9;
+  --text-secondary: #CBD6DE;
+  --text-muted: #A9BAC6;
+  --text-subtle: #9DB0BE;
+  --text-on-tooltip: #F4F7F9;
 
-  --border-subtle: rgba(158, 182, 193, 0.16);
-  --border-strong: rgba(158, 182, 193, 0.30);
+  --border-subtle: rgba(148, 170, 188, 0.16);
+  --border-strong: rgba(148, 170, 188, 0.30);
 
-  --brand: #2E9BB8;
+  --brand: #2A9BC4;
   --brand-hover: #45B0CC;
-  --brand-text: #63C7E0;
-  --brand-ink: #04222E;
-  --brand-soft: rgba(46, 155, 184, 0.14);
-  --brand-soft-hover: rgba(46, 155, 184, 0.22);
-  --brand-border: rgba(99, 199, 224, 0.38);
+  --brand-text: #6CC7E8;
+  --brand-ink: #03161F;
+  --brand-soft: rgba(42, 155, 196, 0.14);
+  --brand-soft-hover: rgba(42, 155, 196, 0.22);
+  --brand-border: rgba(108, 199, 232, 0.38);
 
-  --positive: #35C48D;
-  --positive-bright: #35C48D;
-  --positive-ink: #04222E;
-  --positive-soft: rgba(53, 196, 141, 0.14);
-  --positive-border: rgba(53, 196, 141, 0.34);
+  --positive: #2EBD85;
+  --positive-bright: #2EBD85;
+  --positive-ink: #03161F;
+  --positive-soft: rgba(46, 189, 133, 0.14);
+  --positive-border: rgba(46, 189, 133, 0.34);
 
-  --negative: #FF7A66;
-  --negative-bright: #FF7A66;
-  --negative-ink: #04222E;
-  --negative-soft: rgba(255, 122, 102, 0.14);
-  --negative-border: rgba(255, 122, 102, 0.34);
+  --negative: #FF6B5E;
+  --negative-bright: #FF6B5E;
+  --negative-ink: #03161F;
+  --negative-soft: rgba(255, 107, 94, 0.14);
+  --negative-border: rgba(255, 107, 94, 0.34);
 
   --warning: #F5B544;
-  --warning-ink: #04222E;
+  --warning-ink: #03161F;
   --warning-soft: rgba(245, 181, 68, 0.14);
   --warning-border: rgba(245, 181, 68, 0.34);
 
@@ -169,18 +172,18 @@
   --info-soft: rgba(108, 182, 232, 0.14);
   --info-border: rgba(108, 182, 232, 0.34);
 
-  --gold: #E8B84B;
-  --gold-soft: rgba(232, 184, 75, 0.16);
+  --gold: #F2C14E;
+  --gold-soft: rgba(242, 193, 78, 0.16);
 
-  --chart-1: #3FB6D9;
-  --chart-2: #35C48D;
-  --chart-3: #F0B84A;
+  --chart-1: #38B6E3;
+  --chart-2: #2EBD85;
+  --chart-3: #F2C14E;
   --chart-4: #B79CED;
   --chart-5: #F08BB4;
-  --chart-grid: rgba(158, 182, 193, 0.12);
+  --chart-grid: rgba(148, 170, 188, 0.12);
 
   --purple: #B79CED;
-  --cyan: #3FB6D9;
+  --cyan: #38B6E3;
 
   /* Subtle dark elevation */
   --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.32);

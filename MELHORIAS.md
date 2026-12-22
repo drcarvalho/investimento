@@ -1,6 +1,6 @@
 # Melhorias aplicadas — Investimento Flash (entrega completa)
 
-Resumo do que foi melhorado sobre o `main` original, em duas rodadas. Nada foi
+Resumo do que foi melhorado sobre o `main` original, em três rodadas. Nada foi
 enviado ao GitHub: revise, teste e commite quando quiser.
 
 ## 1. Design system, UI/UX e acessibilidade
@@ -17,37 +17,48 @@ enviado ao GitHub: revise, teste e commite quando quiser.
   mais confortável, `prefers-reduced-motion` parando o ticker de verdade,
   suporte a `prefers-contrast: more` e `forced-colors` (alto contraste).
 
-## 2. Nova paleta de cores (identidade própria)
+## 2. Paleta de cores (benchmark dos sites tops + identidade própria)
 
-A paleta anterior era o azul/emerald genérico de template (Tailwind
-`#2563eb`/`#3B82F6`/`#10B981`) e tinha falhas de contraste: branco sobre o
-azul do tema escuro dava 3,68:1 e o dourado claro sobre branco, 3,19:1
-(ambos abaixo do WCAG AA de 4,5:1 para texto).
+Benchmark pesquisado (fontes públicas): **TradingView** (canvas azul-preto/
+grafite, alta teal, baixa vermelho-coral, azul só para ação/seleção),
+**Bloomberg** (preto/branco, amarelo-assinatura como acento, verde/vermelho
+só nos dados, azul de link), **Investing.com** (preto/carvão + laranja-âmbar
+de marca, verde/vermelho nas tabelas), **Yahoo Finance** (branco/cinza claro,
+roxo de marca, verde/vermelho de mercado), **XP** (quase-preto + amarelo-
+dourado), **B3** (azul-marinho + azul-céu), **Nubank** (roxo único) e
+**Inter** (laranja único). Padrão comum: canvas neutro (quase-preto no
+escuro, branco/cinza pálido no claro), cor reservada para significado
+(alta/baixa/ação) e **um** acento próprio reconhecível. Roxo do Nubank,
+laranja do Inter e amarelo da XP são identidades deles — não foram copiados;
+o que foi transplantado é o sistema, não a marca.
 
-Nova identidade **azul-petróleo profundo + dourado pontual**, em
-`frontend/src/styles/tokens.css`, com contraste calculado por script:
+A paleta anterior ao benchmark de template (azul/emerald genéricos) tinha
+falhas de contraste (3,68:1 e 3,19:1, abaixo do WCAG AA de 4,5:1). A
+identidade final mantém **azul-petróleo + dourado pontual** (família do azul
+da B3, acento na lógica Bloomberg/XP/Investing), refinada pelo benchmark:
+canvas escuro mais neutro grafite azul-preto, canvas claro cinza neutro,
+tinta quase-preta e alta/baixa mais vivas no espírito teal/coral do
+TradingView — sempre com contraste AA calculado por script:
 
-| Papel | Claro | Escuro | Contraste (texto) |
+| Papel | Claro | Escuro | Contraste (texto s/ canvas–surface) |
 |---|---|---|---|
-| Canvas / surface | `#EDF2F4` / `#FFFFFF` | `#07151D` / `#0E2230` | texto primário 14,2–17,2:1 |
-| Texto muted/subtle | `#3F5B69` / `#46626F` | `#AEC3CC` / `#9FB6C1` | 5,8–10,1:1 |
-| Marca (petróleo) | `#0B5E75` | fundo `#2E9BB8`, texto `#63C7E0` | 7,3:1 / 5,0–8,4:1 |
-| Alta (verde-azulado) | `#076B4E` | `#35C48D` | 6,5:1 / 7,3:1 |
-| Baixa (vermelho-alaranjado) | `#B83A22` | `#FF7A66` | 5,7:1 / 6,4:1 |
-| Aviso | `#8F5700` | `#F5B544` | 6,0:1 / 9,0:1 |
-| Info | `#2F5D8A` | `#6CB6E8` | 6,9:1 / 7,4:1 |
-| Dourado (acento) | `#8A5A00` | `#E8B84B` | 5,9:1 / 8,8:1 |
-| Gráficos 1–5 | petróleo, verde, âmbar, violeta, rosa | versões claras | ≥ 3,2:1 sobre canvas |
+| Canvas / surface | `#F4F6F8` / `#FFFFFF` | `#0A0F14` / `#121A22` | texto primário 16,1–17,9:1 |
+| Texto muted/subtle | `#425A68` / `#4A6271` | `#A9BAC6` / `#9DB0BE` | 5,9–8,8:1 |
+| Marca (petróleo) | `#0A5C7E` | fundo `#2A9BC4`, texto `#6CC7E8` | texto 6,8–10,1:1; tinta s/ marca 5,8–7,4:1 |
+| Alta (verde-azulado) | `#067A5B` | `#2EBD85` | 4,9:1 / 8,0:1 |
+| Baixa (vermelho-coral) | `#C23B2A` | `#FF6B5E` | 4,9:1 / 6,9:1 |
+| Aviso | `#8F5700` | `#F5B544` | 5,5:1 / 10,6:1 |
+| Info | `#2563A8` | `#6CB6E8` | 5,7:1 / 8,7:1 |
+| Dourado (acento) | `#8A5A00` | `#F2C14E` | 5,5:1 / 11,5:1 |
+| Gráficos 1–5 | petróleo, verde, âmbar, violeta, rosa | versões claras | ≥ 3,3:1 sobre canvas |
 
 - `--brand` (fundo/borda), `--brand-text` (texto) e `--brand-ink` (texto
   sobre a marca) separados; fundos semânticos claros no tema escuro usam
   tinta escura (`--positive-ink` etc.), não branco.
 - Alta/baixa sempre com sinal/seta (▲▼), nunca só cor — inclusive no mapa
-  de calor, cujo percentual agora usa texto primário (AA sobre o fundo
-  tingido) em vez de verde/vermelho sobre verde/vermelho.
-- Cores hardcoded migradas para tokens (heatmap via `color-mix`, logos de
-  ativos, cards de indicadores com acento superior, toasts, rankings,
-  ícone PWA e imagem OG alinhados à paleta).
+  de calor, cujo percentual usa texto primário (AA sobre o fundo tingido).
+- Cores hardcoded alinhadas aos tokens (heatmap via `color-mix`, logos de
+  ativos, toasts, rankings, `theme-color`, manifest, ícone PWA e OG).
 
 ## 3. Segurança
 
