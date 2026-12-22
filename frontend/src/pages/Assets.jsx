@@ -233,9 +233,25 @@ function Assets({ embedded = false }) {
                         </div>
                       </div>
                       <div className="mobile-asset-price">
-                        <div className="num" style={{ fontWeight: 800, fontSize: '0.92rem' }}>R$ {fmt(item.price)}</div>
-                        <div className="num" style={{ fontSize: '0.75rem', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)' }}>
-                          <span aria-hidden="true">{isPos ? '▲ +' : '▼ '}</span>{fmt(item.change, 2, '%')}
+                        <div className="num" style={{ fontWeight: 800, fontSize: '0.92rem' }}>
+                          {item.price != null ? `R$ ${fmt(item.price)}` : '—'}
+                        </div>
+                        <div
+                          className="num"
+                          style={{
+                            fontSize: '0.75rem',
+                            fontWeight: 700,
+                            color: item.change == null ? 'var(--text-subtle)' : isPos ? 'var(--positive)' : 'var(--negative)',
+                          }}
+                        >
+                          {item.change != null ? (
+                            <>
+                              <span aria-hidden="true">{isPos ? '▲ +' : '▼ '}</span>
+                              {fmt(item.change, 2, '%')}
+                            </>
+                          ) : (
+                            '—'
+                          )}
                         </div>
                       </div>
                     </div>
@@ -330,9 +346,25 @@ function Assets({ embedded = false }) {
                           </div>
                         </div>
                       </td>
-                      <td className="num" style={{ textAlign: 'right', fontWeight: 700 }}>R$ {fmt(item.price)}</td>
-                      <td className="num" style={{ textAlign: 'right', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)' }}>
-                        <span aria-hidden="true">{isPos ? '▲ +' : '▼ '}</span>{fmt(item.change, 2, '%')}
+                      <td className="num" style={{ textAlign: 'right', fontWeight: 700 }}>
+                        {item.price != null ? `R$ ${fmt(item.price)}` : '—'}
+                      </td>
+                      <td
+                        className="num"
+                        style={{
+                          textAlign: 'right',
+                          fontWeight: 700,
+                          color: item.change == null ? 'var(--text-subtle)' : isPos ? 'var(--positive)' : 'var(--negative)',
+                        }}
+                      >
+                        {item.change != null ? (
+                          <>
+                            <span aria-hidden="true">{isPos ? '▲ +' : '▼ '}</span>
+                            {fmt(item.change, 2, '%')}
+                          </>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td className="num" style={{ textAlign: 'right' }}>{fmtVol(item.volume)}</td>
                       <td className="num" style={{ textAlign: 'right', color: item.dy != null ? 'var(--positive)' : 'var(--text-subtle)' }}>

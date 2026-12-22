@@ -32,7 +32,10 @@ def format_telegram_report(
     lines = [f"📊 <b>Investimento Flash — Relatório Diário ({_esc(run_date)})</b>", ""]
 
     if macro:
-        macro_parts = [f"{_esc(m['name'])}: {_esc(m['value'])}{_esc(m['unit'])}" for m in macro]
+        macro_parts = [
+            f"{_esc(m['name'])}: R$ {_esc(m['value'])}" if m.get("unit") == "R$" else f"{_esc(m['name'])}: {_esc(m['value'])}{_esc(m['unit'])}"
+            for m in macro
+        ]
         lines.append("🏦 <b>Cenário Macro (BCB):</b> " + " | ".join(macro_parts))
         lines.append("")
 

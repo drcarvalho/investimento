@@ -444,6 +444,9 @@ test('Importação CSV: parser pt-BR/B3/EN, preview e dedupe na confirmação', 
   const en = parsePortfolioCsv('symbol,quantity,avg price\nITUB4,200,32.5');
   assert.deepEqual(en.rows, [{ symbol: 'ITUB4', quantity: 200, avgPrice: 32.5 }]);
 
+  const snake = parsePortfolioCsv('ativo;quantidade;preco_medio\nPETR4;100;34,50');
+  assert.deepEqual(snake.rows, [{ symbol: 'PETR4', quantity: 100, avgPrice: 34.5 }]);
+
   const noPrice = parsePortfolioCsv('Ativo;Quantidade\nPETR4;100');
   assert.equal(noPrice.rows.length, 0);
   assert.equal(noPrice.summary.invalid, 1);

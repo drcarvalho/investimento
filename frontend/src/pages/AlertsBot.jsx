@@ -22,6 +22,27 @@ function fmtDateTime(value) {
   return Number.isNaN(d.getTime()) ? null : d.toLocaleString('pt-BR');
 }
 
+function formatHourInput(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return `${String(value).padStart(2, '0')}:00`;
+  }
+  if (typeof value === 'string') {
+    const m = value.trim().match(/^(\d{1,2})(?::(\d{2}))?$/);
+    if (m) return `${String(m[1]).padStart(2, '0')}:${m[2] || '00'}`;
+  }
+  return '';
+}
+
+function formatPrefsForUi(rawPrefs) {
+  if (!rawPrefs) return null;
+  return {
+    ...rawPrefs,
+    sendHour: formatHourInput(rawPrefs.sendHour),
+    quietStart: formatHourInput(rawPrefs.quietStart),
+    quietEnd: formatHourInput(rawPrefs.quietEnd),
+  };
+}
+
 export default function AlertsBot() {
   const [alerts, setAlerts] = React.useState([]);
   const [events, setEvents] = React.useState([]);
@@ -31,6 +52,7 @@ export default function AlertsBot() {
   const [planLimit, setPlanLimit] = React.useState(false);
   const [linkCode, setLinkCode] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
+  const [evaluating, setEvaluating] = React.useState(false);
   const [prefs, setPrefs] = React.useState(null);
 
   const load = React.useCallback(() => {
@@ -48,18 +70,7 @@ export default function AlertsBot() {
       if (historyRes.status === 'fulfilled') setEvents(historyRes.value?.events || []);
       if (botRes.status === 'fulfilled') {
         setBot(botRes.value);
-        const rawPrefs = botRes.value?.preferences || null;
-        setPrefs(
-          rawPrefs
-            ? {
-                ...rawPrefs,
-                sendHour:
-                  typeof rawPrefs.sendHour === 'number'
-                    ? `${String(rawPrefs.sendHour).padStart(2, '0')}:00`
-                    : rawPrefs.sendHour || '',
-              }
-            : null
-        );
+        setPrefs(formatPrefsForUi(botRes.value?.preferences || null));
       } else failures.push(botRes.reason);
       if (failures.length > 0) {
         if (failures.some(isPlanLimitError)) setPlanLimit(true);
@@ -141,19 +152,41 @@ export default function AlertsBot() {
     setPrefs(next);
     try {
       const payload = { ...next };
-      if (typeof bot?.preferences?.sendHour === 'number' && typeof payload.sendHour === 'string') {
+      if (typeof payload.sendHour === 'string' && payload.sendHour) {
         payload.sendHour = Number(payload.sendHour.slice(0, 2));
+      }
+      for (const qk of ['quietStart', 'quietEnd']) {
+        if (payload[qk] === '') payload[qk] = null;
       }
       const res = await apiFetch('/api/bot/preferences', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (res?.preferences) setPrefs(res.preferences);
+      if (res?.preferences) setPrefs(formatPrefsForUi(res.preferences));
       showToast('Preferências do bot salvas.', 'success');
     } catch (err) {
       showToast(err.message || 'Não foi possível salvar as preferências.', 'error');
       load();
+    }
+  };
+
+  const evaluateNow = async () => {
+    setEvaluating(true);
+    try {
+      const res = await apiFetch('/api/alerts/evaluate', { method: 'POST' });
+      const count = res?.triggered?.length || 0;
+      showToast(
+        count > 0
+          ? `${count} alerta(s) disparado(s) e salvo(s) no histórico.`
+          : `Avaliados ${res?.evaluated ?? 0} alerta(s): nenhum atingido agora.`,
+        count > 0 ? 'success' : 'info'
+      );
+      load();
+    } catch (err) {
+      showToast(err.message || 'Não foi possível avaliar os alertas agora.', 'error');
+    } finally {
+      setEvaluating(false);
     }
   };
 
@@ -190,7 +223,14 @@ export default function AlertsBot() {
       )}
 
       <section className="card" style={{ padding: '1.15rem 1.25rem' }} aria-label="Meus alertas">
-        <h2 className="section-title" style={{ marginTop: 0 }}>Meus alertas</h2>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '0.35rem' }}>
+          <h2 className="section-title" style={{ margin: 0 }}>Meus alertas</h2>
+          {alerts.some((a) => a.active) && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={evaluateNow} disabled={evaluating}>
+              {evaluating ? 'Verificando...' : 'Verificar agora'}
+            </button>
+          )}
+        </div>
         <p style={descStyle}>
           Preço, variação, dividendos e score.
         </p>

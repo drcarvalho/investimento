@@ -521,8 +521,8 @@ function Intelligence({ embedded = false }) {
                               <td className="mono" style={{ fontSize: '0.78rem' }}>{rec.runDate}</td>
                               <td><strong className="mono">{rec.symbol}</strong></td>
                               <td className="num" style={{ textAlign: 'right', fontWeight: 700, color: scoreColor(rec.score) }}>{rec.score}</td>
-                              <td className="num" style={{ textAlign: 'right' }}>R$ {fmt(rec.priceAtRec)}</td>
-                              <td className="num" style={{ textAlign: 'right', fontWeight: 700 }}>R$ {fmt(rec.currentPrice)}</td>
+                              <td className="num" style={{ textAlign: 'right' }}>{rec.priceAtRec != null ? `R$ ${fmt(rec.priceAtRec)}` : '—'}</td>
+                              <td className="num" style={{ textAlign: 'right', fontWeight: 700 }}>{rec.currentPrice != null ? `R$ ${fmt(rec.currentPrice)}` : '—'}</td>
                               <td
                                 className="num"
                                 style={{

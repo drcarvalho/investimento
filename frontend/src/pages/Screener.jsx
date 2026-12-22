@@ -442,8 +442,10 @@ function Screener({ embedded = false }) {
                       </div>
                     </div>
                     <div className="mobile-asset-price">
-                      <div className="num" style={{ fontWeight: 800, fontSize: '0.94rem' }}>R$ {fmt(s.price)}</div>
-                      <div className="num" style={{ fontSize: '0.75rem', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)' }}>
+                      <div className="num" style={{ fontWeight: 800, fontSize: '0.94rem' }}>
+                        {s.price != null ? `R$ ${fmt(s.price)}` : '—'}
+                      </div>
+                      <div className="num" style={{ fontSize: '0.75rem', fontWeight: 700, color: s.change == null ? 'var(--text-subtle)' : isPos ? 'var(--positive)' : 'var(--negative)' }}>
                         {s.change != null ? `${isPos ? '▲ +' : '▼ '}${fmt(s.change, 2, '%')}` : '—'}
                       </div>
                     </div>
@@ -568,9 +570,9 @@ function Screener({ embedded = false }) {
                         />
                       </td>
                       <td className="num" style={{ textAlign: 'right', fontWeight: 700 }}>
-                        R$ {fmt(s.price)}
+                        {s.price != null ? `R$ ${fmt(s.price)}` : '—'}
                       </td>
-                      <td className="num" style={{ textAlign: 'right', fontWeight: 700, color: isPos ? 'var(--positive)' : 'var(--negative)' }}>
+                      <td className="num" style={{ textAlign: 'right', fontWeight: 700, color: s.change == null ? 'var(--text-subtle)' : isPos ? 'var(--positive)' : 'var(--negative)' }}>
                         {s.change != null ? `${isPos ? '▲ +' : '▼ '}${fmt(s.change, 2, '%')}` : '—'}
                       </td>
                       <td className="num" style={{ textAlign: 'right' }}>{fmt(s.valuation?.pl)}</td>

@@ -229,12 +229,6 @@ async function consumeLinkCode(code, chatId, now = new Date()) {
     'UPDATE telegram_links SET chat_id = NULL, linked_at = NULL WHERE chat_id = ? AND user_id <> ?',
     [String(chatId), row.user_id]
   );
-  // Um chat pertence a uma conta por vez: vincular transfere o chat e
-  // desvincula qualquer outra conta que o usava (comandos nunca ambíguos).
-  await db.runAsync(
-    'UPDATE telegram_links SET chat_id = NULL, linked_at = NULL WHERE chat_id = ? AND user_id <> ?',
-    [String(chatId), row.user_id]
-  );
   await db.runAsync(
     `INSERT INTO telegram_links (user_id, chat_id, preferences, linked_at)
      VALUES (?, ?, ?, ?)

@@ -154,6 +154,14 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
     if (onSectionChange && section !== 'movimentacoes') onSectionChange('movimentacoes');
     open();
   };
+  const openMovPanel = (setter, isOpen) => {
+    if (section !== 'movimentacoes') {
+      if (onSectionChange) onSectionChange('movimentacoes');
+      setter(true);
+    } else {
+      setter(!isOpen);
+    }
+  };
   const qtyInputRef = React.useRef(null);
   const toolsRef = React.useRef(null);
   const acRef = React.useRef(null);
@@ -368,7 +376,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
     }
   };
 
-  const positions = data?.positions || [];
+  const positions = React.useMemo(() => data?.positions || [], [data?.positions]);
   const summary = data?.summary || {};
   const bySector = data?.bySector || [];
   const byClass = data?.byClass || [];
@@ -463,20 +471,20 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
           <div className="md-pf-actions" style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
             <button
               type="button"
-              className={`btn ${txFormOpen ? 'btn-secondary' : 'btn-primary'} btn-sm no-print`}
-              onClick={() => goMovimentacoes(() => setTxFormOpen((v) => !v))}
-              aria-expanded={txFormOpen || (!loading && positions.length === 0)}
+              className={`btn ${section === 'movimentacoes' && txFormOpen ? 'btn-secondary' : 'btn-primary'} btn-sm no-print`}
+              onClick={() => openMovPanel(setTxFormOpen, txFormOpen)}
+              aria-expanded={section === 'movimentacoes' && (txFormOpen || (!loading && positions.length === 0))}
             >
-              {txFormOpen ? 'Fechar' : '+ Lançamento'}
+              {section === 'movimentacoes' && txFormOpen ? 'Fechar' : '+ Lançamento'}
             </button>
             {positions.length > 0 && (
               <button
                 type="button"
-                className={`btn ${rebalanceOpen ? 'btn-primary' : 'btn-secondary'} btn-sm no-print`}
-                onClick={() => goMovimentacoes(() => setRebalanceOpen((v) => !v))}
-                aria-expanded={rebalanceOpen}
+                className={`btn ${section === 'movimentacoes' && rebalanceOpen ? 'btn-primary' : 'btn-secondary'} btn-sm no-print`}
+                onClick={() => openMovPanel(setRebalanceOpen, rebalanceOpen)}
+                aria-expanded={section === 'movimentacoes' && rebalanceOpen}
               >
-                {rebalanceOpen ? 'Fechar aporte/IRPF' : 'Aporte/IRPF'}
+                {section === 'movimentacoes' && rebalanceOpen ? 'Fechar aporte/IRPF' : 'Aporte/IRPF'}
               </button>
             )}
             <div className="pf-tools-wrap no-print" ref={toolsRef}>
@@ -509,11 +517,11 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                     role="menuitem"
                     className="pf-tools-item"
                     onClick={() => {
-                      goMovimentacoes(() => setImportOpen((v) => !v));
+                      openMovPanel(setImportOpen, importOpen);
                       setToolsOpen(false);
                     }}
                   >
-                    <span>{importOpen ? 'Fechar importação' : 'Importar CSV'}</span>
+                    <span>{section === 'movimentacoes' && importOpen ? 'Fechar importação' : 'Importar CSV'}</span>
                   </button>
                   <button
                     type="button"
@@ -1347,6 +1355,22 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
       </div>
 
       {/* Transaction History Log (BUY / SELL / DIVIDEND) */}
+      {section === 'movimentacoes' && !loading && positions.length > 0 && transactions.length === 0 && !txFormOpen && !importOpen && !rebalanceOpen && (
+        <div className="card empty-state no-print" style={{ marginTop: '0.5rem' }}>
+          <h2 className="empty-state-title">Nenhuma movimentação registrada</h2>
+          <p className="empty-state-desc">
+            Registre uma compra, venda ou provento, ou importe posições via CSV.
+          </p>
+          <div style={{ display: 'flex', gap: '0.55rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setTxFormOpen(true)}>
+              + Novo lançamento
+            </button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setImportOpen(true)}>
+              Importar CSV
+            </button>
+          </div>
+        </div>
+      )}
       {section === 'movimentacoes' && transactions.length > 0 && (
         <div className="card no-print md-pf-history" style={{ marginTop: '1.15rem', overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1.1rem', borderBottom: historyOpen ? '1px solid var(--border-subtle)' : 'none' }}>

@@ -72,7 +72,7 @@ function createApp() {
     })
   );
 
-  const readLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 180 });
+  const readLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 600 });
   const writeLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 40 });
   const engineRunLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 6 });
 

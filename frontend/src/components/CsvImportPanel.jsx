@@ -95,8 +95,8 @@ export default function CsvImportPanel({ onImported }) {
         Importar CSV
       </strong>
       <p style={{ margin: '0.3rem 0 0.9rem', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
-        Ativo, quantidade e preço médio (ex.:{' '}
-        <span className="mono">PETR4;100;34,50</span>). Nada é salvo sem sua confirmação da prévia.
+        Colunas de ativo, quantidade e preço médio (ex.:{' '}
+        <span className="mono">ativo;quantidade;preco_medio</span>). Nada é salvo sem sua confirmação da prévia.
       </p>
 
       <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -174,6 +174,18 @@ export default function CsvImportPanel({ onImported }) {
             />
           ) : (
             <>
+              <div className="mobile-cards-list" style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+                {preview.rows.map((row, i) => (
+                  <div key={`m-${row.symbol}-${i}`} className="mobile-asset-card">
+                    <div className="mobile-asset-top">
+                      <strong className="mono" style={{ fontSize: '0.92rem' }}>{row.symbol}</strong>
+                      <span className="num" style={{ fontSize: '0.84rem', fontWeight: 700 }}>
+                        {row.quantity} × {typeof row.avgPrice === 'number' ? fmtBrl(row.avgPrice) : row.avgPrice}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
               <div className="desktop-table-wrap" style={{ overflowX: 'auto' }}>
                 <table className="data-table compact" style={{ minWidth: 420 }}>
                   <thead>

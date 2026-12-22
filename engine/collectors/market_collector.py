@@ -229,7 +229,7 @@ def sync_brapi_assets(conn: sqlite3.Connection) -> dict[str, int]:
             conn.execute(
                 """
                 INSERT INTO assets (symbol, name, asset_type, sector, subsector, logo, price, change_pct, volume, market_cap, source, updated_at)
-                VALUES (?, ?, 'stock', ?, ?, ?, ?, ?, ?, ?, 'static-seed', ?)
+                VALUES (?, ?, 'stock', ?, ?, ?, NULL, NULL, NULL, ?, 'static-seed', ?)
                 ON CONFLICT(symbol) DO UPDATE SET
                     sector = COALESCE(excluded.sector, assets.sector),
                     subsector = COALESCE(excluded.subsector, assets.subsector)
@@ -240,9 +240,6 @@ def sync_brapi_assets(conn: sqlite3.Connection) -> dict[str, int]:
                     item.get("sector"),
                     item.get("subsector"),
                     f"https://icons.brapi.dev/icons/{sym}.svg",
-                    item.get("price"),
-                    item.get("change"),
-                    item.get("volume"),
                     item.get("marketCap"),
                     now,
                 ),

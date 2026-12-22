@@ -27,7 +27,7 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
     };
   }, [refreshKey]);
 
-  const snapshots = data?.snapshots || [];
+  const snapshots = React.useMemo(() => data?.snapshots || [], [data?.snapshots]);
   const latest = snapshots[snapshots.length - 1] || null;
   const first = snapshots[0] || null;
   const selicAnnual = data?.selicAnnualPct;

@@ -18,7 +18,7 @@ const HEADER_ALIASES = {
   avgPrice: [
     'preco medio', 'preco medio de compra', 'preco medio compra', 'valor medio',
     'custo medio', 'preco unitario', 'preco', 'valor', 'avg price', 'average price',
-    'avg_price', 'price', 'preco de aquisicao', 'custo unitario',
+    'price', 'preco de aquisicao', 'custo unitario',
   ],
 };
 
@@ -28,6 +28,7 @@ function normalizeHeader(raw) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/["']/g, '')
+    .replace(/[_-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }

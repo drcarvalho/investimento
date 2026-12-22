@@ -144,8 +144,8 @@ function buildFallbackRankings() {
       logo: item.logo || `https://icons.brapi.dev/icons/${sym}.svg`,
       sector: item.sector || 'B3',
       sectorRank: 1,
-      price: item.price ?? null,
-      change: item.change ?? 0,
+      price: null,
+      change: null,
       score,
       classification,
       breakdown: {

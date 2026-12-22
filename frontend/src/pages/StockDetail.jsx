@@ -633,7 +633,7 @@ function StockDetail() {
           <div style={styles.priceLabel}>Cotação</div>
           <div className="price-row-flex" style={styles.priceRow}>
             <span className="num md-stock-bigprice" style={styles.bigPrice}>
-              R$ {stock.price != null ? stock.price.toFixed(2).replace('.', ',') : '—'}
+              {stock.price != null ? `R$ ${stock.price.toFixed(2).replace('.', ',')}` : '—'}
             </span>
             {stock.change != null && (
               <span
