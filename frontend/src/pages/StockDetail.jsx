@@ -32,6 +32,8 @@ import { apiFetch } from '../api';
 import { safeHttpUrl } from '../utils/security';
 import { fmtNum, fmtMoney, fmtVol } from '../utils/format';
 import StockLogo from '../components/StockLogo';
+import AlertForm from '../components/AlertForm';
+import DataFreshness from '../components/DataFreshness';
 
 function FinancialBars({ fin }) {
   const perfItems = [
@@ -110,6 +112,7 @@ function StockDetail() {
     : 'resumo';
   const [activeTab, setActiveTab] = React.useState(initialTab);
   const [quickPortfolioOpen, setQuickPortfolioOpen] = React.useState(false);
+  const [alertOpen, setAlertOpen] = React.useState(false);
   const [quickQty, setQuickQty] = React.useState('100');
   const [quickPrice, setQuickPrice] = React.useState('');
   const [savingPortfolio, setSavingPortfolio] = React.useState(false);
@@ -135,6 +138,7 @@ function StockDetail() {
     setLoading(true);
     setError(null);
     setQuickPortfolioOpen(false);
+    setAlertOpen(false);
     apiFetch(`/api/indicators/${encodeURIComponent(symbol)}`, { signal: controller.signal })
       .then((json) => {
         setStock(json);
@@ -247,14 +251,14 @@ function StockDetail() {
       <div className="card" style={{ padding: '3rem 2rem', textAlign: 'center' }}>
         <h2 style={{ margin: '0 0 0.5rem 0' }}>{error || 'Ativo não encontrado'}</h2>
         <p style={{ color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-          Verifique o ticker digitado ou explore as ações disponíveis no Screening.
+          Verifique o ticker digitado ou explore os ativos disponíveis.
         </p>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-          <button type="button" onClick={() => navigate('/acoes')} className="btn btn-primary">
-            <FilterIcon size={15} /> Ir para Screening
+          <button type="button" onClick={() => navigate('/explorar?tab=acoes')} className="btn btn-primary">
+            <FilterIcon size={15} /> Explorar ações
           </button>
           <button type="button" onClick={() => navigate('/')} className="btn btn-ghost">
-            Voltar ao Mercado
+            Voltar para Hoje
           </button>
         </div>
       </div>
@@ -299,10 +303,10 @@ function StockDetail() {
             <ArrowLeftIcon size={14} /> Voltar
           </button>
           <nav aria-label="Navegação estrutural" className="breadcrumb">
-            <Link to="/">Mercado</Link>
+            <Link to="/">Hoje</Link>
             <span aria-hidden="true">/</span>
-            <Link to={stock.symbol.endsWith('11') ? '/ativos' : '/acoes'}>
-              {stock.symbol.endsWith('11') ? 'FIIs & ETFs' : 'Ações'}
+            <Link to={stock.symbol.endsWith('11') ? '/explorar?tab=fiis' : '/explorar?tab=acoes'}>
+              Explorar
             </Link>
             <span aria-hidden="true">/</span>
             <span className="mono" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{stock.symbol}</span>
@@ -323,10 +327,18 @@ function StockDetail() {
           <button
             type="button"
             className="btn btn-secondary btn-sm"
+            onClick={() => setAlertOpen((v) => !v)}
+            aria-expanded={alertOpen}
+          >
+            Criar alerta
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
             onClick={() => setQuickPortfolioOpen((v) => !v)}
             aria-expanded={quickPortfolioOpen}
           >
-            <WalletIcon size={14} /> + Carteira
+            <WalletIcon size={14} /> Adicionar à carteira
           </button>
           <button
             type="button"
@@ -352,10 +364,19 @@ function StockDetail() {
             disabled={loadingCompare}
             className="btn btn-primary btn-sm"
           >
-            <ScaleIcon size={14} /> {loadingCompare ? 'Buscando...' : `Comparar ${stock.symbol}`}
+            <ScaleIcon size={14} /> {loadingCompare ? 'Buscando...' : 'Comparar'}
           </button>
         </div>
       </div>
+
+      {alertOpen && (
+        <div className="card" style={{ padding: '1rem 1.2rem', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.7rem' }}>
+            Criar alerta para {stock.symbol}
+          </div>
+          <AlertForm symbol={stock.symbol} onCreated={() => setAlertOpen(false)} onCancel={() => setAlertOpen(false)} />
+        </div>
+      )}
 
       {/* Inline Quick Add to Portfolio Drawer (Zero Context Switching) */}
       {quickPortfolioOpen && (
@@ -439,14 +460,11 @@ function StockDetail() {
               <h1 style={styles.symbolTitle}>{stock.symbol}</h1>
               {prof.listingSegment && <span className="pill pill-brand">{prof.listingSegment}</span>}
               <ViabilityBadge viability={viab} showScore />
-              <span className="pill pill-neutral" style={{ gap: '0.4rem' }}>
-                <span className="live-dot" style={{ width: 6, height: 6 }} />
-                {stock.source === 'brapi-live'
-                  ? 'B3 ao vivo'
-                  : stock.source === 'live-price+fundamentals'
-                  ? 'B3 ao vivo · Fundamentos'
-                  : 'Base Fundamentalista'}
-              </span>
+              <DataFreshness
+                source={stock.source || 'Base fundamentalista CVM'}
+                delayLabel={stock.source ? 'cotação pode ter atraso' : null}
+                updatedAt={stock.updatedAt || stock.asOf || null}
+              />
             </div>
             <div style={styles.companyName}>{stock.name}</div>
             <div style={styles.sectorRow}>
@@ -738,6 +756,14 @@ const styles = {
     marginBottom: '1rem',
     flexWrap: 'wrap',
     gap: '0.6rem',
+    position: 'sticky',
+    top: 'var(--header-height, 60px)',
+    zIndex: 40,
+    background: 'var(--bg-nav)',
+    backdropFilter: 'blur(12px)',
+    padding: '0.55rem 0.7rem',
+    borderRadius: 12,
+    border: '1px solid var(--border-subtle)',
   },
   headerCard: {
     padding: '1.5rem',

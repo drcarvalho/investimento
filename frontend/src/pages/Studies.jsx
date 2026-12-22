@@ -230,7 +230,7 @@ function fmtBrl(v) {
   return `R$ ${Number(v).toFixed(2).replace('.', ',')}`;
 }
 
-function Studies() {
+function Studies({ embedded = false }) {
   const navigate = useNavigate();
   const [notes, setNotes] = React.useState([]);
   const [stocksMap, setStocksMap] = React.useState({});
@@ -278,7 +278,7 @@ function Studies() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader embedded={embedded}
         eyebrow="Acompanhamento Pessoal"
         title="Caderno de Teses"
         subtitle="Organize suas listas de acompanhamento e compare o preço-alvo de cada tese com a cotação atual."

@@ -101,7 +101,7 @@ function getCorsOptions() {
       }
       return callback(new Error('Origin not allowed by CORS'));
     },
-    methods: ['GET', 'PUT', 'POST', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'PUT', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'X-Metrics-Token'],
     maxAge: 600,
   };

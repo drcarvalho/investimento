@@ -235,7 +235,7 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
   );
 }
 
-function Projecoes() {
+function Projecoes({ embedded = false }) {
   const navigate = useNavigate();
   const [data, setData] = React.useState(null);
   const [selicMacro, setSelicMacro] = React.useState(12);
@@ -270,7 +270,7 @@ function Projecoes() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader embedded={embedded}
         eyebrow="Modelos Fundamentalistas · 3M / 6M / 1A"
         title="Projeções de Preço"
         subtitle="Cenários otimista, base e pessimista estimados a partir de Graham, Bazin, crescimento orgânico (ROE) e risco de alavancagem."

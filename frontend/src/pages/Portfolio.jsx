@@ -13,6 +13,8 @@ import StockLogo from '../components/StockLogo';
 import PageHeader from '../components/ui/PageHeader';
 import { ErrorBanner } from '../components/ui/StateBlocks';
 import PortfolioImportPanel from '../components/PortfolioImportPanel';
+import CsvImportPanel from '../components/CsvImportPanel';
+import DataFreshness from '../components/DataFreshness';
 import PortfolioDividendCalendar from '../components/PortfolioDividendCalendar';
 import PortfolioRebalancePanel from '../components/PortfolioRebalancePanel';
 import PortfolioEvolutionChart from '../components/PortfolioEvolutionChart';
@@ -96,7 +98,7 @@ function SectorDonut({ sectors = [], hoveredSector, onHoverSector }) {
   );
 }
 
-function Portfolio() {
+function Portfolio({ embedded = false, section = 'resumo', onSectionChange = null }) {
   const navigate = useNavigate();
   const [data, setData] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
@@ -138,6 +140,16 @@ function Portfolio() {
   const [acOpen, setAcOpen] = React.useState(false);
   const [selectedQuote, setSelectedQuote] = React.useState(null);
   const [hoveredSector, setHoveredSector] = React.useState(null);
+  React.useEffect(() => {
+    if (section === 'movimentacoes') {
+      setTxFormOpen(true);
+      setHistoryOpen(true);
+    }
+  }, [section]);
+  const goMovimentacoes = (open) => {
+    if (onSectionChange && section !== 'movimentacoes') onSectionChange('movimentacoes');
+    open();
+  };
   const qtyInputRef = React.useRef(null);
   const toolsRef = React.useRef(null);
   const acRef = React.useRef(null);
@@ -424,7 +436,7 @@ function Portfolio() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader embedded={embedded}
         eyebrow="Acompanhamento Patrimonial"
         title="Minha Carteira"
         subtitle="Registre suas posições e acompanhe preço médio, resultado frente à cotação atual, alocação por setor e renda estimada em dividendos."
@@ -433,7 +445,7 @@ function Portfolio() {
             <button
               type="button"
               className={`btn ${txFormOpen ? 'btn-secondary' : 'btn-primary'} btn-sm no-print`}
-              onClick={() => setTxFormOpen((v) => !v)}
+              onClick={() => goMovimentacoes(() => setTxFormOpen((v) => !v))}
               aria-expanded={txFormOpen || (!loading && positions.length === 0)}
             >
               {txFormOpen ? 'Fechar lançamento' : '+ Novo lançamento'}
@@ -442,7 +454,7 @@ function Portfolio() {
               <button
                 type="button"
                 className={`btn ${rebalanceOpen ? 'btn-primary' : 'btn-secondary'} btn-sm no-print`}
-                onClick={() => setRebalanceOpen((v) => !v)}
+                onClick={() => goMovimentacoes(() => setRebalanceOpen((v) => !v))}
                 aria-expanded={rebalanceOpen}
               >
                 {rebalanceOpen ? 'Fechar Aporte & IRPF' : 'Aporte & IRPF'}
@@ -478,7 +490,7 @@ function Portfolio() {
                     role="menuitem"
                     className="pf-tools-item"
                     onClick={() => {
-                      setImportOpen((v) => !v);
+                      goMovimentacoes(() => setImportOpen((v) => !v));
                       setToolsOpen(false);
                     }}
                   >
@@ -538,8 +550,12 @@ function Portfolio() {
         message={error ? `Não foi possível carregar sua carteira: ${error}` : null}
         onRetry={() => loadPortfolio(true)}
       />
+      <div style={{ marginBottom: '0.8rem' }}>
+        <DataFreshness source="Suas posições · cotações B3" delayLabel="cotações podem ter atraso" updatedAt={data?.updatedAt || null} />
+      </div>
 
-      {/* Executive KPI Strip */}
+      {/* Resumo primeiro: patrimônio, resultado e dividendos do mês */}
+      {section !== 'movimentacoes' && (
       <div className="kpi-grid-responsive">
         <div className="kpi-card">
           <span className="kpi-card-label">Patrimônio Atual</span>
@@ -591,31 +607,36 @@ function Portfolio() {
         </div>
 
         <div className="kpi-card">
-          <span className="kpi-card-label">Dividendos Estimados</span>
+          <span className="kpi-card-label">Dividendos Estimados / Mês</span>
           <strong className="kpi-card-value" style={{ color: 'var(--positive)' }}>
-            {loading ? '—' : displayBrl(summary.estimatedAnnualDividends)}
+            {loading ? '—' : displayBrl(summary.estimatedMonthlyDividends)}
           </strong>
           <span className="kpi-card-sub">
-            ~{displayBrl(summary.estimatedMonthlyDividends)} / mês (base DY 12m)
+            ~{displayBrl(summary.estimatedAnnualDividends)} / ano (base DY 12m, estimativa)
           </span>
         </div>
       </div>
 
+      )}
+
       {/* CSV B3 / Spreadsheet Batch Import */}
-      {importOpen && (
-        <PortfolioImportPanel
-          onImported={loadPortfolio}
-          onClose={() => setImportOpen(false)}
-        />
+      {section === 'movimentacoes' && importOpen && (
+        <>
+          <CsvImportPanel onImported={loadPortfolio} />
+          <PortfolioImportPanel
+            onImported={loadPortfolio}
+            onClose={() => setImportOpen(false)}
+          />
+        </>
       )}
 
       {/* Smart Rebalance & IRPF Helper */}
-      {rebalanceOpen && positions.length > 0 && (
+      {section === 'movimentacoes' && rebalanceOpen && positions.length > 0 && (
         <PortfolioRebalancePanel positions={positions} summary={summary} />
       )}
 
       {/* Add Position / Transaction Form (collapsed on desktop when positions exist; 1-click toggle) */}
-      {(txFormOpen || (!loading && positions.length === 0)) && (
+      {section === 'movimentacoes' && (txFormOpen || (!loading && positions.length === 0)) && (
       <form onSubmit={handleAdd} className="card" style={styles.formCard}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
           <div>
@@ -769,7 +790,7 @@ function Portfolio() {
       )}
 
       {/* Sector & Class Allocation (Donut + Horizontal Bars) */}
-      {!loading && bySector.length > 0 && (
+      {section === 'resumo' && !loading && bySector.length > 0 && (
         <div className="card" style={{ padding: '1.25rem 1.35rem', marginBottom: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1rem' }}>
             <h2 className="section-title" style={{ fontSize: '0.96rem', margin: 0 }}>
@@ -821,12 +842,12 @@ function Portfolio() {
       )}
 
       {/* Historical Portfolio Equity Curve */}
-      {!loading && positions.length > 0 && (
+      {section === 'resumo' && !loading && positions.length > 0 && (
         <PortfolioEvolutionChart refreshKey={data?.updatedAt || positions.length} displayBrl={displayBrl} />
       )}
 
       {/* Monthly Estimated Dividends Calendar & Selic Benchmark */}
-      {!loading && positions.length > 0 && (
+      {section === 'dividendos' && !loading && positions.length > 0 && (
         <PortfolioDividendCalendar
           positions={positions}
           summary={summary}
@@ -835,8 +856,21 @@ function Portfolio() {
         />
       )}
 
+      {section === 'dividendos' && !loading && positions.length === 0 && (
+        <div className="card empty-state">
+          <h2 className="empty-state-title">Sem posições para projetar dividendos</h2>
+          <p className="empty-state-desc">
+            Adicione posições ou importe sua carteira em Movimentações para ver o calendário
+            estimado de dividendos aqui.
+          </p>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => goMovimentacoes(() => setImportOpen(true))}>
+            Importar carteira
+          </button>
+        </div>
+      )}
+
       {/* Positions Table */}
-      <div className="card" style={{ overflow: 'hidden' }}>
+      <div className="card" style={{ overflow: 'hidden', display: section === 'resumo' ? undefined : 'none' }}>
         {loading ? (
           <div style={{ padding: '1.35rem', display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
             {[1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 44 }} />)}
@@ -848,7 +882,7 @@ function Portfolio() {
             </span>
             <h2 className="empty-state-title">Sua carteira está vazia</h2>
             <p className="empty-state-desc">
-              Registre seus primeiros aportes acima para acompanhar patrimônio, rentabilidade e dividendos estimados.
+              Registre seus primeiros aportes em Movimentações — ou importe um CSV — para acompanhar patrimônio, resultado e dividendos estimados.
             </p>
             <div style={{ display: 'flex', gap: '0.45rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '0.25rem' }}>
               {['PETR4', 'ITUB4', 'VALE3', 'MXRF11', 'BOVA11'].map((sym) => (
@@ -856,7 +890,7 @@ function Portfolio() {
                   key={sym}
                   type="button"
                   className="chip-btn mono"
-                  onClick={() => prefillQuickTicker(sym)}
+                  onClick={() => goMovimentacoes(() => { setTxFormOpen(true); prefillQuickTicker(sym); })}
                 >
                   + {sym}
                 </button>
@@ -1273,7 +1307,7 @@ function Portfolio() {
       </div>
 
       {/* Transaction History Log (BUY / SELL / DIVIDEND) */}
-      {transactions.length > 0 && (
+      {section === 'movimentacoes' && transactions.length > 0 && (
         <div className="card no-print" style={{ marginTop: '1.15rem', overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1.1rem', borderBottom: historyOpen ? '1px solid var(--border-subtle)' : 'none' }}>
             <div>
@@ -1399,7 +1433,7 @@ function Portfolio() {
       )}
 
       <p style={{ marginTop: '0.9rem', fontSize: '0.75rem', color: 'var(--text-subtle)', textAlign: 'center' }}>
-        Carteira de estudos salva localmente. Valores estimados de dividendos baseiam-se no Dividend Yield dos últimos 12 meses e não representam garantia de pagamento futuro.
+        Valores estimados de dividendos baseiam-se no Dividend Yield dos últimos 12 meses e não representam garantia de pagamento futuro. Conteúdo educacional, sem recomendação personalizada.
       </p>
     </div>
   );

@@ -231,3 +231,78 @@ CREATE TABLE IF NOT EXISTS portfolio_snapshots (
 );
 
 CREATE INDEX IF NOT EXISTS idx_portfolio_snapshots_user_date ON portfolio_snapshots (user_id, snap_date DESC);
+
+-- Alertas definidos pelo usuário, bot Telegram, billing e perfil (idempotente)
+CREATE TABLE IF NOT EXISTS user_alerts (
+  id SERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL DEFAULT 'default',
+  symbol TEXT NOT NULL,
+  type TEXT NOT NULL,
+  threshold DOUBLE PRECISION NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT,
+  last_triggered_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_user_alerts_user ON user_alerts (user_id);
+
+CREATE TABLE IF NOT EXISTS alert_events (
+  id SERIAL PRIMARY KEY,
+  alert_id INTEGER,
+  user_id TEXT NOT NULL DEFAULT 'default',
+  symbol TEXT NOT NULL,
+  type TEXT NOT NULL,
+  threshold DOUBLE PRECISION,
+  observed_value DOUBLE PRECISION,
+  message TEXT,
+  delivered INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_alert_events_user ON alert_events (user_id, id DESC);
+
+CREATE TABLE IF NOT EXISTS telegram_links (
+  user_id TEXT PRIMARY KEY,
+  chat_id TEXT,
+  preferences TEXT DEFAULT '{}',
+  linked_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_telegram_links_chat ON telegram_links (chat_id);
+
+CREATE TABLE IF NOT EXISTS telegram_link_codes (
+  code_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL DEFAULT 'default',
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_telegram_link_codes_user ON telegram_link_codes (user_id);
+
+CREATE TABLE IF NOT EXISTS user_subscriptions (
+  user_id TEXT PRIMARY KEY,
+  plan TEXT NOT NULL DEFAULT 'free',
+  status TEXT NOT NULL DEFAULT 'active',
+  provider TEXT,
+  updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS user_profiles (
+  user_id TEXT PRIMARY KEY,
+  profile TEXT DEFAULT '',
+  goal TEXT DEFAULT '',
+  updated_at TEXT
+);
+
+-- Movimentações da carteira (também criada automaticamente pelo backend)
+CREATE TABLE IF NOT EXISTS portfolio_transactions (
+  id SERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL DEFAULT 'default',
+  symbol TEXT NOT NULL,
+  tx_type TEXT NOT NULL,
+  quantity INTEGER NOT NULL,
+  price DOUBLE PRECISION NOT NULL,
+  total_amount DOUBLE PRECISION NOT NULL,
+  realized_pnl DOUBLE PRECISION,
+  tx_date TEXT NOT NULL,
+  notes TEXT DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_portfolio_tx_user_date ON portfolio_transactions (user_id, tx_date DESC, id DESC);

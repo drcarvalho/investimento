@@ -126,6 +126,20 @@ test('Watchlists CRUD persists multiple lists and items in SQLite', async () => 
   const lists = await listRes.json();
   assert.ok(lists.length >= 1);
 
+  // Plano Free permite 1 lista (a principal): criar outra retorna 402.
+  const blockedRes = await fetch(`${baseUrl}/api/watchlists`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Dividendos 2026' }),
+  });
+  assert.equal(blockedRes.status, 402);
+  assert.equal((await blockedRes.json()).code, 'plan_limit');
+
+  // Com plano Pro concedido, a criação de listas adicionais funciona.
+  await db.runAsync(
+    "INSERT INTO user_subscriptions (user_id, plan, status, provider, updated_at) VALUES ('default', 'pro', 'active', 'test', ?) ON CONFLICT(user_id) DO UPDATE SET plan = 'pro', status = 'active'",
+    [new Date().toISOString()]
+  );
   const createRes = await fetch(`${baseUrl}/api/watchlists`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

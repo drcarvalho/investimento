@@ -85,7 +85,7 @@ export default function HomeMarketTable({
                 type="button"
                 className="btn btn-secondary btn-sm desktop-only-inline"
                 style={{ marginRight: '0.9rem' }}
-                onClick={() => navigate(marketTab === 'fiis' || marketTab === 'etfs' ? '/ativos' : '/acoes')}
+                onClick={() => navigate(marketTab === 'fiis' || marketTab === 'etfs' ? '/explorar?tab=fiis' : '/explorar?tab=acoes')}
               >
                 {marketTab === 'fiis'
                   ? 'Todos os FIIs →'
@@ -179,7 +179,7 @@ export default function HomeMarketTable({
                               type="button"
                               className="btn btn-primary"
                               style={{ fontSize: '0.78rem' }}
-                              onClick={() => navigate(`/buscar?q=${encodeURIComponent(tableQuery)}`)}
+                              onClick={() => navigate('/explorar?tab=acoes')}
                             >
                               Buscar “{tableQuery}” na B3 →
                             </button>
@@ -394,7 +394,7 @@ export default function HomeMarketTable({
                                       type="button"
                                       className="btn btn-primary"
                                       style={{ fontSize: '0.78rem' }}
-                                      onClick={() => navigate(`/buscar?q=${encodeURIComponent(tableQuery)}`)}
+                                      onClick={() => navigate('/explorar?tab=acoes')}
                                     >
                                       Buscar “{tableQuery}” na B3 →
                                     </button>
@@ -552,7 +552,7 @@ export default function HomeMarketTable({
                       <strong className="num">{totalMatchingCount ?? allStocks.length}</strong> empresas filtradas
                       {allStocks.length > visibleStocks.length ? ' (principais por capitalização/ranking)' : ''}.
                     </span>
-                    <Link to="/acoes" className="footer-link">
+                    <Link to="/explorar?tab=acoes" className="footer-link">
                       Explorar todas no Screening completo →
                     </Link>
                   </div>
@@ -621,7 +621,7 @@ export default function HomeMarketTable({
                         );
                       })}
                       <div className="table-footer-bar">
-                        <Link to="/ativos?type=fii" className="footer-link">
+                        <Link to="/explorar?tab=fiis&type=fii" className="footer-link">
                           Explorar todos os FIIs →
                         </Link>
                       </div>
@@ -712,7 +712,7 @@ export default function HomeMarketTable({
                 {fiis.length > 0 && (
                   <div className="table-footer-bar desktop-only-inline" style={{ display: 'flex' }}>
                     <span>Mostrando os <strong className="num">{fiis.length}</strong> principais FIIs por liquidez.</span>
-                    <Link to="/ativos?type=fii" className="footer-link">
+                    <Link to="/explorar?tab=fiis&type=fii" className="footer-link">
                       Explorar todos os FIIs →
                     </Link>
                   </div>
@@ -771,7 +771,7 @@ export default function HomeMarketTable({
                         );
                       })}
                       <div className="table-footer-bar">
-                        <Link to="/ativos?type=etf" className="footer-link">
+                        <Link to="/explorar?tab=fiis&type=etf" className="footer-link">
                           Explorar todos os ETFs →
                         </Link>
                       </div>
@@ -844,7 +844,7 @@ export default function HomeMarketTable({
                 {etfs.length > 0 && (
                   <div className="table-footer-bar desktop-only-inline" style={{ display: 'flex' }}>
                     <span>Mostrando os <strong className="num">{etfs.length}</strong> principais ETFs da B3.</span>
-                    <Link to="/ativos?type=etf" className="footer-link">
+                    <Link to="/explorar?tab=fiis&type=etf" className="footer-link">
                       Explorar todos os ETFs →
                     </Link>
                   </div>

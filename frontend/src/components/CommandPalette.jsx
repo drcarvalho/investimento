@@ -83,17 +83,17 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
   if (!open) return null;
 
   const quickActions = [
-    { id: 'act-home', label: 'Visão Geral do Mercado', icon: <TrendingUpIcon size={15} />, run: () => navigate('/') },
-    { id: 'act-screener', label: 'Filtro de Ações (Screening)', icon: <FilterIcon size={15} />, run: () => navigate('/acoes') },
-    { id: 'act-assets', label: 'Explorar FIIs & ETFs da B3', icon: <BuildingIcon size={15} />, run: () => navigate('/ativos') },
-    { id: 'act-portfolio', label: 'Minha Carteira', icon: <WalletIcon size={15} />, run: () => navigate('/carteira') },
-    { id: 'act-intel', label: 'Ranking Quantitativo & Alertas', icon: <ShieldCheckIcon size={15} />, run: () => navigate('/inteligencia') },
-    { id: 'act-compare', label: 'Comparar Ativos Lado a Lado', icon: <ScaleIcon size={15} />, run: () => navigate('/comparar') },
-    { id: 'act-dividends', label: 'Agenda de Dividendos & JCP', icon: <CalendarIcon size={15} />, run: () => navigate('/agenda-dividendos') },
-    { id: 'act-picks', label: 'Destaques Diários (Top 10)', icon: <TrendingUpIcon size={15} />, run: () => navigate('/recomendacoes') },
-    { id: 'act-proj', label: 'Projeções e Simulador de Aporte', icon: <TrendingUpIcon size={15} />, run: () => navigate('/projecoes') },
-    { id: 'act-studies', label: 'Caderno de Teses & Listas', icon: <BookOpenIcon size={15} />, run: () => navigate('/estudos') },
-    { id: 'act-about', label: 'Metodologia & Glossário', icon: <BookOpenIcon size={15} />, run: () => navigate('/sobre') },
+    { id: 'act-home', label: 'Hoje — seu dia na B3', icon: <TrendingUpIcon size={15} />, run: () => navigate('/') },
+    { id: 'act-explorar', label: 'Explorar Ações', icon: <FilterIcon size={15} />, run: () => navigate('/explorar?tab=acoes') },
+    { id: 'act-fiis', label: 'Explorar FIIs e ETFs', icon: <BuildingIcon size={15} />, run: () => navigate('/explorar?tab=fiis') },
+    { id: 'act-dividends', label: 'Agenda de Dividendos', icon: <CalendarIcon size={15} />, run: () => navigate('/explorar?tab=dividendos') },
+    { id: 'act-intel', label: 'Inteligência — Ranking Quantitativo', icon: <ShieldCheckIcon size={15} />, run: () => navigate('/inteligencia?tab=ranking') },
+    { id: 'act-alerts', label: 'Alertas e Bot no Telegram', icon: <ShieldCheckIcon size={15} />, run: () => navigate('/inteligencia?tab=alertas') },
+    { id: 'act-portfolio', label: 'Carteira', icon: <WalletIcon size={15} />, run: () => navigate('/carteira') },
+    { id: 'act-lists', label: 'Listas e Teses', icon: <BookOpenIcon size={15} />, run: () => navigate('/carteira?tab=listas') },
+    { id: 'act-compare', label: 'Comparar Ativos', icon: <ScaleIcon size={15} />, run: () => navigate('/comparar') },
+    { id: 'act-planos', label: 'Planos e Conta', icon: <WalletIcon size={15} />, run: () => navigate('/planos') },
+    { id: 'act-about', label: 'Metodologia e Fontes', icon: <BookOpenIcon size={15} />, run: () => navigate('/sobre') },
     {
       id: 'act-theme',
       label: theme === 'dark' ? 'Alternar para Modo Claro' : 'Alternar para Modo Escuro',

@@ -7,7 +7,16 @@ export default function PageHeader({
   meta = null,
   actions = null,
   className = '',
+  embedded = false,
 }) {
+  if (embedded) {
+    // Embutido numa seção com abas: sem duplicar título, só as ações da tela.
+    return actions ? (
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.45rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+        {actions}
+      </div>
+    ) : null;
+  }
   return (
     <header className={`ds-page-header ${className}`.trim()}>
       <div className="ds-page-header-main">

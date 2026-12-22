@@ -1,83 +1,67 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import CommandPalette from './components/CommandPalette';
 import TickerTape from './components/TickerTape';
 import {
   TrendingUpIcon,
   FilterIcon,
-  ScaleIcon,
   SearchIcon,
   SunIcon,
   MoonIcon,
   StarIcon,
-  BuildingIcon,
   ShieldCheckIcon,
   WalletIcon,
-  MenuIcon,
-  XIcon,
-  BookOpenIcon,
-  CalendarIcon,
 } from './components/Icons';
 import { ToastContainer, showToast } from './components/Toast';
 import AuthModal from './components/AuthModal';
+import Onboarding from './components/Onboarding';
 import { useAuth } from './hooks/useAuth';
 import { useWatchlist } from './hooks/useWatchlist';
 
 const Home = lazy(() => import('./pages/Home'));
-const Screener = lazy(() => import('./pages/Screener'));
-const Assets = lazy(() => import('./pages/Assets'));
+const Explorar = lazy(() => import('./pages/Explorar'));
+const InteligenciaHub = lazy(() => import('./pages/InteligenciaHub'));
+const CarteiraHub = lazy(() => import('./pages/CarteiraHub'));
 const StockDetail = lazy(() => import('./pages/StockDetail'));
 const Compare = lazy(() => import('./pages/Compare'));
-const Intelligence = lazy(() => import('./pages/Intelligence'));
-const Portfolio = lazy(() => import('./pages/Portfolio'));
-const Studies = lazy(() => import('./pages/Studies'));
-const Search = lazy(() => import('./pages/Search'));
 const Sobre = lazy(() => import('./pages/Sobre'));
-const DividendAgenda = lazy(() => import('./pages/DividendAgenda'));
-const Recomendacoes = lazy(() => import('./pages/Recomendacoes'));
-const Projecoes = lazy(() => import('./pages/Projecoes'));
+const Planos = lazy(() => import('./pages/Planos'));
+const Termos = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Termos })));
+const Privacidade = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacidade })));
 
 const PRIMARY_NAV_ITEMS = [
-  { path: '/', label: 'Mercado', icon: <TrendingUpIcon size={16} /> },
-  { path: '/acoes', label: 'Ações', icon: <FilterIcon size={16} /> },
-  { path: '/ativos', label: 'FIIs/ETFs', icon: <BuildingIcon size={16} /> },
+  { path: '/', label: 'Hoje', icon: <TrendingUpIcon size={16} /> },
+  { path: '/explorar', label: 'Explorar', icon: <FilterIcon size={16} /> },
   { path: '/inteligencia', label: 'Inteligência', icon: <ShieldCheckIcon size={16} /> },
   { path: '/carteira', label: 'Carteira', icon: <WalletIcon size={16} /> },
-  { path: '/comparar', label: 'Comparar', icon: <ScaleIcon size={16} /> },
 ];
 
-const MORE_NAV_ITEMS = [
-  { path: '/agenda-dividendos', label: 'Agenda de Dividendos', desc: 'Pagamentos e JCP recentes na B3', icon: <CalendarIcon size={15} /> },
-  { path: '/recomendacoes', label: 'Destaques Diários', desc: 'Seleção quantitativa e histórico', icon: <TrendingUpIcon size={15} /> },
-  { path: '/projecoes', label: 'Projeções', desc: 'Cenários de preço em 3M, 6M e 1A', icon: <TrendingUpIcon size={15} /> },
-  { path: '/estudos', label: 'Caderno de Teses', desc: 'Anotações e listas salvas', icon: <BookOpenIcon size={15} /> },
-  { path: '/sobre', label: 'Metodologia', desc: 'Critérios de cálculo e fontes', icon: <ShieldCheckIcon size={15} /> },
-];
-
-const MOBILE_SECONDARY_ITEMS = [
-  { path: '/ativos', label: 'FIIs e ETFs', desc: 'Fundos imobiliários e índices', icon: <BuildingIcon size={16} /> },
-  { path: '/comparar', label: 'Comparar Ativos', desc: 'Lado a lado até 5 empresas', icon: <ScaleIcon size={16} /> },
-  { path: '/agenda-dividendos', label: 'Agenda de Dividendos', desc: 'Pagamentos e JCP na B3', icon: <CalendarIcon size={16} /> },
-  { path: '/recomendacoes', label: 'Destaques Diários', desc: 'Seleção quantitativa Top 10', icon: <TrendingUpIcon size={16} /> },
-  { path: '/projecoes', label: 'Projeções', desc: 'Cenários 3M, 6M e 1A', icon: <TrendingUpIcon size={16} /> },
-  { path: '/estudos', label: 'Caderno de Teses', desc: 'Anotações e listas salvas', icon: <BookOpenIcon size={16} /> },
-  { path: '/sobre', label: 'Metodologia', desc: 'Fórmulas, critérios e fontes', icon: <ShieldCheckIcon size={16} /> },
-];
-
-function getPageTitle(pathname) {
-  if (pathname === '/') return 'Mercado';
-  if (pathname === '/acoes') return 'Screening de Ações';
-  if (pathname === '/ativos') return 'FIIs e ETFs';
+function getPageTitle(pathname, search = '') {
+  const tab = new URLSearchParams(search).get('tab');
+  if (pathname === '/') return 'Hoje';
+  if (pathname === '/explorar') {
+    if (tab === 'fiis') return 'Explorar FIIs e ETFs';
+    if (tab === 'dividendos') return 'Explorar Dividendos';
+    return 'Explorar Ações';
+  }
+  if (pathname === '/inteligencia') {
+    if (tab === 'destaques') return 'Inteligência — Destaques do dia';
+    if (tab === 'cenarios') return 'Inteligência — Cenários';
+    if (tab === 'alertas') return 'Inteligência — Alertas e bot';
+    return 'Inteligência — Ranking';
+  }
+  if (pathname === '/carteira') {
+    if (tab === 'dividendos') return 'Carteira — Dividendos';
+    if (tab === 'listas') return 'Carteira — Listas e teses';
+    if (tab === 'movimentacoes') return 'Carteira — Movimentações';
+    return 'Carteira';
+  }
   if (pathname === '/comparar') return 'Comparar Ativos';
-  if (pathname === '/inteligencia') return 'Inteligência Quantitativa';
-  if (pathname === '/recomendacoes') return 'Recomendações de Estudo';
-  if (pathname === '/projecoes') return 'Projeções de Preço (3M/6M/1A)';
-  if (pathname === '/carteira') return 'Minha Carteira';
-  if (pathname === '/estudos') return 'Meus Estudos';
-  if (pathname === '/buscar') return 'Buscar Ativos';
-  if (pathname === '/agenda-dividendos') return 'Agenda de Dividendos';
-  if (pathname === '/sobre') return 'Guia do Investidor';
+  if (pathname === '/planos') return 'Planos e Conta';
+  if (pathname === '/termos') return 'Termos de Uso';
+  if (pathname === '/privacidade') return 'Política de Privacidade';
+  if (pathname === '/sobre') return 'Metodologia e Fontes';
   if (pathname.startsWith('/acoes/')) {
     const sym = decodeURIComponent(pathname.slice('/acoes/'.length).split('/')[0] || '').toUpperCase();
     return sym ? `${sym} — Análise` : 'Análise do Ativo';
@@ -98,10 +82,10 @@ function NotFoundPage() {
       </p>
       <div style={{ display: 'flex', gap: '0.65rem', justifyContent: 'center', flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-primary" onClick={() => navigate('/')}>
-          Ir para o Mercado
+          Ir para Hoje
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => navigate('/buscar')}>
-          Buscar Ativo
+        <button type="button" className="btn btn-ghost" onClick={() => navigate('/explorar')}>
+          Explorar Ativos
         </button>
       </div>
     </div>
@@ -149,58 +133,15 @@ function ScrollToTopButton() {
   );
 }
 
-const MOBILE_NAV_ITEMS = [
-  { path: '/', label: 'Mercado', icon: <TrendingUpIcon size={17} /> },
-  { path: '/acoes', label: 'Ações', icon: <FilterIcon size={17} /> },
-  { path: '/inteligencia', label: 'Quant', icon: <ShieldCheckIcon size={17} /> },
-  { path: '/carteira', label: 'Carteira', icon: <WalletIcon size={17} /> },
-];
+const MOBILE_NAV_ITEMS = PRIMARY_NAV_ITEMS;
 
 function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { watchlist } = useWatchlist();
-  const [moreOpen, setMoreOpen] = React.useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const moreRef = React.useRef(null);
 
-  const isMoreActive = MORE_NAV_ITEMS.some((item) => location.pathname.startsWith(item.path));
-  const isMobileMoreActive = MOBILE_SECONDARY_ITEMS.some((item) => location.pathname.startsWith(item.path));
-
-  React.useEffect(() => {
-    setMoreOpen(false);
-    setMobileMenuOpen(false);
-  }, [location.pathname]);
-
-  React.useEffect(() => {
-    if (!mobileMenuOpen) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [mobileMenuOpen]);
-
-  React.useEffect(() => {
-    if (!moreOpen) return undefined;
-    const onPointerDown = (e) => {
-      if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
-    };
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setMoreOpen(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [moreOpen]);
+  const isActive = (item) =>
+    item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path);
 
   return (
     <>
@@ -217,59 +158,16 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
             </Link>
 
             <nav className="nav-links desktop-nav-links" aria-label="Navegação principal">
-              {PRIMARY_NAV_ITEMS.map((item) => {
-                const active =
-                  item.path === '/'
-                    ? location.pathname === '/'
-                    : location.pathname.startsWith(item.path);
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`nav-link ${active ? 'active' : ''}`}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-
-              <div className="nav-more-wrap" ref={moreRef}>
-                <button
-                  type="button"
-                  className={`nav-link nav-more-btn ${isMoreActive || moreOpen ? 'active' : ''}`}
-                  onClick={() => setMoreOpen((v) => !v)}
-                  aria-expanded={moreOpen}
-                  aria-haspopup="menu"
+              {PRIMARY_NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`nav-link ${isActive(item) ? 'active' : ''}`}
+                  aria-current={isActive(item) ? 'page' : undefined}
                 >
-                  <span>Mais</span>
-                  <span className={`nav-caret ${moreOpen ? 'open' : ''}`} aria-hidden="true">▾</span>
-                </button>
-                {moreOpen && (
-                  <div className="nav-dropdown" role="menu">
-                    {MORE_NAV_ITEMS.map((item) => {
-                      const active = location.pathname.startsWith(item.path);
-                      return (
-                        <Link
-                          key={item.path}
-                          to={item.path}
-                          role="menuitem"
-                          className={`nav-dropdown-item ${active ? 'active' : ''}`}
-                          aria-current={active ? 'page' : undefined}
-                        >
-                          <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                            <span className="mobile-sheet-icon" style={{ width: 28, height: 28 }}>{item.icon}</span>
-                            <span>
-                              <span className="nav-dropdown-title" style={{ display: 'block' }}>{item.label}</span>
-                              <span className="nav-dropdown-desc" style={{ display: 'block' }}>{item.desc}</span>
-                            </span>
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+                  <span>{item.label}</span>
+                </Link>
+              ))}
             </nav>
           </div>
 
@@ -288,7 +186,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
               <span className="cmd-kbd">{typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘ K' : 'Ctrl K'}</span>
             </button>
 
-            {watchlist.length > 0 && (
+            {watchlist.length >= 2 && (
               <button
                 type="button"
                 className="icon-btn"
@@ -302,7 +200,14 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
                 <span className="num">{watchlist.length}</span>
               </button>
             )}
-            {auth?.multiUserEnabled && (
+            <Link
+              to="/planos"
+              className="btn btn-ghost"
+              style={{ padding: '0.32rem 0.65rem', fontSize: '0.76rem' }}
+            >
+              Planos
+            </Link>
+            {auth?.multiUserEnabled ? (
               <button
                 type="button"
                 className="btn btn-ghost"
@@ -311,6 +216,15 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
               >
                 {auth.authenticated ? (auth.user?.email?.split('@')[0] || 'Conta') : 'Entrar'}
               </button>
+            ) : (
+              <Link
+                to="/planos"
+                className="btn btn-ghost"
+                style={{ padding: '0.32rem 0.65rem', fontSize: '0.76rem' }}
+                aria-label="Conta e seus dados"
+              >
+                Conta
+              </Link>
             )}
 
             <button
@@ -328,136 +242,18 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
       </header>
 
       <nav className="mobile-bottom-nav" aria-label="Navegação mobile">
-        {MOBILE_NAV_ITEMS.map((item) => {
-          const active =
-            item.path === '/'
-              ? location.pathname === '/'
-              : location.pathname.startsWith(item.path);
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`mobile-nav-item ${active ? 'active' : ''}`}
-              aria-current={active ? 'page' : undefined}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-        <button
-          type="button"
-          className={`mobile-nav-item mobile-nav-action ${mobileMenuOpen || isMobileMoreActive ? 'active' : ''}`}
-          onClick={() => setMobileMenuOpen((v) => !v)}
-          aria-expanded={mobileMenuOpen}
-          aria-label="Abrir mais seções e ferramentas"
-        >
-          <MenuIcon size={17} />
-          <span>Mais</span>
-        </button>
+        {MOBILE_NAV_ITEMS.map((item) => (
+          <Link
+            key={item.path}
+            to={item.path}
+            className={`mobile-nav-item ${isActive(item) ? 'active' : ''}`}
+            aria-current={isActive(item) ? 'page' : undefined}
+          >
+            {item.icon}
+            <span>{item.label}</span>
+          </Link>
+        ))}
       </nav>
-
-      {mobileMenuOpen && (
-        <div
-          className="mobile-sheet-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Todas as seções do Investimento Flash"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setMobileMenuOpen(false);
-          }}
-        >
-          <div className="mobile-sheet">
-            <div className="mobile-sheet-handle" aria-hidden="true" />
-            <div className="mobile-sheet-header">
-              <div>
-                <div className="page-eyebrow" style={{ marginBottom: 0 }}>Navegação completa</div>
-                <strong style={{ fontSize: '0.98rem', color: 'var(--text-primary)' }}>Explorar Investimento Flash</strong>
-              </div>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Fechar menu"
-              >
-                <XIcon size={16} />
-              </button>
-            </div>
-            <div className="mobile-sheet-quick-row">
-              <button
-                type="button"
-                className="btn btn-ghost"
-                style={{ width: '100%', justifyContent: 'center', fontSize: '0.8rem' }}
-                onClick={toggleTheme}
-              >
-                {theme === 'dark' ? <SunIcon size={15} /> : <MoonIcon size={15} />}
-                <span>{theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}</span>
-              </button>
-              {watchlist.length > 0 ? (
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  style={{ width: '100%', justifyContent: 'center', fontSize: '0.8rem' }}
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    navigate(`/comparar?tickers=${watchlist.slice(0, 4).join(',')}`);
-                  }}
-                >
-                  <span style={{ color: 'var(--gold)', display: 'inline-flex' }}>
-                    <StarIcon size={14} filled />
-                  </span>
-                  <span>Favoritos ({watchlist.length})</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  style={{ width: '100%', justifyContent: 'center', fontSize: '0.8rem' }}
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    navigate('/buscar');
-                  }}
-                >
-                  <SearchIcon size={14} />
-                  <span>Busca Global</span>
-                </button>
-              )}
-            </div>
-            <div className="mobile-sheet-grid">
-              {MOBILE_SECONDARY_ITEMS.map((item) => {
-                const active = location.pathname.startsWith(item.path);
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`mobile-sheet-item ${active ? 'active' : ''}`}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <span className="mobile-sheet-icon">{item.icon}</span>
-                    <span style={{ minWidth: 0 }}>
-                      <span className="mobile-sheet-title">{item.label}</span>
-                      <span className="mobile-sheet-desc">{item.desc}</span>
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-            <div className="mobile-sheet-footer">
-              <button
-                type="button"
-                className="btn btn-primary"
-                style={{ width: '100%', justifyContent: 'center' }}
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenPalette();
-                }}
-              >
-                <SearchIcon size={15} /> Buscar ativo por ticker ou nome
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }
@@ -467,7 +263,7 @@ function AppShell({ theme, toggleTheme }) {
   const [authOpen, setAuthOpen] = React.useState(false);
   const auth = useAuth();
   const location = useLocation();
-  const pageTitle = getPageTitle(location.pathname);
+  const pageTitle = getPageTitle(location.pathname, location.search);
   const hasMountedRef = React.useRef(false);
 
   React.useEffect(() => {
@@ -534,18 +330,22 @@ function AppShell({ theme, toggleTheme }) {
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/acoes" element={<Screener />} />
-              <Route path="/ativos" element={<Assets />} />
+              <Route path="/explorar" element={<Explorar />} />
+              <Route path="/inteligencia" element={<InteligenciaHub />} />
+              <Route path="/carteira" element={<CarteiraHub />} />
               <Route path="/acoes/:symbol" element={<StockDetail />} />
               <Route path="/comparar" element={<Compare />} />
-              <Route path="/inteligencia" element={<Intelligence />} />
-              <Route path="/recomendacoes" element={<Recomendacoes />} />
-              <Route path="/projecoes" element={<Projecoes />} />
-              <Route path="/carteira" element={<Portfolio />} />
-              <Route path="/estudos" element={<Studies />} />
-              <Route path="/buscar" element={<Search />} />
-              <Route path="/agenda-dividendos" element={<DividendAgenda />} />
+              <Route path="/planos" element={<Planos />} />
+              <Route path="/termos" element={<Termos />} />
+              <Route path="/privacidade" element={<Privacidade />} />
               <Route path="/sobre" element={<Sobre />} />
+              <Route path="/acoes" element={<Navigate to="/explorar?tab=acoes" replace />} />
+              <Route path="/ativos" element={<Navigate to="/explorar?tab=fiis" replace />} />
+              <Route path="/agenda-dividendos" element={<Navigate to="/explorar?tab=dividendos" replace />} />
+              <Route path="/recomendacoes" element={<Navigate to="/inteligencia?tab=destaques" replace />} />
+              <Route path="/projecoes" element={<Navigate to="/inteligencia?tab=cenarios" replace />} />
+              <Route path="/estudos" element={<Navigate to="/carteira?tab=listas" replace />} />
+              <Route path="/buscar" element={<Navigate to="/explorar" replace />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
@@ -560,14 +360,16 @@ function AppShell({ theme, toggleTheme }) {
             </p>
           </div>
           <div className="footer-col">
-            <div className="footer-heading">Explorar</div>
+            <div className="footer-heading">Navegação</div>
             <div className="footer-links-grid">
-              <Link to="/acoes" className="footer-link">Filtro de Ações</Link>
-              <Link to="/ativos" className="footer-link">FIIs e ETFs</Link>
-              <Link to="/inteligencia" className="footer-link">Ranking Quantitativo</Link>
-              <Link to="/comparar" className="footer-link">Comparador</Link>
-              <Link to="/carteira" className="footer-link">Minha Carteira</Link>
-              <Link to="/sobre" className="footer-link">Metodologia</Link>
+              <Link to="/" className="footer-link">Hoje</Link>
+              <Link to="/explorar" className="footer-link">Explorar</Link>
+              <Link to="/inteligencia" className="footer-link">Inteligência</Link>
+              <Link to="/carteira" className="footer-link">Carteira</Link>
+              <Link to="/planos" className="footer-link">Planos e Conta</Link>
+              <Link to="/sobre" className="footer-link">Metodologia e fontes</Link>
+              <Link to="/termos" className="footer-link">Termos de Uso</Link>
+              <Link to="/privacidade" className="footer-link">Privacidade</Link>
             </div>
           </div>
           <div className="footer-col">
@@ -586,6 +388,7 @@ function AppShell({ theme, toggleTheme }) {
       />
       <ScrollToTopButton />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} auth={auth} />
+      <Onboarding />
       <ToastContainer />
     </div>
   );

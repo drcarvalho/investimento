@@ -14,7 +14,7 @@ import StockLogo from '../components/StockLogo';
 const FILTER_STORAGE_KEY = 'investanalytics_saved_screener_v1';
 const fmt = fmtNum;
 
-function Screener() {
+function Screener({ embedded = false }) {
   const navigate = useNavigate();
   const { isStarred, toggle } = useWatchlist();
   const [stocks, setStocks] = React.useState([]);
@@ -240,7 +240,7 @@ function Screener() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader embedded={embedded}
         eyebrow="B3 · Filtro Fundamentalista"
         title="Filtro de Ações"
         subtitle="Filtre empresas listadas por P/L, P/VP, dividendos, rentabilidade e margem de segurança."

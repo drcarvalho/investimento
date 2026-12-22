@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
 const { normalizeTicker } = require('../utils/validation');
+const billing = require('../services/billing');
 
 function resolveUserId(req) {
   return req.user?.id ? String(req.user.id) : 'default';
@@ -15,7 +16,7 @@ router.get('/', async (req, res) => {
       'SELECT id, name, created_at FROM watchlists WHERE user_id = ? ORDER BY id ASC',
       [userId]
     );
-    if (lists.length === 0 && userId !== 'default') {
+    if (lists.length === 0) {
       const now = new Date().toISOString();
       const created = await db.runAsync(
         'INSERT INTO watchlists (user_id, name, created_at) VALUES (?, ?, ?)',
@@ -52,7 +53,9 @@ router.get('/', async (req, res) => {
   }
 });
 
-const MAX_WATCHLISTS = 25;
+// Limites de listas e de favoritos (lista principal) vêm do plano
+// (Free: 1 lista/10 favoritos; Pro: 20 listas/200 favoritos).
+// Listas secundárias mantêm um teto técnico por lista.
 const MAX_ITEMS_PER_LIST = 100;
 
 // POST /api/watchlists — Create a new custom watchlist
@@ -63,9 +66,9 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Nome da lista deve ter entre 2 e 60 caracteres' });
     }
     const userId = resolveUserId(req);
-    const countRow = await db.getAsync('SELECT COUNT(*) AS total FROM watchlists WHERE user_id = ?', [userId]);
-    if (Number(countRow?.total || 0) >= MAX_WATCHLISTS) {
-      return res.status(400).json({ error: `Limite máximo de ${MAX_WATCHLISTS} listas atingido.` });
+    const check = await billing.checkLimit(userId, 'lists');
+    if (!check.allowed) {
+      return res.status(402).json(billing.planLimitBody(check, 'listas'));
     }
     const now = new Date().toISOString();
     const result = await db.runAsync(
@@ -118,12 +121,32 @@ router.post('/:id/items', async (req, res) => {
     const list = await db.getAsync('SELECT id FROM watchlists WHERE id = ? AND user_id = ?', [id, userId]);
     if (!list) return res.status(404).json({ error: 'Lista não encontrada' });
 
-    const itemCount = await db.getAsync(
-      'SELECT COUNT(*) AS total FROM watchlist_items WHERE watchlist_id = ?',
-      [id]
+    const principal = await db.getAsync(
+      'SELECT id FROM watchlists WHERE user_id = ? ORDER BY id ASC LIMIT 1',
+      [userId]
     );
-    if (Number(itemCount?.total || 0) >= MAX_ITEMS_PER_LIST) {
-      return res.status(400).json({ error: `Limite máximo de ${MAX_ITEMS_PER_LIST} ativos por lista atingido.` });
+    const isPrincipal = principal && Number(principal.id) === id;
+    if (isPrincipal) {
+      // Favoritos = itens da lista principal, limitados pelo plano.
+      // Re-adicionar um ticker já presente é idempotente e não consome limite.
+      const alreadyThere = await db.getAsync(
+        'SELECT symbol FROM watchlist_items WHERE watchlist_id = ? AND symbol = ?',
+        [id, symbol]
+      );
+      if (!alreadyThere) {
+        const check = await billing.checkLimit(userId, 'favorites');
+        if (!check.allowed) {
+          return res.status(402).json(billing.planLimitBody(check, 'favoritos'));
+        }
+      }
+    } else {
+      const itemCount = await db.getAsync(
+        'SELECT COUNT(*) AS total FROM watchlist_items WHERE watchlist_id = ?',
+        [id]
+      );
+      if (Number(itemCount?.total || 0) >= MAX_ITEMS_PER_LIST) {
+        return res.status(400).json({ error: `Limite máximo de ${MAX_ITEMS_PER_LIST} ativos por lista atingido.` });
+      }
     }
 
     await db.runAsync(

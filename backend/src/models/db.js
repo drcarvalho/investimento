@@ -267,6 +267,58 @@ const PG_SCHEMA_STATEMENTS = [
     created_at TEXT NOT NULL
   )`,
   'CREATE INDEX IF NOT EXISTS idx_portfolio_tx_user_date ON portfolio_transactions(user_id, tx_date DESC, id DESC)',
+  `CREATE TABLE IF NOT EXISTS user_alerts (
+    id SERIAL PRIMARY KEY,
+    user_id TEXT NOT NULL DEFAULT 'default',
+    symbol TEXT NOT NULL,
+    type TEXT NOT NULL,
+    threshold DOUBLE PRECISION NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT,
+    last_triggered_at TEXT
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_user_alerts_user ON user_alerts(user_id)',
+  `CREATE TABLE IF NOT EXISTS alert_events (
+    id SERIAL PRIMARY KEY,
+    alert_id INTEGER,
+    user_id TEXT NOT NULL DEFAULT 'default',
+    symbol TEXT NOT NULL,
+    type TEXT NOT NULL,
+    threshold DOUBLE PRECISION,
+    observed_value DOUBLE PRECISION,
+    message TEXT,
+    delivered INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_alert_events_user ON alert_events(user_id, id DESC)',
+  `CREATE TABLE IF NOT EXISTS telegram_links (
+    user_id TEXT PRIMARY KEY,
+    chat_id TEXT,
+    preferences TEXT DEFAULT '{}',
+    linked_at TEXT
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_telegram_links_chat ON telegram_links(chat_id)',
+  `CREATE TABLE IF NOT EXISTS telegram_link_codes (
+    code_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL DEFAULT 'default',
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_telegram_link_codes_user ON telegram_link_codes(user_id)',
+  `CREATE TABLE IF NOT EXISTS user_subscriptions (
+    user_id TEXT PRIMARY KEY,
+    plan TEXT NOT NULL DEFAULT 'free',
+    status TEXT NOT NULL DEFAULT 'active',
+    provider TEXT,
+    updated_at TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_profiles (
+    user_id TEXT PRIMARY KEY,
+    profile TEXT DEFAULT '',
+    goal TEXT DEFAULT '',
+    updated_at TEXT
+  )`,
 ];
 
 function createPostgresDb(rawConnectionString) {
@@ -339,7 +391,7 @@ function createPostgresDb(rawConnectionString) {
       await ensureSchema();
       let pgSql = convertPlaceholders(sql).trim();
       const needsReturningId =
-        /^INSERT\s+INTO\s+(watchlists|investments|bot_recommendations)\b/i.test(pgSql) &&
+        /^INSERT\s+INTO\s+(watchlists|investments|bot_recommendations|user_alerts|alert_events|portfolio_transactions)\b/i.test(pgSql) &&
         !/\bRETURNING\b/i.test(pgSql);
       if (needsReturningId) {
         pgSql = `${pgSql.replace(/;$/, '')} RETURNING id`;
@@ -668,6 +720,58 @@ function createSqliteDb() {
           created_at TEXT NOT NULL
         );`);
         db.run('CREATE INDEX IF NOT EXISTS idx_portfolio_tx_user_date ON portfolio_transactions(user_id, tx_date DESC, id DESC);');
+        db.run(`CREATE TABLE IF NOT EXISTS user_alerts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id TEXT NOT NULL DEFAULT 'default',
+          symbol TEXT NOT NULL,
+          type TEXT NOT NULL,
+          threshold REAL NOT NULL,
+          active INTEGER NOT NULL DEFAULT 1,
+          created_at TEXT,
+          last_triggered_at TEXT
+        );`);
+        db.run('CREATE INDEX IF NOT EXISTS idx_user_alerts_user ON user_alerts(user_id);');
+        db.run(`CREATE TABLE IF NOT EXISTS alert_events (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          alert_id INTEGER,
+          user_id TEXT NOT NULL DEFAULT 'default',
+          symbol TEXT NOT NULL,
+          type TEXT NOT NULL,
+          threshold REAL,
+          observed_value REAL,
+          message TEXT,
+          delivered INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT
+        );`);
+        db.run('CREATE INDEX IF NOT EXISTS idx_alert_events_user ON alert_events(user_id, id DESC);');
+        db.run(`CREATE TABLE IF NOT EXISTS telegram_links (
+          user_id TEXT PRIMARY KEY,
+          chat_id TEXT,
+          preferences TEXT DEFAULT '{}',
+          linked_at TEXT
+        );`);
+        db.run('CREATE INDEX IF NOT EXISTS idx_telegram_links_chat ON telegram_links(chat_id);');
+        db.run(`CREATE TABLE IF NOT EXISTS telegram_link_codes (
+          code_hash TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL DEFAULT 'default',
+          expires_at TEXT NOT NULL,
+          used_at TEXT,
+          created_at TEXT
+        );`);
+        db.run('CREATE INDEX IF NOT EXISTS idx_telegram_link_codes_user ON telegram_link_codes(user_id);');
+        db.run(`CREATE TABLE IF NOT EXISTS user_subscriptions (
+          user_id TEXT PRIMARY KEY,
+          plan TEXT NOT NULL DEFAULT 'free',
+          status TEXT NOT NULL DEFAULT 'active',
+          provider TEXT,
+          updated_at TEXT
+        );`);
+        db.run(`CREATE TABLE IF NOT EXISTS user_profiles (
+          user_id TEXT PRIMARY KEY,
+          profile TEXT DEFAULT '',
+          goal TEXT DEFAULT '',
+          updated_at TEXT
+        );`);
         for (const tbl of ['investments', 'stock_notes', 'watchlists']) {
           db.run(`ALTER TABLE ${tbl} ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default'`, () => {});
         }

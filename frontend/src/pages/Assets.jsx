@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { SearchIcon, StarIcon, RefreshIcon, XIcon } from '../components/Icons';
+import { SearchIcon, StarIcon, RefreshIcon, XIcon, ScaleIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import PageHeader from '../components/ui/PageHeader';
 import { ErrorBanner } from '../components/ui/StateBlocks';
@@ -10,10 +10,10 @@ import { fmtNum, fmtVol } from '../utils/format';
 
 const fmt = fmtNum;
 
-function Assets() {
+function Assets({ embedded = false }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isStarred, toggle } = useWatchlist();
+  const { watchlist, isStarred, toggle } = useWatchlist();
 
   const initialTab = ['fii', 'etf'].includes(searchParams.get('type')) ? searchParams.get('type') : 'fii';
   const [assetType, setAssetType] = React.useState(initialTab);
@@ -39,7 +39,14 @@ function Assets() {
   }, []);
 
   React.useEffect(() => {
-    setSearchParams({ type: assetType }, { replace: true });
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        params.set('type', assetType);
+        return params;
+      },
+      { replace: true }
+    );
     loadAssets(assetType);
   }, [assetType, loadAssets, setSearchParams]);
 
@@ -70,14 +77,25 @@ function Assets() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader embedded={embedded}
         eyebrow="B3 · Fundos Listados"
         title="FIIs e ETFs"
-        subtitle="Cotações em tempo real combinadas com P/VP e Dividend Yield oficiais da CVM."
+        subtitle="Cotações (podem ter atraso) combinadas com P/VP e Dividend Yield oficiais da CVM."
         actions={(
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => loadAssets(assetType)}>
-            <RefreshIcon size={14} /> Atualizar
-          </button>
+          <>
+            {watchlist.length >= 2 && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => navigate(`/comparar?tickers=${watchlist.slice(0, 4).join(',')}`)}
+              >
+                <ScaleIcon size={14} /> Comparar favoritos
+              </button>
+            )}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => loadAssets(assetType)}>
+              <RefreshIcon size={14} /> Atualizar
+            </button>
+          </>
         )}
       />
 

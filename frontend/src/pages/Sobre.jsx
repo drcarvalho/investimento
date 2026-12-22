@@ -106,7 +106,7 @@ function Sobre() {
           Fontes Públicas & Integridade dos Dados
         </h2>
         <p style={{ ...styles.bodyText, margin: 0 }}>
-          Os indicadores macroeconômicos (<strong>Selic, IPCA e PTAX</strong>) vêm diretamente do <strong>Banco Central (SGS)</strong>; os dados patrimoniais e proventos de FIIs vêm do <strong>Informe Mensal Oficial da CVM</strong>; as demonstrações financeiras podem ser atualizadas pelos <strong>Dados Abertos da CVM (DFP/ITR)</strong>; e as cotações da B3 são consultadas em tempo real via <strong>brapi.dev</strong>. Quando um indicador não está disponível na fonte oficial, exibimos <strong>—</strong> sem estimativas artificiais.
+          Os indicadores macroeconômicos (<strong>Selic, IPCA e PTAX</strong>) vêm diretamente do <strong>Banco Central (SGS)</strong>; os dados patrimoniais e proventos de FIIs vêm do <strong>Informe Mensal Oficial da CVM</strong>; as demonstrações financeiras podem ser atualizadas pelos <strong>Dados Abertos da CVM (DFP/ITR)</strong>; e as cotações da B3 são consultadas via <strong>brapi.dev</strong>. Quando um indicador não está disponível na fonte oficial, exibimos <strong>—</strong> sem estimativas artificiais.
         </p>
       </div>
 

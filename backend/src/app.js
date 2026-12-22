@@ -22,6 +22,11 @@ const notesRouter = require('./routes/notes');
 const assetsRouter = require('./routes/assets');
 const watchlistsRouter = require('./routes/watchlists');
 const intelligenceRouter = require('./routes/intelligence');
+const alertsRouter = require('./routes/alerts');
+const botRouter = require('./routes/bot');
+const billingRouter = require('./routes/billing');
+const accountRouter = require('./routes/account');
+const importRouter = require('./routes/importPortfolio');
 const { buildOpenApiSpec } = require('./docs/openapi');
 
 function createApp() {
@@ -51,7 +56,21 @@ function createApp() {
     res.setHeader('Cache-Control', 'no-store');
     return next();
   });
-  app.use(express.json({ limit: '32kb' }));
+  // Importação CSV aceita payload maior (512kb) só nessa rota; o restante
+  // mantém o limite enxuto de 32kb. O parser específico roda antes e o
+  // global ignora corpos já interpretados.
+  app.use('/api/import', express.json({ limit: '512kb' }));
+  app.use(
+    express.json({
+      limit: '32kb',
+      verify: (req, _res, buf) => {
+        // Corpo bruto só para conferir o HMAC do webhook de pagamento.
+        if ((req.originalUrl || '').split('?')[0] === '/api/billing/webhook') {
+          req.rawBody = Buffer.from(buf);
+        }
+      },
+    })
+  );
 
   const readLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 180 });
   const writeLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 40 });
@@ -60,7 +79,22 @@ function createApp() {
   app.use('/api', attachOptionalUser);
   app.use('/api', readLimiter);
   app.use('/api/intelligence/run', engineRunLimiter);
-  for (const writePrefix of ['/api/notes', '/api/watchlists', '/api/investments', '/api/intelligence/run']) {
+  // Webhooks externos (Telegram e provedor de pagamento) ficam fora do
+  // writeAccessGuard/auth de usuário, mas têm validação própria
+  // (secret do Telegram / HMAC do pagamento) e rate limit de escrita.
+  app.post('/api/bot/webhook', writeLimiter, botRouter.webhookHandler);
+  app.post('/api/billing/webhook', writeLimiter, billingRouter.webhookHandler);
+  const personalPrefixes = [
+    '/api/notes',
+    '/api/watchlists',
+    '/api/investments',
+    '/api/alerts',
+    '/api/bot',
+    '/api/billing',
+    '/api/account',
+    '/api/import',
+  ];
+  for (const writePrefix of [...personalPrefixes, '/api/intelligence/run']) {
     app.use(writePrefix, (req, res, next) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         return writeLimiter(req, res, next);
@@ -68,7 +102,7 @@ function createApp() {
       return next();
     });
   }
-  for (const protectedRoute of ['/api/notes', '/api/watchlists', '/api/investments']) {
+  for (const protectedRoute of personalPrefixes) {
     app.use(protectedRoute, requireAuthIfEnabled);
     app.use(protectedRoute, writeAccessGuard);
   }
@@ -81,6 +115,11 @@ function createApp() {
   app.use('/api/notes', notesRouter);
   app.use('/api/watchlists', watchlistsRouter);
   app.use('/api/intelligence', intelligenceRouter);
+  app.use('/api/alerts', alertsRouter);
+  app.use('/api/bot', botRouter);
+  app.use('/api/billing', billingRouter);
+  app.use('/api/account', accountRouter);
+  app.use('/api/import', importRouter);
   app.use('/api', assetsRouter); // /api/macro, /api/assets, /api/assets/:symbol/dividends
 
   app.get('/api/openapi.json', (req, res) => {
@@ -148,7 +187,8 @@ function createApp() {
       return res.status(400).json({ error: 'JSON malformado no corpo da requisição' });
     }
     if (err && err.type === 'entity.too.large') {
-      return res.status(413).json({ error: 'Payload excede o limite permitido (32KB)' });
+      const limitKb = err.limit ? Math.round(err.limit / 1024) : 32;
+      return res.status(413).json({ error: `Payload excede o limite permitido (${limitKb}KB)` });
     }
     console.error('Unhandled backend error:', err?.message || err);
     return res.status(500).json({ error: 'Erro interno no servidor' });

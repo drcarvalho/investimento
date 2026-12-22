@@ -7,7 +7,7 @@ import { ErrorBanner, EmptyState } from '../components/ui/StateBlocks';
 import { formatDateBr, fmtNum } from '../utils/format';
 import { CalendarIcon } from '../components/Icons';
 
-export default function DividendAgenda() {
+export default function DividendAgenda({ embedded = false }) {
   const navigate = useNavigate();
   const [typeFilter, setTypeFilter] = React.useState('all');
   const [events, setEvents] = React.useState([]);
@@ -34,7 +34,7 @@ export default function DividendAgenda() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader embedded={embedded}
         eyebrow="Proventos da B3"
         title="Agenda de Dividendos & JCP"
         subtitle="Pagamentos recentes e programados de ações e fundos imobiliários sincronizados da B3."

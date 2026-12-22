@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheckIcon, TrendingDownIcon, BarChartIcon, CheckCircleIcon, RefreshIcon, ScaleIcon, BuildingIcon } from '../components/Icons';
 import StockLogo from '../components/StockLogo';
 import PageHeader from '../components/ui/PageHeader';
+import DataFreshness from '../components/DataFreshness';
 import { ErrorBanner } from '../components/ui/StateBlocks';
 import { showToast } from '../components/Toast';
 import { apiFetch } from '../api';
@@ -12,7 +13,7 @@ const fmt = fmtNum;
 
 function humanSource(src) {
   if (!src) return 'Base Fundamentalista';
-  if (src === 'brapi-live') return 'B3 ao vivo';
+  if (src === 'brapi-live') return 'B3 (via brapi)';
   if (src.startsWith('CVM')) return src;
   if (src === 'bolsai') return 'Bolsai / CVM';
   if (src === 'static-baseline') return 'Base Fundamentalista';
@@ -26,7 +27,7 @@ function scoreColor(score) {
   return 'var(--negative)';
 }
 
-function Intelligence() {
+function Intelligence({ embedded = false }) {
   const navigate = useNavigate();
   const canRunEngine = !import.meta.env.PROD;
   const [tab, setTab] = React.useState('oportunidades');
@@ -99,7 +100,7 @@ function Intelligence() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader embedded={embedded}
         eyebrow="Modelo Quantitativo · 5 Pilares"
         title="Ranking Quantitativo"
         subtitle="Pontuação transparente por valuation, rentabilidade, dividendos, dívida e crescimento — com alertas de deterioração."
@@ -245,11 +246,7 @@ function Intelligence() {
                     </button>
                   )}
                 </div>
-                {rankData?.updatedAt && (
-                  <span style={{ fontSize: '0.76rem', color: 'var(--text-subtle)' }}>
-                    Atualizado em {new Date(rankData.updatedAt).toLocaleString('pt-BR')}
-                  </span>
-                )}
+                <DataFreshness source="Ranking quantitativo · dados públicos" updatedAt={rankData?.updatedAt} />
               </div>
 
               {rankings.length === 0 ? (

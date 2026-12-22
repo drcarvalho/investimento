@@ -5,15 +5,27 @@ import { test, expect } from '@playwright/test';
 const BASE_URL = process.env.E2E_BASE_URL || 'http://127.0.0.1:4173';
 const CRITICAL_ROUTES = [
   '/',
-  '/acoes',
+  '/explorar?tab=acoes',
+  '/explorar?tab=fiis',
+  '/explorar?tab=dividendos',
   '/acoes/PETR4',
-  '/ativos',
-  '/inteligencia',
-  '/recomendacoes',
-  '/projecoes',
-  '/carteira',
-  '/agenda-dividendos',
+  '/inteligencia?tab=ranking',
+  '/inteligencia?tab=destaques',
+  '/inteligencia?tab=cenarios',
+  '/inteligencia?tab=alertas',
+  '/carteira?tab=resumo',
+  '/carteira?tab=listas',
+  '/carteira?tab=movimentacoes',
+  '/comparar',
+  '/planos',
+  '/termos',
+  '/privacidade',
   '/sobre',
+  // Rotas antigas redirecionam para as novas seções
+  '/acoes',
+  '/recomendacoes',
+  '/estudos',
+  '/buscar',
 ];
 
 for (const route of CRITICAL_ROUTES) {

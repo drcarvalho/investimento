@@ -40,7 +40,7 @@ function TickerTape() {
           label: market.ibovespa.isProxy ? 'IBOV (TOP 50)' : market.ibovespa.name,
           price: null,
           change: market.ibovespa.change,
-          to: '/acoes',
+          to: '/explorar?tab=acoes',
         });
       }
 
@@ -50,7 +50,7 @@ function TickerTape() {
           label: market.ifix.isProxy ? 'IFIX (FIIs)' : market.ifix.name,
           price: null,
           change: market.ifix.change,
-          to: '/ativos?type=fii',
+          to: '/explorar?tab=fiis&type=fii',
         });
       }
 
@@ -90,7 +90,7 @@ function TickerTape() {
   const trackItems = [...items, ...items];
 
   return (
-    <div className="ticker-tape" aria-label="Cotações em tempo real da B3">
+    <div className="ticker-tape" aria-label="Cotações da B3 (podem ter atraso)">
       <button
         type="button"
         className="ticker-control"

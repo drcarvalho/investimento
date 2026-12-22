@@ -17,9 +17,9 @@
     }
   ],
   "shortcuts": [
-    { "name": "Mercado B3", "short_name": "Mercado", "url": "/" },
-    { "name": "Filtro de Ações", "short_name": "Ações", "url": "/acoes" },
-    { "name": "Ranking Quantitativo", "short_name": "Ranking", "url": "/inteligencia" },
-    { "name": "Minha Carteira", "short_name": "Carteira", "url": "/carteira" }
+    { "name": "Hoje na B3", "short_name": "Hoje", "url": "/" },
+    { "name": "Explorar Ações", "short_name": "Explorar", "url": "/explorar?tab=acoes" },
+    { "name": "Inteligência Quantitativa", "short_name": "Inteligência", "url": "/inteligencia" },
+    { "name": "Carteira", "short_name": "Carteira", "url": "/carteira" }
   ]
 }

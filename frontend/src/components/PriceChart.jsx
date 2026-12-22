@@ -175,7 +175,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
               <h3 style={styles.title}>Desempenho de Preço · {symbol}</h3>
               {history?.source && history.source !== 'unavailable' && (
                 <span className="pill pill-neutral" style={{ fontSize: '0.65rem' }}>
-                  {history.source === 'brapi-live' ? 'B3 tempo real' : 'Histórico B3'}
+                  {history.source === 'brapi-live' ? 'B3 (via brapi)' : 'Histórico B3'}
                 </span>
               )}
             </div>

@@ -76,7 +76,7 @@ function MetricPill({ tipKey, value, suffix = '' }) {
   );
 }
 
-function Recomendacoes() {
+function Recomendacoes({ embedded = false }) {
   const navigate = useNavigate();
   const [data, setData] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
@@ -102,13 +102,13 @@ function Recomendacoes() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader embedded={embedded}
         eyebrow="Seleção Quantitativa · Top 10"
         title="Destaques de Estudo"
         subtitle="As 10 empresas mais bem pontuadas pelo modelo fundamentalista, com justificativa dos pilares e cenários para 3M, 6M e 1A."
         actions={(
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/projecoes')}>
-            <TrendingUpIcon size={14} /> Painel de Projeções (3M / 6M / 1A)
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/inteligencia?tab=cenarios')}>
+            <TrendingUpIcon size={14} /> Ver cenários (3M / 6M / 1A)
           </button>
         )}
       />
