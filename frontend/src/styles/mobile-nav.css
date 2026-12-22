@@ -1,0 +1,535 @@
+/* === Investimento Flash — Mobile v6 (frente A: navegação + Hoje/Explorar/Inteligência) ===
+   Importar DEPOIS de editorial.css no main.jsx.
+   Princípios (traduzidos do RotaBoa): máximo de conteúdo visível, navegação em
+   pílula flutuante no polegar, alvos ≥44px (pílula ≥48px), safe-area,
+   reduced-motion, AA nos dois temas, nenhuma ação removida, desktop intacto.
+   Breakpoints: ≤960px = faixa onde a nav desktop já some (theme.css);
+   ≤768px = celular; ≤480px = celular estreito.
+   Contrastes dos pares novos calculados por script (WCAG): ver MELHORIAS.md. */
+
+/* --- Base: valores que antes eram inline (desktop idêntico) --- */
+.portal-summary-value {
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.home-my-assets {
+  margin-bottom: 1.25rem;
+}
+.home-chart-wrap {
+  padding: 0.7rem 1.05rem 0.85rem;
+}
+
+.home-movers-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.mobile-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+/* ============================================================
+   ≤960px — pílula flutuante inferior (4 seções)
+   ============================================================ */
+@media (max-width: 960px) {
+  .navbar {
+    /* notch/standalone: conteúdo abaixo da safe-area superior */
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    max-width: 560px;
+    margin: 0 auto;
+    z-index: 120;
+    padding: 0.3rem;
+    gap: 0.2rem;
+    background: var(--bg-nav);
+    backdrop-filter: blur(16px) saturate(1.35);
+    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.14rem;
+    min-height: 54px;
+    padding: 0.32rem 0.1rem;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .mobile-nav-item:active {
+    background: var(--brand-soft);
+  }
+
+  .mobile-nav-item.active {
+    background: var(--brand);
+    color: var(--brand-ink);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-nav-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Foco visível dentro da pílula, legível também sobre o fundo ativo */
+  .mobile-nav-item:focus-visible {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 2px var(--bg-surface),
+      inset 0 0 0 4px var(--brand-text);
+  }
+
+  /* Nada fica escondido atrás da pílula */
+  .app-main {
+    padding-bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-footer {
+    padding-bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .scroll-top-btn {
+    width: 44px;
+    height: 44px;
+    right: 0.85rem;
+    bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast-stack {
+    bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .floating-bar {
+    bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ============================================================
+   ≤768px — topbar enxuta + conteúdo máximo
+   ============================================================ */
+@media (max-width: 768px) {
+  .navbar-inner {
+    min-height: 56px;
+    padding: 0 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .nav-brand {
+    min-height: 44px;
+    font-size: 1rem;
+    gap: 0.45rem;
+  }
+
+  .nav-brand-badge {
+    width: 30px;
+    height: 30px;
+  }
+
+  .nav-actions {
+    gap: 0.35rem;
+  }
+
+  /* Planos sai da topbar (segue no rodapé e via Conta); busca, comparar,
+     conta/entrar e tema ficam, todos ≥44px */
+  .nav-secondary-action {
+    display: none;
+  }
+
+  .nav-cmd-trigger {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.4rem 0.7rem;
+  }
+
+  .nav-compare-action,
+  .nav-theme-action {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .nav-account-action {
+    min-height: 44px;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Sem empilhar faixas: o ticker duplica o resumo da Hoje e as listas de
+     Explorar — no celular ele sai e o conteúdo sobe */
+  .ticker-tape {
+    display: none;
+  }
+
+  .app-main {
+    padding-top: 0.85rem;
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .app-footer {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Cabeçalho de página compacto (título + frescor do dado, sem parede) */
+  .home-page .ds-page-header,
+  .explorar-page .ds-page-header,
+  .inteligencia-page .ds-page-header {
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.8rem;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .home-page .ds-page-title,
+  .explorar-page .ds-page-title,
+  .inteligencia-page .ds-page-title {
+    font-size: 1.35rem;
+  }
+
+  .home-page .ds-page-subtitle,
+  .explorar-page .ds-page-subtitle,
+  .inteligencia-page .ds-page-subtitle {
+    font-size: 0.84rem;
+    margin-top: 0.2rem;
+  }
+
+  .home-page .data-freshness,
+  .explorar-page .data-freshness,
+  .inteligencia-page .data-freshness {
+    flex-basis: 100%;
+  }
+
+  .home-page .btn,
+  .explorar-page .btn,
+  .inteligencia-page .btn {
+    min-height: 44px;
+  }
+
+  /* ---------- Hoje ---------- */
+  /* Resumo do dia: faixa rolável com snap (Ibov/IFIX/dólar à vista,
+     Selic/IPCA a um deslize) em vez de grade alta de 5 células */
+  .home-page .portal-summary-strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-bottom: 0.9rem;
+  }
+
+  .home-page .portal-summary-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-page .portal-summary-cell {
+    flex: 0 0 152px;
+    scroll-snap-align: start;
+    padding: 0.65rem 0.8rem;
+    border-right: 1px solid var(--border-subtle);
+    border-bottom: none;
+  }
+
+  .home-page .portal-summary-cell:last-child {
+    flex-basis: 168px;
+    border-right: none;
+  }
+
+  .home-page .portal-summary-value {
+    font-size: 1.08rem;
+  }
+
+  .home-my-assets {
+    margin-bottom: 0.9rem;
+  }
+
+  .home-page .home-row {
+    min-height: 56px;
+    padding: 0.5rem 0.8rem;
+    gap: 0.6rem;
+  }
+
+  .home-page .home-star-btn {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .home-page .home-side-link {
+    min-height: 44px;
+    padding: 0 0.25rem;
+  }
+
+  .home-page .ds-bento-hero {
+    gap: 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .home-movers-col {
+    gap: 0.9rem;
+  }
+
+  .home-page .spotlight-topbar {
+    padding: 0.55rem 0.7rem;
+    gap: 0.5rem;
+  }
+
+  .home-page .spotlight-tickers {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+
+  .home-page .spotlight-tickers::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-page .spotlight-ticker-btn {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0.45rem 0.75rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .home-chart-wrap {
+    padding: 0.5rem 0.6rem 0.65rem;
+  }
+
+  /* ---------- Explorar / Inteligência ---------- */
+  /* Abas em pílulas roláveis, sem barra de rolagem feia */
+  .explorar-page .tabs-bar,
+  .inteligencia-page .tabs-bar {
+    gap: 0.25rem;
+    padding: 0.25rem;
+    margin-bottom: 0.9rem;
+    background: var(--bg-surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    overflow-x: auto;
+    scroll-padding: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .explorar-page .tabs-bar::-webkit-scrollbar,
+  .inteligencia-page .tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .explorar-page .tab-btn,
+  .inteligencia-page .tab-btn {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 44px;
+    margin-bottom: 0;
+    padding: 0.5rem 0.95rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+  }
+
+  .explorar-page .tab-btn.active,
+  .inteligencia-page .tab-btn.active {
+    background: var(--brand);
+    color: var(--brand-ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .explorar-page .tab-btn:focus-visible,
+  .inteligencia-page .tab-btn:focus-visible {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 2px var(--bg-surface),
+      inset 0 0 0 4px var(--brand-text);
+  }
+
+  /* Filtros/atalhos em pílulas com alvo de polegar */
+  .explorar-page .chip-btn,
+  .inteligencia-page .chip-btn {
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .explorar-page .mobile-hscroll,
+  .inteligencia-page .mobile-hscroll {
+    gap: 0.45rem;
+    padding-top: 2px;
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .explorar-page .segmented-tab,
+  .inteligencia-page .segmented-tab {
+    min-height: 44px;
+    padding: 0.45rem 0.8rem;
+  }
+
+  .explorar-page .field-input,
+  .inteligencia-page .field-input {
+    min-height: 48px;
+  }
+
+  /* Linhas/cards de ativos: densos, legíveis, números tabulares */
+  .explorar-page .mobile-asset-card,
+  .inteligencia-page .mobile-asset-card {
+    gap: 0.5rem;
+    padding: 0.7rem 0.85rem;
+    min-height: 56px;
+  }
+
+  .explorar-page .mobile-asset-metrics,
+  .inteligencia-page .mobile-asset-metrics {
+    padding: 0.45rem 0.55rem;
+  }
+
+  .explorar-page .mobile-metric-val,
+  .inteligencia-page .mobile-metric-val {
+    font-size: 0.8rem;
+  }
+
+  .explorar-page .star-btn,
+  .inteligencia-page .star-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .explorar-page .ranking-row,
+  .inteligencia-page .ranking-row {
+    min-height: 56px;
+    padding: 0.55rem 0.85rem;
+  }
+
+  .explorar-page .kpi-card,
+  .inteligencia-page .kpi-card {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .explorar-page .disclaimer-banner,
+  .inteligencia-page .disclaimer-banner {
+    padding: 0.7rem 0.85rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* ============================================================
+   ≤480px — marca curta e busca só-ícone
+   ============================================================ */
+@media (max-width: 480px) {
+  .nav-brand-prefix {
+    display: none;
+  }
+
+  .nav-cmd-trigger {
+    min-width: 44px;
+    justify-content: center;
+    padding: 0.4rem;
+  }
+
+  .nav-cmd-trigger .nav-cmd-short-label {
+    display: none;
+  }
+
+  .nav-account-action {
+    max-width: 76px;
+  }
+
+  .app-main {
+    padding-left: 0.7rem;
+    padding-right: 0.7rem;
+  }
+
+  .mobile-bottom-nav {
+    left: 0.55rem;
+    right: 0.55rem;
+  }
+
+  .home-page .portal-summary-cell {
+    flex-basis: 140px;
+  }
+  .home-page .portal-summary-cell:last-child {
+    flex-basis: 156px;
+  }
+
+  /* "hoje" é redundante na tela Hoje; sinal+seta+% ficam */
+  .home-change-suffix {
+    display: none;
+  }
+}
+
+/* Movimento reduzido: sem deslizes nem zoom nos controles novos */
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-item,
+  .explorar-page .tab-btn,
+  .inteligencia-page .tab-btn,
+  .home-page .spotlight-ticker-btn {
+    transition: none;
+  }
+
+  .home-page .portal-summary-strip {
+    scroll-snap-type: none;
+  }
+  .scroll-top-btn:hover {
+    transform: none;
+  }
+}
+
+/* Cores forçadas (Windows HC): estrutura da pílula/abas legível */
+@media (forced-colors: active) {
+  .mobile-bottom-nav,
+  .explorar-page .tabs-bar,
+  .inteligencia-page .tabs-bar {
+    border: 1px solid CanvasText;
+  }
+
+  .mobile-nav-item.active,
+  .explorar-page .tab-btn.active,
+  .inteligencia-page .tab-btn.active {
+    border: 1px solid Highlight;
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

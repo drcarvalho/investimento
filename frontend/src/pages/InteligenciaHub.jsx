@@ -18,7 +18,7 @@ const TABS = [
 export default function InteligenciaHub() {
   const [tab, setTab] = useQueryTab(TABS.map((t) => t.key), 'ranking');
   return (
-    <div>
+    <div className="inteligencia-page">
       <PageHeader
         title="Inteligência"
         subtitle="Ranking, destaques, cenários e alertas. Educacional — não é recomendação."

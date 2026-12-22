@@ -23,19 +23,33 @@ export function useQueryTab(validTabs, defaultTab) {
 }
 
 export default function SectionTabs({ tabs, active, onChange, label }) {
+  const btnRefs = React.useRef({});
+
+  // No mobile as abas rolam na horizontal: garante a ativa visível
+  // (sem rolar a página — só a faixa, via block/inline 'nearest').
+  React.useEffect(() => {
+    btnRefs.current[active]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [active]);
+
+  const move = (dir) => {
+    const idx = tabs.findIndex((t) => t.key === active);
+    const next = tabs[(idx + dir + tabs.length) % tabs.length];
+    onChange(next.key);
+    btnRefs.current[next.key]?.focus();
+  };
+
   return (
     <div
       className="tabs-bar"
       role="tablist"
       aria-label={label}
       onKeyDown={(e) => {
-        const idx = tabs.findIndex((t) => t.key === active);
         if (e.key === 'ArrowRight') {
           e.preventDefault();
-          onChange(tabs[(idx + 1) % tabs.length].key);
+          move(1);
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          onChange(tabs[(idx - 1 + tabs.length) % tabs.length].key);
+          move(-1);
         }
       }}
     >
@@ -43,6 +57,9 @@ export default function SectionTabs({ tabs, active, onChange, label }) {
         <button
           type="button"
           key={t.key}
+          ref={(el) => {
+            btnRefs.current[t.key] = el;
+          }}
           role="tab"
           aria-selected={active === t.key}
           tabIndex={active === t.key ? 0 : -1}

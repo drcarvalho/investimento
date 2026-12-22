@@ -1,0 +1,732 @@
+/* === Investimento Flash — Mobile da ficha do ativo e da Carteira (v6, frente B) ===
+   Importar DEPOIS de editorial.css (o coordenador faz o import no main.jsx).
+   Escopo: StockDetail (.md-stock), CarteiraHub (.md-carteira-hub) e
+   Portfolio (.md-portfolio). Tudo só no breakpoint mobile (<=768px), salvo
+   regras neutras de desktop que escondem os elementos exclusivos do mobile
+   (barra de ações fixa, alça/backdrop do sheet, botão dos expansíveis,
+   mini-resumo flutuante e disclaimer curto da ficha).
+   Sem cores novas: só tokens de tokens.css (contraste AA calculado nos dois
+   temas — pior par novo: pill de alta no claro, 4.69:1).
+   Pressupostos p/ o coordenador (alinhados à frente A / mobile-nav.css;
+   importar este arquivo depois de editorial.css e de mobile-nav.css):
+   - navegação inferior é pílula flutuante: item 54px + padding/borda
+     (~66px) a 0.6rem + safe-area do rodapé; o topo dela fica a ~76px +
+     safe-area — é o --md-nav-offset abaixo. Se a pílula mudar, ajustar aqui.
+   - .app-main com padding-inline de 0.85rem (<=768px) e 0.7rem (<=480px):
+     gráfico full-bleed e faixas sticky compensam com margin-inline negativo.
+   - masthead mobile com 56px + safe-area superior (abas sticky/mini-resumo). */
+
+:root {
+  /* Topo da pílula de navegação (frente A) a partir do rodapé da tela. */
+  --md-nav-offset: calc(76px + env(safe-area-inset-bottom, 0px));
+  /* Barra de ações da ficha: flutuante, 8px acima da pílula de navegação.
+     Altura: botão 52px + padding vertical 0.8rem + bordas. */
+  --md-actionbar-bottom: calc(var(--md-nav-offset) + 8px);
+  --md-actionbar-h: 67px;
+}
+
+/* --- Desktop: elementos exclusivos do mobile fora da tela e da árvore a11y --- */
+.md-action-bar,
+.md-sheet-backdrop,
+.md-sheet-handle,
+.md-expand-btn,
+.md-pf-mini,
+.md-stock-disclaimer {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Foco visível consistente nas três telas desta frente */
+  .md-stock :focus-visible,
+  .md-carteira-hub :focus-visible,
+  .md-portfolio :focus-visible {
+    outline: 2px solid var(--brand-text);
+    outline-offset: 2px;
+  }
+
+  /* ================= FICHA DO ATIVO ================= */
+
+  .md-stock .btn,
+  .md-stock .chip-btn {
+    min-height: 44px;
+  }
+
+  /* Espaço p/ o fim do conteúdo não ficar atrás da barra fixa */
+  .md-stock {
+    padding-bottom: calc(var(--md-actionbar-h) + 0.75rem);
+  }
+
+  /* Topo enxuto: Voltar + compartilhar/imprimir. As 4 ações primárias
+     saem daqui e vivem na barra fixa do polegar (.md-action-bar). */
+  .md-stock-topbar {
+    position: static !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin-bottom: 0.6rem !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .md-stock-topbar .btn,
+  .md-stock-topbar .icon-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .md-stock-topbar .md-top-primary {
+    display: none !important;
+  }
+
+  /* Cabeçalho compacto: identidade, depois preço grande + variação +
+     fonte/horário (DataFreshness) sem empurrar o gráfico p/ baixo. */
+  .md-stock-head {
+    flex-direction: column;
+    align-items: stretch !important;
+    padding: 0.85rem 0.9rem !important;
+    gap: 0.65rem !important;
+    margin-bottom: 0.7rem !important;
+  }
+  .md-stock-id {
+    gap: 0.65rem !important;
+    min-width: 0;
+  }
+  .md-stock-logo > * {
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 0.95rem !important;
+  }
+  .md-stock-symbol {
+    font-size: 1.4rem !important;
+  }
+  .md-stock-name {
+    font-size: 0.86rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 62vw;
+  }
+  .md-stock-sector {
+    font-size: 0.74rem !important;
+  }
+  .md-stock-head .data-freshness {
+    font-size: 0.68rem !important;
+  }
+  .md-stock-priceblock {
+    width: 100%;
+    text-align: left;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 0.6rem;
+  }
+  .md-stock-priceblock .price-row-flex {
+    justify-content: flex-start !important;
+  }
+  .md-stock-bigprice {
+    font-size: 2rem !important;
+    line-height: 1.05;
+  }
+  .md-stock-mktcap {
+    font-size: 0.76rem !important;
+    margin-top: 0.25rem !important;
+  }
+  .md-range52 {
+    min-width: 0 !important;
+    margin-top: 0.5rem !important;
+  }
+
+  /* Abas da ficha: faixa sticky sob o masthead, rolável com snap */
+  .md-stock .tabs-bar {
+    position: sticky;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    z-index: 35;
+    background: var(--bg-nav);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    margin: 0 -0.85rem 0.8rem;
+    padding: 0 0.45rem;
+    scroll-snap-type: x proximity;
+  }
+  .md-stock .tab-btn {
+    min-height: 48px;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.84rem;
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+
+  .md-resumo {
+    gap: 0.85rem !important;
+  }
+
+  /* Gráfico o maior possível sem tocar no PriceChart: full-bleed até as
+     bordas da tela e padding interno mínimo. */
+  .md-chart-wrap {
+    margin-inline: -0.85rem;
+  }
+  .md-chart-wrap > .card {
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0.7rem 0.65rem 0.55rem !important;
+  }
+  .md-chart-wrap .segmented-tab,
+  .md-chart-wrap .chip-btn {
+    min-height: 44px;
+  }
+
+  /* Indicadores-chave em 2 colunas compactas */
+  .md-stock .cards-grid-responsive {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .md-stock .cards-grid-responsive .indicator-card {
+    padding: 0.7rem 0.75rem;
+  }
+
+  /* --- Seções secundárias expansíveis (fundamentos, saúde/preço justo,
+         sobre a empresa, balanços, demonstrativos). No desktop o botão
+         some e o corpo fica sempre visível. --- */
+  .md-expand-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.65rem 0.9rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .md-expand-btn[aria-expanded='true'] {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+  }
+  .md-expand-chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--brand-text);
+    transform: rotate(90deg); /* ChevronRight apontando p/ baixo */
+    transition: transform 0.18s ease;
+  }
+  .md-expand-btn[aria-expanded='true'] .md-expand-chevron {
+    transform: rotate(-90deg);
+  }
+  #panel-indicadores .md-expand {
+    margin-bottom: 0.55rem;
+  }
+  #panel-indicadores .md-expand:last-child {
+    margin-bottom: 0;
+  }
+  .md-expand-body {
+    display: none;
+  }
+  .md-expand.is-open .md-expand-body {
+    display: block;
+    margin-top: 0.55rem;
+  }
+  .md-expand-body > * {
+    margin-bottom: 0 !important;
+  }
+  /* Título interno duplicaria o rótulo do expansível */
+  .md-expand--flat .section-heading,
+  .md-expand--profile .section-title {
+    display: none;
+  }
+  .md-expand-body .segmented-tab {
+    min-height: 44px;
+  }
+
+  /* --- Sheet (alerta / adicionar à carteira): no desktop é o card inline
+         de sempre; no mobile sobe acima da barra de ações, com alça
+         arrastável (Pointer Events + snap no StockDetail.jsx). --- */
+  .md-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0 0 var(--md-nav-offset) 0;
+    z-index: 114;
+    background: rgba(4, 12, 18, 0.45);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    animation: md-fade-in 0.18s ease-out;
+  }
+  .md-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--md-actionbar-bottom);
+    z-index: 115;
+    max-height: min(68dvh, 560px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    border-radius: 18px 18px 0 0;
+    box-shadow: var(--shadow-lg);
+    padding: 0.3rem 0.9rem 1rem;
+    transform: translateY(var(--md-sheet-y, 0px));
+    animation: md-sheet-in 0.22s ease-out;
+  }
+  .md-sheet.is-expanded {
+    max-height: 86dvh;
+  }
+  .md-sheet.is-snapping {
+    transition: transform 0.2s ease;
+  }
+  .md-sheet > .card {
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0.55rem 0 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .md-sheet-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    background: transparent;
+    border: none;
+    cursor: grab;
+    touch-action: none;
+    padding: 0;
+  }
+  .md-sheet-handle:active {
+    cursor: grabbing;
+  }
+  .md-sheet-grip {
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--border-strong);
+  }
+  .md-sheet .btn,
+  .md-sheet input,
+  .md-sheet select,
+  .md-sheet textarea {
+    min-height: 48px;
+  }
+
+  /* --- Barra de ações primárias fixa no polegar, acima da navegação --- */
+  .md-action-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: var(--md-actionbar-bottom);
+    max-width: 560px;
+    margin: 0 auto;
+    z-index: 110;
+    padding: 0.4rem 0.55rem;
+    background: var(--bg-nav);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+  }
+  .md-action-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.14rem;
+    min-height: 52px;
+    padding: 0.35rem 0.15rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.1;
+    cursor: pointer;
+    transition:
+      transform 0.12s ease,
+      background-color 0.12s ease;
+  }
+  .md-action-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .md-action-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .md-action-btn.is-active {
+    color: var(--brand-text);
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+  }
+  .md-action-btn.is-fav {
+    color: var(--gold);
+    background: var(--gold-soft);
+  }
+  .md-action-btn.is-primary {
+    color: var(--brand-ink);
+    background: var(--brand);
+  }
+  .md-action-btn.is-primary:active:not(:disabled) {
+    background: var(--brand-hover);
+  }
+
+  /* Toast e "voltar ao topo" não podem ficar atrás da barra da ficha */
+  body:has(.md-action-bar) .scroll-top-btn {
+    bottom: calc(var(--md-actionbar-bottom) + var(--md-actionbar-h) + 0.75rem);
+  }
+  body:has(.md-action-bar) .toast-stack {
+    bottom: calc(var(--md-actionbar-bottom) + var(--md-actionbar-h) + 0.75rem);
+  }
+
+  .md-stock-disclaimer {
+    display: block;
+    margin: 1rem 0 0;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--text-subtle);
+    text-align: center;
+  }
+
+  /* ================= CARTEIRA ================= */
+
+  .md-carteira-hub .ds-page-header {
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.55rem;
+  }
+  .md-carteira-hub .ds-page-title {
+    font-size: 1.35rem;
+  }
+  .md-carteira-hub .ds-page-subtitle {
+    font-size: 0.82rem;
+    margin-top: 0.15rem;
+  }
+  .md-carteira-hub .tabs-bar {
+    position: sticky;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    z-index: 35;
+    background: var(--bg-nav);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    margin: 0 -0.85rem 0.7rem;
+    padding: 0 0.45rem;
+    scroll-snap-type: x proximity;
+  }
+  .md-carteira-hub .tab-btn {
+    min-height: 48px;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.84rem;
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+
+  /* Ações do topo da carteira alcançáveis: primárias dividem a linha */
+  .md-pf-actions {
+    width: 100%;
+  }
+  .md-pf-actions .btn {
+    flex: 1 1 30%;
+    min-height: 48px;
+  }
+  .md-pf-actions .pf-tools-wrap {
+    flex: 1 1 30%;
+    display: flex;
+  }
+  .md-pf-actions .pf-tools-wrap .btn {
+    width: 100%;
+  }
+  .md-pf-actions .icon-btn {
+    min-width: 48px;
+    min-height: 48px;
+    flex: none;
+  }
+  .md-portfolio .pf-tools-item {
+    min-height: 48px;
+  }
+
+  .md-pf-freshness {
+    margin-bottom: 0.55rem !important;
+  }
+  .md-pf-freshness .data-freshness {
+    font-size: 0.68rem !important;
+  }
+
+  /* Resumo em uma faixa compacta 2x2 (patrimônio, investido, resultado,
+     dividendos/mês estimados — só dado que já existe, rotulado "est.") */
+  .md-pf-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 0.8rem;
+  }
+  .md-pf-kpis .kpi-card {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0.65rem 0.8rem;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+  .md-pf-kpis .kpi-card:nth-child(odd) {
+    border-right: 1px solid var(--border-subtle);
+  }
+  .md-pf-kpis .kpi-card:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .md-pf-kpis .kpi-card-label {
+    font-size: 0.62rem;
+  }
+  .md-pf-kpis .kpi-card-value {
+    font-size: 1.12rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .md-pf-kpis .kpi-card:first-child .kpi-card-value {
+    font-size: 1.28rem;
+  }
+  .md-pf-kpis .kpi-card-sub {
+    font-size: 0.7rem;
+  }
+
+  /* Mini-resumo flutuante: aparece (via IntersectionObserver no
+     Portfolio.jsx) só quando a faixa de KPIs sai da tela. Duplicata
+     visual — aria-hidden no JSX. */
+  .md-pf-mini {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    top: calc(56px + env(safe-area-inset-top, 0px) + 3.4rem);
+    z-index: 90;
+    padding: 0.5rem 0.8rem;
+    background: var(--bg-nav);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+  .md-pf-mini.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .md-pf-mini strong {
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+  .md-pf-mini .md-pf-mini-pct {
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .md-pf-mini .is-pos {
+    color: var(--positive);
+  }
+  .md-pf-mini .is-neg {
+    color: var(--negative);
+  }
+
+  /* Alocação, evolução e calendário de dividendos compactos */
+  .md-pf-alloc {
+    padding: 0.85rem !important;
+    margin-bottom: 0.8rem !important;
+  }
+  .md-portfolio .portfolio-alloc-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.8rem;
+  }
+  .md-portfolio .portfolio-alloc-grid > div:last-child {
+    width: 100%;
+  }
+  .md-pf-wide > .card {
+    padding: 0.85rem !important;
+    margin-bottom: 0.8rem !important;
+  }
+
+  /* Posições: linhas compactas legíveis (cards até 768px, não só 640px) */
+  .md-portfolio .desktop-table-wrap {
+    display: none;
+  }
+  .md-portfolio .mobile-cards-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .md-portfolio .mobile-asset-card {
+    padding: 0.7rem 0.85rem;
+    gap: 0.45rem;
+  }
+  .md-portfolio .mobile-asset-metrics {
+    padding: 0.45rem 0.55rem;
+  }
+  .md-portfolio .mobile-metric-val {
+    font-size: 0.8rem;
+  }
+  .md-portfolio .ticker-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .md-portfolio .mobile-asset-footer .btn,
+  .md-portfolio .chip-btn {
+    min-height: 44px;
+  }
+  .md-portfolio .mobile-asset-card .field-input {
+    min-height: 48px;
+  }
+
+  /* Filtros/busca/ordenação sem poluir: pills roláveis, alvos >=44px */
+  .md-portfolio .pf-table-toolbar {
+    padding: 0.65rem 0.75rem;
+    gap: 0.55rem;
+  }
+  .md-portfolio .pf-filter-pills {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    width: 100%;
+    padding-bottom: 2px;
+  }
+  .md-portfolio .pf-filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .md-portfolio .pf-pill {
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+  .md-portfolio .pf-toolbar-controls {
+    width: 100%;
+  }
+  .md-portfolio .pf-toolbar-controls .field-input {
+    min-height: 44px;
+  }
+
+  /* Formulário de lançamento / histórico */
+  .md-pf-form {
+    padding: 0.9rem !important;
+    margin-bottom: 0.8rem !important;
+  }
+  .md-portfolio .segmented-tab {
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+  }
+  .md-portfolio .pf-autocomplete-item {
+    min-height: 48px;
+  }
+  .md-pf-history .btn {
+    min-height: 44px;
+  }
+  .md-pf-disclaimer {
+    font-size: 0.72rem !important;
+    padding-inline: 0.5rem;
+    line-height: 1.5;
+  }
+}
+
+/* Celular estreito: acompanha o padding-inline de 0.7rem da frente A */
+@media (max-width: 480px) {
+  .md-chart-wrap {
+    margin-inline: -0.7rem;
+  }
+  .md-stock .tabs-bar,
+  .md-carteira-hub .tabs-bar {
+    margin-inline: -0.7rem;
+  }
+  .md-action-bar {
+    left: 0.55rem;
+    right: 0.55rem;
+  }
+}
+
+/* Telas muito estreitas: mini-resumo sem o grupo de dividendos
+   (o valor continua na faixa de KPIs) */
+@media (max-width: 380px) {
+  .md-pf-mini-div {
+    display: none;
+  }
+}
+
+@keyframes md-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(var(--md-sheet-y, 0px));
+    opacity: 1;
+  }
+}
+
+@keyframes md-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Movimento reduzido: sem deslize do sheet, sem snap animado, sem zoom */
+@media (prefers-reduced-motion: reduce) {
+  .md-sheet,
+  .md-sheet-backdrop {
+    animation: none;
+  }
+  .md-sheet.is-snapping,
+  .md-expand-chevron,
+  .md-action-btn,
+  .md-pf-mini {
+    transition: none;
+  }
+  .md-action-btn:active:not(:disabled) {
+    transform: none;
+  }
+  .md-pf-mini {
+    transform: none;
+  }
+}
+
+/* Impressão: nada de barra/sheet/mini; expansíveis abertos no papel */
+@media print {
+  .md-action-bar,
+  .md-sheet-backdrop,
+  .md-sheet-handle,
+  .md-expand-btn,
+  .md-pf-mini,
+  .md-stock-disclaimer {
+    display: none !important;
+  }
+  .md-expand-body {
+    display: block !important;
+  }
+  .md-sheet {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+}

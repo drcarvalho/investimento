@@ -1,4 +1,4 @@
-# Melhorias aplicadas — Investimento Flash (entrega v5)
+# Melhorias aplicadas — Investimento Flash (entrega v6)
 
 Documento da entrega v4: o produto foi enxugado e preparado para uso
 comercial honesto, em quatro fases. Nada foi enviado ao GitHub nesta rodada:
@@ -246,3 +246,98 @@ Onboarding −34%, Alertas e bot −26%, Legal −41%, Sobre/metodologia −40%.
   planos, revisão jurídica/CVM, licença comercial de dados e do código,
   autor dos commits, Postgres/RLS ao vivo, destino do entrypoint
   serverless legado `api/index.js` e revisão visual nos dois temas.
+
+
+## Rodada v6 — Celular no padrão RotaBoa (máximo de conteúdo, polegar manda)
+
+Tradução dos ajustes da tela Mapa do RotaBoa para este app, sem copiar
+literalmente: conteúdo máximo visível, chrome flutuante compacto, ações
+primárias fixas no polegar, recolhido/expandido, safe-area, alvos ≥44px,
+reduced-motion, contraste AA nos dois temas, nenhuma ação removida e
+desktop sem regressão (tudo novo só ≤960px na navegação e ≤768px nas
+telas; CSS novo em `mobile-nav.css` + `mobile-detail.css`, importados
+após `editorial.css`).
+
+### Wireframes (390px)
+
+Navegação + Hoje:
+
+```text
+[ Flash        (Buscar) (★2) (Conta) (☾) ]   topbar 56px
+Hoje · fonte/frescor do dado
+( Ibovespa ▲ +0,84% )( IFIX … )( Dólar … ) →  faixa rolável com snap
+Seus ativos            linhas 56px, estrela 44px
+[ gráfico + seletor de ativos em pílulas → ]
+Altas do dia / Baixas do dia   (sinal+seta+cor)
+        ( Hoje● | Explorar | Inteligência | Carteira )  pílula flutuante
+```
+
+Ficha do ativo:
+
+```text
+[← Voltar]                    [compartilhar] [imprimir]
+[logo] PETR4 · fonte/horário        R$ 38,42
+Nome da empresa                     ▲ +1,24% hoje
+[ Resumo | Indicadores | Dividendos | … ] →  abas sticky com snap
+▁▂▅▇ gráfico full-bleed, o maior possível ▇▅▂▁
+6 indicadores-chave em 2 colunas
+[ Saúde e preço justo            ⌄ ]  expansível 52px
+[ Sobre a empresa                ⌄ ]
+[★ Favoritar][Alerta][Carteira][Comparar]  barra fixa no polegar
+        ( Hoje | Explorar | Inteligência | Carteira )
+```
+
+Carteira: faixa-resumo 2×2 (Patrimônio, Investido, Resultado,
+Dividendos/mês **(est.)** rotulado) + mini-resumo flutuante ao rolar
+(patrimônio · ▲/▼ % · div/mês est.), posições em linhas compactas,
+filtros em pílulas roláveis, importação recolhida em Ferramentas e
+formulário de lançamento atrás de "+ Lançamento" no celular.
+
+### Decisões
+
+- **Pílula de navegação flutuante** com as 4 seções (ícone 20px +
+  rótulo, ativo preenchido, `aria-current`, blur translúcido, itens
+  54px, safe-area); conteúdo, rodapé, toast e scroll-top com respiro
+  para nada ficar atrás dela. Topbar mobile de 56px com busca, comparar
+  favoritos, conta e tema ≥44px; link Planos e ticker tape saem do
+  celular (Planos segue no rodapé; o ticker duplicava o resumo da Hoje).
+  Em ≤480px a marca vira "Flash" e a busca, só-ícone (nome acessível
+  preservado).
+- **Hoje**: resumo do dia em faixa rolável com snap em vez de grade
+  alta; seus ativos primeiro; um gráfico com seletor em pílulas;
+  altas/baixas com sinal+seta+cor (seta também uniformizada nas listas
+  de Explorar/FIIs). Explorar/Inteligência: abas e filtros em pílulas
+  roláveis sem scrollbar, aba ativa rola para dentro da faixa, cards
+  mais densos, inputs 48px.
+- **Ficha do ativo**: preço grande tabular, variação sinal+seta+cor com
+  `aria-label`, fonte/horário no topo, gráfico full-bleed, indicadores
+  recolhidos em expansíveis (`aria-expanded`, 52px; no desktop sempre
+  abertos) e **barra de ações fixa no polegar** (Favoritar com
+  `aria-pressed`, Alerta, Carteira, Comparar primário) acima da pílula
+  de navegação. As mesmas ações somem do topo só no celular — nenhuma
+  removida nem duplicada focável.
+- **Sheet com snap só para ações** (alerta e adicionar à carteira):
+  alça ≥44px com Pointer Events, arrastar fecha/expande com snap,
+  Esc fecha, foco entra e volta ao botão; arraste mexe só numa CSS var
+  (zero re-render, gráfico memoizado). Conteúdo da ficha fica em
+  abas/expansíveis — sheet de conteúdo duplicaria os dois.
+- **Carteira**: resumo em faixa única + mini-resumo flutuante via
+  IntersectionObserver (duplicata visual, `aria-hidden`), posições em
+  linhas compactas até 768px, Editar/Remover e ticker ≥44px.
+- **Contraste AA calculado por script** (compostos translúcidos sobre
+  canvas e pior fundo): pílula ativa 7,38:1 claro / 5,78 escuro,
+  inativa 10,53/13,02, barra de ações ≥5,16, alta/baixa ≥4,69 nos dois
+  temas. Foco visível, `forced-colors`, reduced-motion e print
+  tratados (print sem barra/sheet/mini, expansíveis abertos).
+- Disclaimer/fonte discretos uma vez por contexto; nenhum aviso
+  jurídico removido. Dado ausente continua `—`, nunca inventado.
+
+### Validação v6
+
+- Frontend: lint 0 erros (3 warnings pré-existentes), **11/11 testes**,
+  build de produção ok. Backend: lint limpo, **53/53 testes**. Engine:
+  **18/18 testes**, Ruff e mypy limpos (16 arquivos).
+- Pendente: revisão visual no celular (claro/escuro, safe-area real,
+  sheet com teclado virtual, gráfico full-bleed, mini-resumo ao rolar)
+  e as pendências anteriores (credenciais, preço, jurídico/CVM,
+  licenças, Postgres/RLS ao vivo).

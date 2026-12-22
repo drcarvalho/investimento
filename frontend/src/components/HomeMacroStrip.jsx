@@ -31,9 +31,8 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
         ) : (
           <>
             <div
-              className="num"
+              className="num portal-summary-value"
               style={{
-                ...styles.cellVal,
                 color:
                   ibovChg == null
                     ? 'var(--text-primary)'
@@ -72,9 +71,8 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
         ) : (
           <>
             <div
-              className="num"
+              className="num portal-summary-value"
               style={{
-                ...styles.cellVal,
                 color:
                   ifixChg == null
                     ? 'var(--text-primary)'
@@ -107,7 +105,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
           <div className="skeleton" style={{ height: 24, width: '62%', marginTop: 4 }} />
         ) : (
           <>
-            <div className="num" style={styles.cellVal}>
+            <div className="num portal-summary-value">
               {ptax ? fmtMacroVal(ptax) : '—'}
             </div>
             <div className="mono" style={styles.cellMeta}>
@@ -130,7 +128,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
           <div className="skeleton" style={{ height: 24, width: '58%', marginTop: 4 }} />
         ) : (
           <>
-            <div className="num" style={styles.cellVal}>
+            <div className="num portal-summary-value">
               {selic ? fmtMacroVal(selic) : '—'}
             </div>
             <div className="mono" style={styles.cellMeta}>
@@ -153,7 +151,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
           <div className="skeleton" style={{ height: 24, width: '55%', marginTop: 4 }} />
         ) : (
           <>
-            <div className="num" style={styles.cellVal}>
+            <div className="num portal-summary-value">
               {ipca12 ? fmtMacroVal(ipca12) : '—'}
             </div>
             <div className="mono" style={styles.cellMeta}>
@@ -174,7 +172,6 @@ const styles = {
   cellTop: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem', marginBottom: 2 },
   cellLabel: { fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' },
   sourceTag: { fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-subtle)', padding: '0.08rem 0.36rem', borderRadius: 4, background: 'var(--bg-surface-subtle)', border: '1px solid var(--border-subtle)' },
-  cellVal: { fontSize: '1.22rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1.2 },
   cellMeta: { fontSize: '0.68rem', color: 'var(--text-subtle)', marginTop: 2 },
   miniBreadth: { flex: 1, height: 5, borderRadius: 999, overflow: 'hidden', display: 'flex', background: 'var(--border-subtle)', maxWidth: 80 },
 };

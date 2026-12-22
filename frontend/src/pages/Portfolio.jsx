@@ -139,10 +139,15 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
   const [acOpen, setAcOpen] = React.useState(false);
   const [selectedQuote, setSelectedQuote] = React.useState(null);
   const [hoveredSector, setHoveredSector] = React.useState(null);
+  // Mini-resumo flutuante (mobile): visível só quando a faixa de KPIs sai
+  // da tela. IntersectionObserver + classe, sem listener de scroll.
+  const [miniVisible, setMiniVisible] = React.useState(false);
+  const kpiRef = React.useRef(null);
   React.useEffect(() => {
     if (section === 'movimentacoes') {
-      setTxFormOpen(true);
       setHistoryOpen(true);
+      const isMobile = window.matchMedia('(max-width: 768px)').matches;
+      if (!isMobile) setTxFormOpen(true);
     }
   }, [section]);
   const goMovimentacoes = (open) => {
@@ -433,13 +438,29 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
 
   const profitPositive = (summary.totalProfitLoss ?? 0) >= 0;
 
+  React.useEffect(() => {
+    const el = kpiRef.current;
+    if (!el || section === 'movimentacoes' || loading || positions.length === 0) {
+      setMiniVisible(false);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setMiniVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { rootMargin: '-70px 0px 0px 0px', threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [section, loading, positions.length]);
+
   return (
-    <div>
+    <div className="md-portfolio">
       <PageHeader embedded={embedded}
         title="Carteira"
         subtitle="Posições, resultado e dividendos estimados."
         actions={(
-          <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="md-pf-actions" style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
             <button
               type="button"
               className={`btn ${txFormOpen ? 'btn-secondary' : 'btn-primary'} btn-sm no-print`}
@@ -548,13 +569,13 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
         message={error ? `Não foi possível carregar: ${error}` : null}
         onRetry={() => loadPortfolio(true)}
       />
-      <div style={{ marginBottom: '0.8rem' }}>
+      <div className="md-pf-freshness" style={{ marginBottom: '0.8rem' }}>
         <DataFreshness source="Suas posições · cotações B3" delayLabel="cotações podem ter atraso" updatedAt={data?.updatedAt || null} />
       </div>
 
       {/* Resumo primeiro: patrimônio, resultado e dividendos do mês */}
       {section !== 'movimentacoes' && (
-      <div className="kpi-grid-responsive">
+      <div className="kpi-grid-responsive md-pf-kpis" ref={kpiRef}>
         <div className="kpi-card">
           <span className="kpi-card-label">Patrimônio</span>
           <strong className="kpi-card-value">
@@ -616,6 +637,29 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
 
       )}
 
+      {/* Mini-resumo flutuante (só mobile; duplicata visual da faixa de
+          KPIs quando ela sai da tela — por isso aria-hidden) */}
+      {section !== 'movimentacoes' && !loading && positions.length > 0 && (
+        <div className={`md-pf-mini ${miniVisible ? 'is-visible' : ''}`} aria-hidden="true">
+          <span>
+            Patrimônio{' '}
+            <strong className="num">{displayBrl(summary.totalValue ?? summary.totalCost)}</strong>
+          </span>
+          {summary.totalProfitLossPct != null && (
+            <span className={`md-pf-mini-pct num ${profitPositive ? 'is-pos' : 'is-neg'}`}>
+              {profitPositive ? '▲ ' : '▼ '}
+              {fmtPct(summary.totalProfitLossPct)}
+            </span>
+          )}
+          {summary.estimatedMonthlyDividends != null && (
+            <span className="md-pf-mini-div">
+              Div/mês (est.){' '}
+              <strong className="num">{displayBrl(summary.estimatedMonthlyDividends)}</strong>
+            </span>
+          )}
+        </div>
+      )}
+
       {/* CSV B3 / Spreadsheet Batch Import */}
       {section === 'movimentacoes' && importOpen && (
         <>
@@ -630,7 +674,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
 
       {/* Add Position / Transaction Form (collapsed on desktop when positions exist; 1-click toggle) */}
       {section === 'movimentacoes' && (txFormOpen || (!loading && positions.length === 0)) && (
-      <form onSubmit={handleAdd} className="card" style={styles.formCard}>
+      <form onSubmit={handleAdd} className="card md-pf-form" style={styles.formCard}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
           <div>
             <strong style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>
@@ -784,7 +828,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
 
       {/* Sector & Class Allocation (Donut + Horizontal Bars) */}
       {section === 'resumo' && !loading && bySector.length > 0 && (
-        <div className="card" style={{ padding: '1.25rem 1.35rem', marginBottom: '1.25rem' }}>
+        <div className="card md-pf-alloc" style={{ padding: '1.25rem 1.35rem', marginBottom: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1rem' }}>
             <h2 className="section-title" style={{ fontSize: '0.96rem', margin: 0 }}>
               <span style={{ color: 'var(--text-muted)', display: 'flex' }}><BarChartIcon size={16} /></span>
@@ -836,17 +880,21 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
 
       {/* Historical Portfolio Equity Curve */}
       {section === 'resumo' && !loading && positions.length > 0 && (
-        <PortfolioEvolutionChart refreshKey={data?.updatedAt || positions.length} displayBrl={displayBrl} />
+        <div className="md-pf-wide">
+          <PortfolioEvolutionChart refreshKey={data?.updatedAt || positions.length} displayBrl={displayBrl} />
+        </div>
       )}
 
       {/* Monthly Estimated Dividends Calendar & Selic Benchmark */}
       {section === 'dividendos' && !loading && positions.length > 0 && (
-        <PortfolioDividendCalendar
-          positions={positions}
-          summary={summary}
-          selicRate={selicRate}
-          displayBrl={displayBrl}
-        />
+        <div className="md-pf-wide">
+          <PortfolioDividendCalendar
+            positions={positions}
+            summary={summary}
+            selicRate={selicRate}
+            displayBrl={displayBrl}
+          />
+        </div>
       )}
 
       {section === 'dividendos' && !loading && positions.length === 0 && (
@@ -862,7 +910,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
       )}
 
       {/* Positions Table */}
-      <div className="card" style={{ overflow: 'hidden', display: section === 'resumo' ? undefined : 'none' }}>
+      <div className="card md-pf-positions" style={{ overflow: 'hidden', display: section === 'resumo' ? undefined : 'none' }}>
         {loading ? (
           <div style={{ padding: '1.35rem', display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
             {[1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 44 }} />)}
@@ -1300,7 +1348,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
 
       {/* Transaction History Log (BUY / SELL / DIVIDEND) */}
       {section === 'movimentacoes' && transactions.length > 0 && (
-        <div className="card no-print" style={{ marginTop: '1.15rem', overflow: 'hidden' }}>
+        <div className="card no-print md-pf-history" style={{ marginTop: '1.15rem', overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1.1rem', borderBottom: historyOpen ? '1px solid var(--border-subtle)' : 'none' }}>
             <div>
               <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
@@ -1421,7 +1469,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
         </div>
       )}
 
-      <p style={{ marginTop: '0.9rem', fontSize: '0.75rem', color: 'var(--text-subtle)', textAlign: 'center' }}>
+      <p className="md-pf-disclaimer" style={{ marginTop: '0.9rem', fontSize: '0.75rem', color: 'var(--text-subtle)', textAlign: 'center' }}>
         Dividendos estimados pelo DY de 12 meses — sem garantia de pagamento. Educacional, sem recomendação.
       </p>
     </div>

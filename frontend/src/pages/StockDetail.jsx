@@ -25,6 +25,8 @@ import {
   PrinterIcon,
   WalletIcon,
   InfoIcon,
+  TargetIcon,
+  ChevronRightIcon,
 } from '../components/Icons';
 import { useWatchlist } from '../hooks/useWatchlist';
 import { recordRecentStock } from '../hooks/useRecentStocks';
@@ -34,6 +36,151 @@ import { fmtNum, fmtMoney, fmtVol } from '../utils/format';
 import StockLogo from '../components/StockLogo';
 import AlertForm from '../components/AlertForm';
 import DataFreshness from '../components/DataFreshness';
+
+// Memoizados: abrir expansível/sheet ou arrastar a alça não deve
+// re-renderizar o gráfico (SVG grande) nem os painéis que buscam dados.
+const MemoPriceChart = React.memo(PriceChart);
+const MemoDividendsPanel = React.memo(DividendsPanel);
+const MemoCorporateEventsPanel = React.memo(CorporateEventsPanel);
+const MemoFundamentalsHistoryPanel = React.memo(FundamentalsHistoryPanel);
+
+/**
+ * Seção secundária expansível no mobile (fundamentos, saúde/preço justo,
+ * sobre a empresa, balanços...). No desktop o botão some via CSS e o corpo
+ * fica sempre visível — nenhuma informação é removida, só recolhida no
+ * celular até o toque. Ver .md-expand em styles/mobile-detail.css.
+ */
+function MobileExpand({ title, defaultOpen = false, className = '', children }) {
+  const [open, setOpen] = React.useState(defaultOpen);
+  const bodyId = React.useId();
+  return (
+    <div className={`md-expand ${open ? 'is-open' : ''} ${className}`.trim()}>
+      <button
+        type="button"
+        className="md-expand-btn"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span>{title}</span>
+        <span className="md-expand-chevron" aria-hidden="true">
+          <ChevronRightIcon size={18} />
+        </span>
+      </button>
+      <div id={bodyId} className="md-expand-body">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Painel de ação (alerta / adicionar à carteira).
+ * Desktop: card inline como sempre. Mobile (<=768px, via CSS): bottom
+ * sheet acima da barra de ações, com alça arrastável por Pointer Events —
+ * arrastar p/ baixo fecha (snap), p/ cima expande, soltar no meio volta.
+ * O arraste mexe só numa CSS var via ref: nenhum re-render por movimento.
+ */
+function InlineSheet({ open, onClose, label, children }) {
+  const sheetRef = React.useRef(null);
+  const dragRef = React.useRef(null);
+  const suppressClickRef = React.useRef(false);
+  const [expanded, setExpanded] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open) return undefined;
+    setExpanded(false);
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    // No mobile o sheet é modal: foco entra nele e volta ao botão ao fechar.
+    let prevFocus = null;
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      prevFocus = document.activeElement;
+      const first = sheetRef.current?.querySelector(
+        'input, select, textarea, button:not(.md-sheet-handle)'
+      );
+      first?.focus({ preventScroll: true });
+    }
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (prevFocus && document.contains(prevFocus)) {
+        prevFocus.focus({ preventScroll: true });
+      }
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const setDragY = (y) => {
+    sheetRef.current?.style.setProperty('--md-sheet-y', `${y}px`);
+  };
+  const snapBack = () => {
+    const el = sheetRef.current;
+    if (!el) return;
+    el.classList.add('is-snapping');
+    setDragY(0);
+    window.setTimeout(() => el.classList.remove('is-snapping'), 220);
+  };
+
+  return (
+    <>
+      <div className="md-sheet-backdrop" aria-hidden="true" onClick={onClose} />
+      <div
+        ref={sheetRef}
+        className={`md-sheet ${expanded ? 'is-expanded' : ''}`}
+        role="group"
+        aria-label={label}
+      >
+        <button
+          type="button"
+          className="md-sheet-handle"
+          aria-label={`Fechar ${label}`}
+          onClick={() => {
+            if (suppressClickRef.current) {
+              suppressClickRef.current = false;
+              return;
+            }
+            onClose();
+          }}
+          onPointerDown={(e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            dragRef.current = { startY: e.clientY, dy: 0 };
+            sheetRef.current?.classList.remove('is-snapping');
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const drag = dragRef.current;
+            if (!drag) return;
+            drag.dy = Math.max(-72, Math.min(320, e.clientY - drag.startY));
+            setDragY(drag.dy);
+          }}
+          onPointerUp={() => {
+            const drag = dragRef.current;
+            dragRef.current = null;
+            if (!drag) return;
+            suppressClickRef.current = Math.abs(drag.dy) > 6;
+            if (drag.dy > 90) {
+              setDragY(0);
+              onClose();
+            } else {
+              if (drag.dy < -56) setExpanded(true);
+              snapBack();
+            }
+          }}
+          onPointerCancel={() => {
+            dragRef.current = null;
+            snapBack();
+          }}
+        >
+          <span className="md-sheet-grip" aria-hidden="true" />
+        </button>
+        {children}
+      </div>
+    </>
+  );
+}
 
 function FinancialBars({ fin }) {
   const perfItems = [
@@ -160,6 +307,17 @@ function StockDetail() {
       });
     return () => controller.abort();
   }, [symbol]);
+
+  const toggleAlert = React.useCallback(() => {
+    setAlertOpen((v) => !v);
+    setQuickPortfolioOpen(false);
+  }, []);
+  const toggleQuickPortfolio = React.useCallback(() => {
+    setQuickPortfolioOpen((v) => !v);
+    setAlertOpen(false);
+  }, []);
+  const closeAlert = React.useCallback(() => setAlertOpen(false), []);
+  const closeQuickPortfolio = React.useCallback(() => setQuickPortfolioOpen(false), []);
 
   const handleShare = async () => {
     if (!stock?.symbol) return;
@@ -295,9 +453,11 @@ function StockDetail() {
   ];
 
   return (
-    <div>
-      {/* Top Action Bar + Contextual Breadcrumb */}
-      <div style={styles.topBar}>
+    <div className="md-stock">
+      {/* Top Action Bar + Contextual Breadcrumb. No mobile as 4 ações
+          primárias saem daqui p/ a barra fixa do polegar (fim do arquivo);
+          Voltar, compartilhar e imprimir ficam no topo. */}
+      <div className="md-stock-topbar" style={styles.topBar}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
           <button type="button" onClick={() => navigate(-1)} className="btn btn-ghost" style={{ padding: '0.4rem 0.78rem', fontSize: '0.8rem' }}>
             <ArrowLeftIcon size={14} /> Voltar
@@ -307,7 +467,7 @@ function StockDetail() {
         <div className="stock-actions-bar" style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="btn btn-ghost btn-sm md-top-primary"
             onClick={() => toggle(stock.symbol)}
             aria-pressed={starred}
             style={starred ? { borderColor: 'var(--gold)', color: 'var(--gold)' } : undefined}
@@ -317,16 +477,16 @@ function StockDetail() {
           </button>
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setAlertOpen((v) => !v)}
+            className="btn btn-ghost btn-sm md-top-primary"
+            onClick={toggleAlert}
             aria-expanded={alertOpen}
           >
             Alerta
           </button>
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setQuickPortfolioOpen((v) => !v)}
+            className="btn btn-ghost btn-sm md-top-primary"
+            onClick={toggleQuickPortfolio}
             aria-expanded={quickPortfolioOpen}
           >
             <WalletIcon size={14} /> Carteira
@@ -353,24 +513,28 @@ function StockDetail() {
             type="button"
             onClick={handleSmartCompare}
             disabled={loadingCompare}
-            className="btn btn-primary btn-sm"
+            className="btn btn-primary btn-sm md-top-primary"
           >
             <ScaleIcon size={14} /> {loadingCompare ? 'Buscando...' : 'Comparar'}
           </button>
         </div>
       </div>
 
-      {alertOpen && (
+      <InlineSheet open={alertOpen} onClose={closeAlert} label={`alerta para ${stock.symbol}`}>
         <div className="card" style={{ padding: '1rem 1.2rem', marginBottom: '1rem' }}>
           <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.7rem' }}>
             Alerta para {stock.symbol}
           </div>
-          <AlertForm symbol={stock.symbol} onCreated={() => setAlertOpen(false)} onCancel={() => setAlertOpen(false)} />
+          <AlertForm symbol={stock.symbol} onCreated={closeAlert} onCancel={closeAlert} />
         </div>
-      )}
+      </InlineSheet>
 
       {/* Inline Quick Add to Portfolio Drawer (Zero Context Switching) */}
-      {quickPortfolioOpen && (
+      <InlineSheet
+        open={quickPortfolioOpen}
+        onClose={closeQuickPortfolio}
+        label={`adicionar ${stock.symbol} à carteira`}
+      >
         <form
           onSubmit={handleQuickAddPortfolio}
           className="card"
@@ -435,20 +599,22 @@ function StockDetail() {
             <button type="submit" className="btn btn-emerald" disabled={savingPortfolio}>
               <CheckCircleIcon size={14} /> {savingPortfolio ? 'Salvando...' : 'Registrar'}
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setQuickPortfolioOpen(false)}>
+            <button type="button" className="btn btn-ghost" onClick={closeQuickPortfolio}>
               Cancelar
             </button>
           </div>
         </form>
-      )}
+      </InlineSheet>
 
       {/* Hero Stock Header */}
-      <div className="card" style={styles.headerCard}>
-        <div style={styles.headerLeft}>
-          <StockLogo src={stock.logo} symbol={stock.symbol} size={62} radius={14} />
+      <div className="card md-stock-head" style={styles.headerCard}>
+        <div className="md-stock-id" style={styles.headerLeft}>
+          <span className="md-stock-logo">
+            <StockLogo src={stock.logo} symbol={stock.symbol} size={62} radius={14} />
+          </span>
           <div>
             <div style={styles.tickerRow}>
-              <h1 style={styles.symbolTitle}>{stock.symbol}</h1>
+              <h1 className="md-stock-symbol" style={styles.symbolTitle}>{stock.symbol}</h1>
                             <ViabilityBadge viability={viab} showScore />
               <DataFreshness
                 source={stock.source || 'Base fundamentalista CVM'}
@@ -456,32 +622,36 @@ function StockDetail() {
                 updatedAt={stock.updatedAt || stock.asOf || null}
               />
             </div>
-            <div style={styles.companyName}>{stock.name}</div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+            <div className="md-stock-name" style={styles.companyName} title={stock.name}>{stock.name}</div>
+            <div className="md-stock-sector" style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
               {[stock.sector, stock.subsector, prof.listingSegment].filter(Boolean).join(' · ')}
             </div>
           </div>
         </div>
 
-        <div className="stock-header-right">
+        <div className="stock-header-right md-stock-priceblock">
           <div style={styles.priceLabel}>Cotação</div>
           <div className="price-row-flex" style={styles.priceRow}>
-            <span className="num" style={styles.bigPrice}>
+            <span className="num md-stock-bigprice" style={styles.bigPrice}>
               R$ {stock.price != null ? stock.price.toFixed(2).replace('.', ',') : '—'}
             </span>
             {stock.change != null && (
-              <span className={`pill num ${isPos ? 'pill-pos' : 'pill-neg'}`} style={{ fontSize: '0.88rem', padding: '0.32rem 0.7rem' }}>
+              <span
+                className={`pill num ${isPos ? 'pill-pos' : 'pill-neg'}`}
+                style={{ fontSize: '0.88rem', padding: '0.32rem 0.7rem' }}
+                aria-label={`Variação do dia: ${isPos ? 'alta' : 'baixa'} de ${Math.abs(stock.change).toFixed(2).replace('.', ',')}%`}
+              >
                 {isPos ? '▲ +' : '▼ '}{stock.change.toFixed(2).replace('.', ',')}%
               </span>
             )}
           </div>
           {stock.marketCap && (
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
+            <div className="md-stock-mktcap" style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
               Valor de mercado: <strong className="num" style={{ color: 'var(--text-primary)' }}>{fmtMoney(stock.marketCap)}</strong>
             </div>
           )}
           {pos52 != null && (
-            <div style={{ marginTop: '0.55rem', minWidth: 190 }}>
+            <div className="md-range52" style={{ marginTop: '0.55rem', minWidth: 190 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.67rem', color: 'var(--text-subtle)', marginBottom: 3 }} className="mono">
                 <span>52s: R$ {fmtNum(stock.fiftyTwoWeekLow)}</span>
                 <span>R$ {fmtNum(stock.fiftyTwoWeekHigh)}</span>
@@ -542,9 +712,11 @@ function StockDetail() {
 
       {/* TAB 1: Visão Geral & Gráfico */}
       {activeTab === 'resumo' && (
-        <div id="panel-resumo" role="tabpanel" aria-labelledby="tab-resumo" className="tab-panel-animate" style={{ display: 'flex', flexDirection: 'column', gap: '1.4rem' }}>
-          {/* Interactive Historical Price Chart */}
-          <PriceChart symbol={stock.symbol} />
+        <div id="panel-resumo" role="tabpanel" aria-labelledby="tab-resumo" className="tab-panel-animate md-resumo" style={{ display: 'flex', flexDirection: 'column', gap: '1.4rem' }}>
+          {/* Interactive Historical Price Chart (full-bleed no mobile) */}
+          <div className="md-chart-wrap">
+            <MemoPriceChart symbol={stock.symbol} />
+          </div>
 
           {/* Quick Key Metrics Strip */}
           <div className="cards-grid-responsive">
@@ -591,16 +763,19 @@ function StockDetail() {
             />
           </div>
 
-          {/* Viability + Fair Value */}
-          <StockValuationPanel
-            viab={viab}
-            viabDotColor={viabDotColor}
-            fv={fv}
-            currentPrice={stock.price}
-          />
+          {/* Viability + Fair Value (expansível no mobile) */}
+          <MobileExpand title="Saúde e preço justo">
+            <StockValuationPanel
+              viab={viab}
+              viabDotColor={viabDotColor}
+              fv={fv}
+              currentPrice={stock.price}
+            />
+          </MobileExpand>
 
           {/* Company Profile */}
           {prof.summary && (
+            <MobileExpand title="Sobre a empresa" className="md-expand--profile">
             <section className="card" style={{ padding: '1.4rem' }}>
               <h2 className="section-title" style={{ marginBottom: '0.85rem' }}>
                 <BuildingIcon size={18} /> Sobre {stock.name}
@@ -621,13 +796,16 @@ function StockDetail() {
                 )}
               </div>
             </section>
+            </MobileExpand>
           )}
         </div>
       )}
 
-      {/* TAB 2: Indicadores Completos */}
+      {/* TAB 2: Indicadores Completos (seções expansíveis no mobile;
+          dividendos/simulador/comunicados/tese já são abas recolhidas) */}
       {activeTab === 'indicadores' && (
         <div id="panel-indicadores" role="tabpanel" aria-labelledby="tab-indicadores" className="tab-panel-animate">
+          <MobileExpand title="Valuation" className="md-expand--flat" defaultOpen>
           <section style={styles.section}>
             <div className="section-heading">
               <h2 className="section-title">
@@ -647,7 +825,9 @@ function StockDetail() {
               <IndicatorCard title="VPA" value={v.vpa != null ? `R$ ${fmtNum(v.vpa)}` : '—'} subtitle="Patrimônio/ação" color="var(--info)" tooltip="Patrimônio líquido dividido pelo número de ações." />
             </div>
           </section>
+          </MobileExpand>
 
+          <MobileExpand title="Rentabilidade" className="md-expand--flat">
           <section style={styles.section}>
             <div className="section-heading">
               <h2 className="section-title">
@@ -666,7 +846,9 @@ function StockDetail() {
               )}
             </div>
           </section>
+          </MobileExpand>
 
+          <MobileExpand title="Dívida e negociação" className="md-expand--flat">
           <section style={styles.section}>
             <div className="section-heading">
               <h2 className="section-title">
@@ -688,16 +870,21 @@ function StockDetail() {
               <IndicatorCard title="52 semanas" value={stock.fiftyTwoWeekLow && stock.fiftyTwoWeekHigh ? `R$ ${fmtNum(stock.fiftyTwoWeekLow)} – ${fmtNum(stock.fiftyTwoWeekHigh)}` : '—'} subtitle={pos52 != null ? `${Math.round(pos52)}% da faixa` : 'Mín./máx. do ano'} color="var(--text-muted)" />
             </div>
           </section>
+          </MobileExpand>
 
-          <FundamentalsHistoryPanel symbol={stock.symbol} />
+          <MobileExpand title="Balanços (CVM)">
+            <MemoFundamentalsHistoryPanel symbol={stock.symbol} />
+          </MobileExpand>
 
           {(fin.totalRevenue || fin.ebitda || fin.freeCashflow) && (
+            <MobileExpand title="Demonstrativos (12 meses)" className="md-expand--flat">
             <section style={styles.section}>
               <div className="section-heading">
                 <h2 className="section-title">Demonstrativos (12 meses)</h2>
               </div>
               <FinancialBars fin={fin} />
             </section>
+            </MobileExpand>
           )}
         </div>
       )}
@@ -705,7 +892,7 @@ function StockDetail() {
       {/* TAB 3: Dividendos Reais */}
       {activeTab === 'dividendos' && (
         <div id="panel-dividendos" role="tabpanel" aria-labelledby="tab-dividendos" className="tab-panel-animate">
-          <DividendsPanel symbol={stock.symbol} />
+          <MemoDividendsPanel symbol={stock.symbol} />
         </div>
       )}
 
@@ -723,7 +910,7 @@ function StockDetail() {
       {/* TAB 4B: Comunicados Oficiais CVM */}
       {activeTab === 'eventos' && (
         <div id="panel-eventos" role="tabpanel" aria-labelledby="tab-eventos" className="tab-panel-animate">
-          <CorporateEventsPanel symbol={stock.symbol} />
+          <MemoCorporateEventsPanel symbol={stock.symbol} />
         </div>
       )}
 
@@ -733,6 +920,55 @@ function StockDetail() {
           <StudyNotes symbol={stock.symbol} currentPrice={stock.price} />
         </div>
       )}
+
+      <p className="md-stock-disclaimer">
+        Conteúdo educacional — não é recomendação de investimento. Fonte e
+        horário da cotação no topo da ficha.
+      </p>
+
+      {/* Barra de ações primárias fixa no polegar (só mobile, acima da
+          navegação inferior). No desktop as mesmas ações ficam no topo. */}
+      <nav className="md-action-bar" aria-label="Ações do ativo">
+        <button
+          type="button"
+          className={`md-action-btn ${starred ? 'is-fav' : ''}`}
+          onClick={() => toggle(stock.symbol)}
+          aria-pressed={starred}
+        >
+          <StarIcon size={20} filled={starred} />
+          <span>{starred ? 'Favoritado' : 'Favoritar'}</span>
+        </button>
+        <button
+          type="button"
+          className={`md-action-btn ${alertOpen ? 'is-active' : ''}`}
+          onClick={toggleAlert}
+          aria-expanded={alertOpen}
+          aria-label={alertOpen ? 'Fechar alerta' : 'Criar alerta'}
+        >
+          <TargetIcon size={20} />
+          <span>Alerta</span>
+        </button>
+        <button
+          type="button"
+          className={`md-action-btn ${quickPortfolioOpen ? 'is-active' : ''}`}
+          onClick={toggleQuickPortfolio}
+          aria-expanded={quickPortfolioOpen}
+          aria-label={quickPortfolioOpen ? 'Fechar carteira' : 'Adicionar à carteira'}
+        >
+          <WalletIcon size={20} />
+          <span>Carteira</span>
+        </button>
+        <button
+          type="button"
+          className="md-action-btn is-primary"
+          onClick={handleSmartCompare}
+          disabled={loadingCompare}
+          aria-label="Comparar com pares do setor"
+        >
+          <ScaleIcon size={20} />
+          <span>{loadingCompare ? 'Buscando' : 'Comparar'}</span>
+        </button>
+      </nav>
     </div>
   );
 }

@@ -123,8 +123,7 @@ function Home() {
         key={item.symbol}
         role="button"
         tabIndex={0}
-        className="ranking-row"
-        style={{ padding: '0.6rem 0.95rem' }}
+        className="ranking-row home-row"
         onClick={() => navigate(`/acoes/${item.symbol}`)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -145,6 +144,7 @@ function Home() {
             className="num"
             style={{ fontWeight: 700, fontSize: '0.84rem', color: positive ? 'var(--positive)' : 'var(--negative)' }}
           >
+            <span aria-hidden="true">{positive ? '▲ ' : '▼ '}</span>
             {item.value}
           </div>
           {typeof item.price === 'number' && (
@@ -158,7 +158,7 @@ function Home() {
   };
 
   return (
-    <div>
+    <div className="home-page">
       <PageHeader
         title="Hoje"
         subtitle="O mercado e os seus ativos, sem ruído."
@@ -200,13 +200,13 @@ function Home() {
         orderedMacro={orderedMacro}
       />
 
-      <section className="card" style={{ overflow: 'hidden', marginBottom: '1.25rem' }} aria-label="Seus ativos hoje">
+      <section className="card home-my-assets" style={{ overflow: 'hidden' }} aria-label="Seus ativos hoje">
         <div style={styles.sideHeader}>
           <h2 style={styles.sideTitle}>Seus ativos hoje</h2>
           {mySymbols.length >= 2 && (
             <button
               type="button"
-              style={styles.sideLink}
+              className="home-side-link" style={styles.sideLink}
               onClick={() => navigate(`/comparar?tickers=${mySymbols.slice(0, 4).join(',')}`)}
             >
               <ScaleIcon size={12} /> Comparar
@@ -247,8 +247,7 @@ function Home() {
                 key={sym}
                 role="button"
                 tabIndex={0}
-                className="ranking-row"
-                style={{ padding: '0.62rem 0.95rem' }}
+                className="ranking-row home-row"
                 onClick={() => navigate(`/acoes/${sym}`)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -278,13 +277,15 @@ function Home() {
                       className="num"
                       style={{ fontSize: '0.74rem', fontWeight: 700, color: info.change >= 0 ? 'var(--positive)' : 'var(--negative)' }}
                     >
-                      {fmtPct(info.change, 2, { signed: true })} hoje
+                      <span aria-hidden="true">{info.change >= 0 ? '▲ ' : '▼ '}</span>
+                      {fmtPct(info.change, 2, { signed: true })}
+                      <span className="home-change-suffix"> hoje</span>
                     </div>
                   )}
                 </div>
                 <button
                   type="button"
-                  className="icon-btn"
+                  className="icon-btn home-star-btn"
                   aria-pressed={isStarred(sym)}
                   aria-label={isStarred(sym) ? `Remover ${sym} dos favoritos` : `Favoritar ${sym}`}
                   title={isStarred(sym) ? 'Remover dos favoritos' : 'Favoritar'}
@@ -338,22 +339,22 @@ function Home() {
               )}
             </div>
           )}
-          <div style={{ padding: '0.7rem 1.05rem 0.85rem' }}>
+          <div className="home-chart-wrap">
             <PriceChart symbol={spotlightSymbol} compact embedded defaultRange="3mo" />
           </div>
         </section>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <section className="card" style={{ overflow: 'hidden' }} aria-label="Maiores altas do dia">
+        <div className="home-movers-col">
+          <section className="card home-movers" style={{ overflow: 'hidden' }} aria-label="Maiores altas do dia">
             <div style={styles.sideHeader}>
               <h2 style={styles.sideTitle}>Altas do dia</h2>
-              <button type="button" style={styles.sideLink} onClick={() => navigate('/explorar?tab=acoes')}>
+              <button type="button" className="home-side-link" style={styles.sideLink} onClick={() => navigate('/explorar?tab=acoes')}>
                 Explorar →
               </button>
             </div>
             {renderMoverList(rankings?.maioresAltas, true)}
           </section>
-          <section className="card" style={{ overflow: 'hidden' }} aria-label="Maiores baixas do dia">
+          <section className="card home-movers" style={{ overflow: 'hidden' }} aria-label="Maiores baixas do dia">
             <div style={styles.sideHeader}>
               <h2 style={styles.sideTitle}>Baixas do dia</h2>
             </div>

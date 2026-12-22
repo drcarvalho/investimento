@@ -31,10 +31,10 @@ const Termos = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Term
 const Privacidade = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacidade })));
 
 const PRIMARY_NAV_ITEMS = [
-  { path: '/', label: 'Hoje', icon: <TrendingUpIcon size={16} /> },
-  { path: '/explorar', label: 'Explorar', icon: <FilterIcon size={16} /> },
-  { path: '/inteligencia', label: 'Inteligência', icon: <ShieldCheckIcon size={16} /> },
-  { path: '/carteira', label: 'Carteira', icon: <WalletIcon size={16} /> },
+  { path: '/', label: 'Hoje', icon: <TrendingUpIcon size={20} /> },
+  { path: '/explorar', label: 'Explorar', icon: <FilterIcon size={20} /> },
+  { path: '/inteligencia', label: 'Inteligência', icon: <ShieldCheckIcon size={20} /> },
+  { path: '/carteira', label: 'Carteira', icon: <WalletIcon size={20} /> },
 ];
 
 function getPageTitle(pathname, search = '') {
@@ -122,7 +122,12 @@ function ScrollToTopButton() {
     <button
       type="button"
       className="scroll-top-btn"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={() =>
+        window.scrollTo({
+          top: 0,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        })
+      }
       aria-label="Voltar ao topo"
       title="Voltar ao topo"
     >
@@ -148,12 +153,13 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
       <header className="navbar">
         <div className="navbar-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', minWidth: 0 }}>
-            <Link to="/" className="nav-brand">
+            <Link to="/" className="nav-brand" aria-label="Investimento Flash — Hoje">
               <span className="nav-brand-badge" aria-hidden="true">
                 <TrendingUpIcon size={17} />
               </span>
-              <span>
-                Investimento <span className="nav-brand-accent">Flash</span>
+              <span className="nav-brand-name">
+                <span className="nav-brand-prefix">Investimento </span>
+                <span className="nav-brand-accent">Flash</span>
               </span>
             </Link>
 
@@ -189,7 +195,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
             {watchlist.length >= 2 && (
               <button
                 type="button"
-                className="icon-btn"
+                className="icon-btn nav-compare-action"
                 onClick={() => navigate(`/comparar?tickers=${watchlist.slice(0, 4).join(',')}`)}
                 title={`Comparar seus ${watchlist.length} favoritos`}
                 aria-label={`Comparar seus ${watchlist.length} favoritos`}
@@ -202,7 +208,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
             )}
             <Link
               to="/planos"
-              className="btn btn-ghost"
+              className="btn btn-ghost nav-secondary-action"
               style={{ padding: '0.32rem 0.65rem', fontSize: '0.76rem' }}
             >
               Planos
@@ -210,7 +216,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
             {auth?.multiUserEnabled ? (
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-ghost nav-account-action"
                 style={{ padding: '0.32rem 0.65rem', fontSize: '0.76rem' }}
                 onClick={onOpenAuth}
               >
@@ -219,7 +225,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
             ) : (
               <Link
                 to="/planos"
-                className="btn btn-ghost"
+                className="btn btn-ghost nav-account-action"
                 style={{ padding: '0.32rem 0.65rem', fontSize: '0.76rem' }}
                 aria-label="Conta e seus dados"
               >
@@ -229,7 +235,7 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
 
             <button
               type="button"
-              className="icon-btn"
+              className="icon-btn nav-theme-action"
               onClick={toggleTheme}
               title={theme === 'dark' ? 'Alternar para modo claro' : 'Alternar para modo escuro'}
               aria-label="Alternar tema"
@@ -249,8 +255,10 @@ function Navbar({ theme, toggleTheme, onOpenPalette, auth, onOpenAuth }) {
             className={`mobile-nav-item ${isActive(item) ? 'active' : ''}`}
             aria-current={isActive(item) ? 'page' : undefined}
           >
-            {item.icon}
-            <span>{item.label}</span>
+            <span className="mobile-nav-icon" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className="mobile-nav-label">{item.label}</span>
           </Link>
         ))}
       </nav>

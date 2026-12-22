@@ -15,7 +15,7 @@ const TABS = [
 export default function CarteiraHub() {
   const [tab, setTab] = useQueryTab(TABS.map((t) => t.key), 'resumo');
   return (
-    <div>
+    <div className="md-carteira-hub">
       <PageHeader
         title="Carteira"
         subtitle="Patrimônio, resultado e dividendos."

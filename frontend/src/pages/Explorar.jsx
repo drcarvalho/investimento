@@ -16,7 +16,7 @@ const TABS = [
 export default function Explorar() {
   const [tab, setTab] = useQueryTab(TABS.map((t) => t.key), 'acoes');
   return (
-    <div>
+    <div className="explorar-page">
       <PageHeader
         title="Explorar"
         subtitle="Ações, FIIs, ETFs e dividendos."
