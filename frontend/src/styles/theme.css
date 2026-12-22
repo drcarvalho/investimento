@@ -14,7 +14,11 @@ html, body {
   padding: 0;
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  background: var(--bg-canvas);
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(1100px 480px at 85% -120px, var(--bg-glow), transparent 62%),
+    radial-gradient(900px 420px at -10% -80px, var(--bg-glow-2), transparent 60%);
+  background-repeat: no-repeat;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -92,9 +96,12 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:not([tabindex='-1']):focus-visible,
 [role='button']:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring);
 }
 
 /* Skip Link */
@@ -146,10 +153,10 @@ textarea:focus-visible,
 }
 
 .app-main {
-  max-width: 1320px;
+  max-width: var(--container-max);
   width: 100%;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 3.25rem;
+  padding: clamp(1.1rem, 2.4vw, 1.75rem) clamp(1rem, 2.6vw, 1.5rem) 3.25rem;
   flex: 1;
 }
 
@@ -181,17 +188,17 @@ textarea:focus-visible,
   top: 0;
   z-index: 100;
   background: var(--bg-nav);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
   border-bottom: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-xs);
 }
 
 .navbar-inner {
-  max-width: 1320px;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: 0 1.5rem;
-  min-height: 60px;
+  padding: 0 clamp(1rem, 2.6vw, 1.5rem);
+  min-height: var(--header-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -248,7 +255,8 @@ textarea:focus-visible,
   text-decoration: none;
   font-size: 0.84rem;
   font-weight: 500;
-  padding: 1.05rem 0.72rem;
+  padding: 0.62rem 0.72rem;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   white-space: nowrap;
@@ -257,12 +265,14 @@ textarea:focus-visible,
 
 .nav-link:hover {
   color: var(--text-primary);
+  background: var(--bg-surface-hover);
   border-bottom-color: var(--border-strong);
 }
 
 .nav-link.active {
   color: var(--brand);
   font-weight: 700;
+  background: var(--brand-soft);
   border-bottom-color: var(--brand);
 }
 
@@ -318,10 +328,12 @@ textarea:focus-visible,
   transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-.nav-dropdown-item:hover,
+.nav-dropdown-item:hover {
+  background: var(--bg-surface-hover);
+}
+
 .nav-dropdown-item:focus-visible {
   background: var(--bg-surface-hover);
-  outline: none;
 }
 
 .nav-dropdown-item.active {
@@ -389,7 +401,7 @@ textarea:focus-visible,
   color: var(--text-secondary);
   border-radius: var(--radius-md);
   padding: 0.42rem 0.58rem;
-  min-height: 34px;
+  min-height: var(--control-height-sm);
   cursor: pointer;
   font-size: 0.82rem;
   font-weight: 600;
@@ -514,7 +526,7 @@ textarea:focus-visible,
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-xs);
   transition: border-color var(--transition-fast), box-shadow var(--transition-smooth), transform var(--transition-fast);
 }
 
@@ -549,6 +561,7 @@ textarea:focus-visible,
   font-weight: 600;
   font-size: 0.84rem;
   letter-spacing: -0.01em;
+  min-height: var(--control-height);
   padding: 0.52rem 1.02rem;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
@@ -558,6 +571,7 @@ textarea:focus-visible,
 }
 
 .btn-sm {
+  min-height: var(--control-height-sm);
   padding: 0.34rem 0.72rem;
   font-size: 0.76rem;
   border-radius: var(--radius-sm);
@@ -709,6 +723,7 @@ textarea:focus-visible,
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-pill);
+  min-height: var(--control-height-sm);
   padding: 0.34rem 0.8rem;
   font-size: 0.78rem;
   font-weight: 600;
@@ -851,6 +866,7 @@ textarea:focus-visible,
 /* === Inputs & Autocomplete === */
 .field-input {
   width: 100%;
+  min-height: var(--control-height);
   padding: 0.56rem 0.78rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
@@ -866,9 +882,25 @@ textarea:focus-visible,
   border-color: var(--border-strong);
 }
 
+.field-input::placeholder {
+  color: var(--text-subtle);
+  opacity: 1;
+}
+
 .field-input:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.field-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+  background: var(--bg-surface-subtle);
+}
+
+.field-input[aria-invalid='true'] {
+  border-color: var(--negative);
+  box-shadow: 0 0 0 3px var(--negative-soft);
 }
 
 .search-dropdown {
@@ -910,6 +942,26 @@ textarea:focus-visible,
 .data-table {
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table caption {
+  padding: 0.72rem 0.85rem;
+  text-align: left;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Numeric columns align on the decimal edge across every table */
+.data-table th.num,
+.data-table td.num {
+  text-align: right;
+}
+
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
 }
 
 .data-table th {
@@ -942,7 +994,12 @@ textarea:focus-visible,
   transition: background-color 0.12s ease;
 }
 
-.data-table tbody tr:hover {
+.data-table tbody tr:nth-child(even) {
+  background: var(--table-row-alt);
+}
+
+.data-table tbody tr:hover,
+.data-table tbody tr:focus-within {
   background: var(--bg-surface-hover);
 }
 
@@ -1573,7 +1630,7 @@ textarea:focus-visible,
   background: var(--negative-soft);
   border: 1px solid var(--negative-border);
   border-left: 3px solid var(--negative);
-  color: var(--negative);
+  color: var(--text-primary);
   border-radius: var(--radius-md);
   padding: 1rem 1.25rem;
   display: flex;
@@ -1888,8 +1945,9 @@ textarea:focus-visible,
     gap: 0.18rem;
     color: var(--text-muted);
     text-decoration: none;
-    font-size: 0.63rem;
+    font-size: 0.66rem;
     font-weight: 600;
+    min-height: 52px;
     padding: 0.34rem 0.1rem;
     border-radius: var(--radius-md);
     white-space: nowrap;
@@ -1898,6 +1956,7 @@ textarea:focus-visible,
   .mobile-nav-item.active {
     color: var(--brand);
     background: var(--brand-soft);
+    box-shadow: inset 0 2px 0 var(--brand);
   }
 
   .mobile-nav-action {
@@ -1909,7 +1968,7 @@ textarea:focus-visible,
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  *:not(.ticker-track),
+  *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
@@ -1918,15 +1977,64 @@ textarea:focus-visible,
     transition-duration: 0.01ms !important;
   }
 
+  /* No moving ticker: it becomes a manually scrollable strip */
   .ticker-track {
-    animation-duration: 56s !important;
-    animation-iteration-count: infinite !important;
+    animation: none !important;
+  }
+
+  .ticker-viewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .card-interactive:hover,
   .indicator-card:hover,
   .heatmap-tile:hover {
     transform: none;
+  }
+}
+
+
+/* Higher contrast on request */
+@media (prefers-contrast: more) {
+  :root {
+    --text-muted: #26374d;
+    --text-subtle: #33465e;
+    --border-subtle: #b9c6d8;
+    --border-strong: #8fa3bc;
+  }
+
+  [data-theme='dark'] {
+    --text-muted: #d3e0ee;
+    --text-subtle: #c2d2e4;
+    --border-subtle: rgba(203, 213, 225, 0.38);
+    --border-strong: rgba(203, 213, 225, 0.58);
+  }
+
+  .card,
+  .btn,
+  .field-input,
+  .chip-btn {
+    border-width: 1.5px;
+  }
+}
+
+/* Windows High Contrast / forced colours: keep structure legible */
+@media (forced-colors: active) {
+  .card,
+  .btn,
+  .pill,
+  .chip-btn,
+  .field-input,
+  .mobile-nav-item.active,
+  .nav-link.active {
+    border: 1px solid CanvasText;
+  }
+
+  .live-dot,
+  .closed-dot {
+    forced-color-adjust: none;
   }
 }
 

@@ -31,9 +31,15 @@ export function EmptyState({ icon = null, title, description, action = null }) {
 
 export function LoadingRows({ rows = 5, height = 40 }) {
   return (
-    <div style={{ padding: '1rem 1.15rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }} aria-busy="true">
+    <div
+      style={{ padding: '1rem 1.15rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando conteúdo"
+    >
+      <span className="sr-only">Carregando conteúdo…</span>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="skeleton" style={{ height, width: '100%' }} />
+        <div key={i} className="skeleton" style={{ height, width: '100%' }} aria-hidden="true" />
       ))}
     </div>
   );

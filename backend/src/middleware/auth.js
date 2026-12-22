@@ -25,11 +25,48 @@ function base64UrlSignHmacSha256(input, secret) {
     .replace(/\//g, '_');
 }
 
+function envClaimAllowlist(name) {
+  return String(process.env[name] || '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
+// Claims are validated strictly: `exp` is mandatory (a token without expiry
+// must never authenticate), `nbf`/`iat` must be sane when present, and
+// `iss`/`aud` are enforced whenever AUTH_JWT_ISSUER / AUTH_JWT_AUDIENCE are
+// configured (comma-separated allowlists; `aud` may be a string or an array).
 function validateJwtClaims(payload) {
   if (!payload || typeof payload !== 'object' || !payload.sub) return null;
   const nowSec = Math.floor(Date.now() / 1000);
-  if (typeof payload.exp === 'number' && payload.exp < nowSec) return null;
-  if (typeof payload.nbf === 'number' && payload.nbf > nowSec) return null;
+  const toleranceRaw = Number(process.env.AUTH_JWT_CLOCK_TOLERANCE_SEC);
+  const tolerance =
+    Number.isFinite(toleranceRaw) && toleranceRaw >= 0 && toleranceRaw <= 300 ? toleranceRaw : 30;
+
+  if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) return null;
+  if (payload.exp < nowSec - tolerance) return null;
+  if (payload.nbf !== undefined) {
+    if (typeof payload.nbf !== 'number' || !Number.isFinite(payload.nbf)) return null;
+    if (payload.nbf > nowSec + tolerance) return null;
+  }
+  if (payload.iat !== undefined) {
+    if (typeof payload.iat !== 'number' || !Number.isFinite(payload.iat)) return null;
+    if (payload.iat > nowSec + tolerance) return null;
+  }
+
+  const issuers = envClaimAllowlist('AUTH_JWT_ISSUER');
+  if (issuers.length > 0 && !issuers.includes(String(payload.iss || ''))) return null;
+
+  const audiences = envClaimAllowlist('AUTH_JWT_AUDIENCE');
+  if (audiences.length > 0) {
+    const tokenAudiences = Array.isArray(payload.aud)
+      ? payload.aud.map(String)
+      : payload.aud
+        ? [String(payload.aud)]
+        : [];
+    if (!tokenAudiences.some((aud) => audiences.includes(aud))) return null;
+  }
+
   return {
     id: String(payload.sub),
     email: payload.email || null,
@@ -192,6 +229,7 @@ function requireAuthIfEnabled(req, res, next) {
 }
 
 module.exports = {
+  validateJwtClaims,
   verifySupabaseJwt,
   verifyJwtWithJwk,
   verifyAccessToken,

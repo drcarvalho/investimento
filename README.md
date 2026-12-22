@@ -9,8 +9,14 @@ Plataforma completa e gratuita de inteligência financeira, análise fundamental
 - **Análise por Ativo (`/acoes/:symbol`)**: Gráfico histórico real (`1M / 3M / 6M / 1A`) com volume e tooltip flutuante, indicadores completos com tooltips educativos, barras visuais de demonstrativos financeiros, Preço Justo (Graham & Bazin), Simulador de Dividendos/Juros Compostos (com gráfico ano a ano) e Caderno de Tese em SQLite.
 - **Comparador Avançado (`/comparar`)**: Até **5 ativos simultâneos** (P/L, P/VP, ROE, ROIC, Margem Líquida, DY, Crescimento de Receita/Lucro, Dívida Líquida), botão **"Pares do setor"**, gráfico de **evolução histórica comparada (retorno %)**, gráfico Radar e interpretação objetiva.
 - **Inteligência Quantitativa & Bot Diário (`/inteligencia`)**: Motor próprio em **Python 3** com ranking transparente em 5 pilares, alertas de deterioração de resultados, histórico de sugestões diárias e avaliação de desempenho posterior.
-- **Meus Estudos & Listas (`/estudos`)**: Central de teses salvas + múltiplas listas de acompanhamento persistidas em SQLite.
-- **Command Palette (`Ctrl+K` ou `/`)** e **Modo Claro / Escuro**.
+- **Meus Estudos & Listas (`/estudos`)**: Central de teses salvas + múltiplas listas de acompanhamento persistidas.
+- **Minha Carteira (`/carteira`)**: Posições, preço médio, transações (compra/venda/dividendos), alocação, evolução patrimonial e importação.
+- **Projeções (`/projecoes`)**: Cenários de preço em 3M/6M/1A, simulador de alocação e cenário de estresse (Bear).
+- **Agenda de Dividendos (`/agenda-dividendos`)** e **Destaques Diários (`/recomendacoes`)**: Proventos recentes e seleção quantitativa com histórico avaliado.
+- **Autenticação multiusuário (opcional)**: Login com isolamento de carteira, teses e listas por usuário (Supabase Auth HS256 ou JWKS/Neon Auth).
+- **Command Palette (`Ctrl+K` ou `/`)**, **Modo Claro / Escuro**, PWA e layout responsivo com navegação mobile.
+
+> Conteúdo estritamente informativo: não constitui recomendação de investimento. Dado indisponível é exibido como `—` (nunca inventado).
 
 ---
 
@@ -28,7 +34,7 @@ Plataforma completa e gratuita de inteligência financeira, análise fundamental
 
 ## Como Rodar Localmente
 
-### 1. Instalar dependências (Node 20+ e Python 3.12+)
+### 1. Instalar dependências (Node 26 e Python 3.12+)
 ```bash
 cd backend && npm install
 cd ../frontend && npm install
@@ -41,6 +47,8 @@ cp backend/.env.example backend/.env
 ```
 
 > Em produção, defina uma `ADMIN_API_KEY` forte. O disparo remoto de atualizações quantitativas exige essa chave; sem ela, o endpoint fica restrito ao uso local em desenvolvimento.
+>
+> **Checklist de produção:** se o portal for público, ative a autenticação multiusuário com `REQUIRE_USER_AUTH=true` (e, quando aplicável, `AUTH_JWT_ISSUER`/`AUTH_JWT_AUDIENCE`) ou proteja as escritas com `WRITE_API_KEY`/`READ_ONLY_MODE=true`. Sem isso, carteira, teses e listas do usuário padrão ficam acessíveis a qualquer visitante. Veja `backend/.env.example`.
 
 ### 3. Executar o Motor Quantitativo & Bot Diário (Python)
 ```bash
@@ -83,6 +91,8 @@ cd frontend && npm test && npm run build
 python3 -m unittest discover -s engine/tests -v
 ```
 
+Os mesmos testes (mais o smoke E2E com Playwright) rodam no CI a cada push/pull request.
+
 ---
 
 ## Endpoints da API
@@ -101,4 +111,13 @@ python3 -m unittest discover -s engine/tests -v
 | `GET` | `/api/intelligence/sector-peers/:symbol` | Pares do mesmo setor para comparação |
 | `GET/POST/DELETE` | `/api/watchlists` | Múltiplas listas de acompanhamento (SQLite) |
 | `GET/PUT` | `/api/notes/:symbol` | Caderno de tese, riscos, preço-alvo e checklist (SQLite) |
-| `GET` | `/api/health` / `/api/metrics` | Saúde real do SQLite + latência e taxa de cache |
+| `GET` | `/api/health` / `/api/metrics` | Saúde real do banco + latência e taxa de cache |
+| `GET` | `/api/auth/status` | Estado da autenticação multiusuário e usuário atual |
+| `GET` | `/api/openapi.json` | Especificação OpenAPI 3.1 da API |
+
+## Arquitetura
+
+- **Frontend** (`frontend/`): React 18 + React Router 7 + Vite 7, design system próprio em `frontend/src/styles/` (`tokens.css`, `theme.css`, `editorial.css`), temas claro/escuro e acessibilidade (skip-link, foco visível, `prefers-reduced-motion`).
+- **Backend** (`backend/`): Express 4 em Node 26; SQLite local e PostgreSQL (Supabase/Neon) em produção, com isolamento por `user_id`.
+- **Motor quantitativo** (`engine/`): Python 3.12 (biblioteca padrão) que coleta BCB/CVM/brapi, calcula rankings e roda diariamente via GitHub Actions (`.github/workflows/daily-engine.yml`, seg–sex após o pregão).
+- **Deploy**: Vercel (`vercel.json`) ou Docker Compose (containers non-root). CI em `.github/workflows/ci.yml` roda testes de backend, frontend, engine e E2E (Playwright).

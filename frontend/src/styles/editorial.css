@@ -35,8 +35,8 @@
 }
 
 .ds-page-subtitle {
-  margin: 0.3rem 0 0;
-  font-size: 0.85rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
   color: var(--text-muted);
   line-height: 1.5;
   max-width: 68ch;
@@ -471,7 +471,7 @@
   overflow-y: auto;
   background: var(--bg-surface-elevated);
   border-top: 1px solid var(--border-strong);
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   padding: 1rem 1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
   box-shadow: var(--shadow-lg);
   display: flex;
@@ -576,6 +576,8 @@
   width: 100%;
   max-width: 420px;
   padding: 1.4rem;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
 }
 
 /* Desktop vs Mobile Table Switchers */
@@ -836,11 +838,19 @@
 
 .empty-state {
   padding: 2.6rem 1.5rem;
+  margin: 0.75rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-subtle);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.6rem;
+}
+
+.card.empty-state {
+  margin: 0;
 }
 
 .empty-state-icon {
@@ -1072,15 +1082,19 @@
 }
 
 @media (pointer: coarse) {
+  /* Comfortable touch targets (WCAG 2.2 target size) */
   .btn,
   .icon-btn,
   .nav-cmd-trigger,
   .star-btn,
-  .tab-btn {
-    min-height: 40px;
+  .tab-btn,
+  .chip-btn,
+  .pf-pill,
+  .segmented-tab {
+    min-height: 44px;
   }
 
   .mobile-nav-item {
-    min-height: 48px;
+    min-height: 52px;
   }
 }
