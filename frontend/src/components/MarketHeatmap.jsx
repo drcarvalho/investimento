@@ -1,16 +1,16 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fmtBrl, fmtPct } from '../utils/format';
 
 function tileColors(change) {
   const c = change ?? 0;
-  if (c >= 3) return { bg: 'rgba(16, 185, 129, 0.30)', border: 'rgba(16, 185, 129, 0.55)', accent: '#34D399' };
-  if (c >= 1.2) return { bg: 'rgba(16, 185, 129, 0.21)', border: 'rgba(16, 185, 129, 0.40)', accent: '#34D399' };
-  if (c > 0) return { bg: 'rgba(16, 185, 129, 0.13)', border: 'rgba(16, 185, 129, 0.28)', accent: '#10B981' };
-  if (c === 0) return { bg: 'rgba(148, 163, 184, 0.12)', border: 'rgba(148, 163, 184, 0.24)', accent: '#CBD5E1' };
-  if (c > -1.2) return { bg: 'rgba(240, 82, 82, 0.13)', border: 'rgba(240, 82, 82, 0.28)', accent: '#F05252' };
-  if (c > -3) return { bg: 'rgba(240, 82, 82, 0.22)', border: 'rgba(240, 82, 82, 0.42)', accent: '#FCA5A5' };
-  return { bg: 'rgba(240, 82, 82, 0.32)', border: 'rgba(240, 82, 82, 0.58)', accent: '#FCA5A5' };
+  const mix = (token, pct) => `color-mix(in srgb, var(${token}) ${pct}%, transparent)`;
+  if (c >= 3) return { bg: mix('--positive-bright', 30), border: mix('--positive-bright', 55) };
+  if (c >= 1.2) return { bg: mix('--positive-bright', 21), border: mix('--positive-bright', 40) };
+  if (c > 0) return { bg: mix('--positive-bright', 13), border: mix('--positive-bright', 28) };
+  if (c === 0) return { bg: mix('--text-muted', 12), border: mix('--text-muted', 26) };
+  if (c > -1.2) return { bg: mix('--negative-bright', 13), border: mix('--negative-bright', 28) };
+  if (c > -3) return { bg: mix('--negative-bright', 22), border: mix('--negative-bright', 42) };
+  return { bg: mix('--negative-bright', 32), border: mix('--negative-bright', 58) };
 }
 
 function MarketHeatmap({ items = [] }) {
@@ -24,11 +24,11 @@ function MarketHeatmap({ items = [] }) {
           Top {items.length} companhias da B3 por valor de mercado
         </span>
         <div style={styles.scale} aria-label="Legenda de variação">
-          <span style={{ ...styles.scaleChip, background: 'rgba(240, 82, 82, 0.32)', borderColor: 'rgba(240, 82, 82, 0.5)', color: 'var(--text-primary)' }}>≤ -3%</span>
-          <span style={{ ...styles.scaleChip, background: 'rgba(240, 82, 82, 0.14)', borderColor: 'rgba(240, 82, 82, 0.3)', color: 'var(--text-primary)' }}>-1%</span>
-          <span style={{ ...styles.scaleChip, background: 'rgba(148, 163, 184, 0.14)', borderColor: 'rgba(148, 163, 184, 0.28)', color: 'var(--text-primary)' }}>0%</span>
-          <span style={{ ...styles.scaleChip, background: 'rgba(16, 185, 129, 0.14)', borderColor: 'rgba(16, 185, 129, 0.3)', color: 'var(--text-primary)' }}>+1%</span>
-          <span style={{ ...styles.scaleChip, background: 'rgba(16, 185, 129, 0.30)', borderColor: 'rgba(16, 185, 129, 0.5)', color: 'var(--text-primary)' }}>≥ +3%</span>
+          <span style={{ ...styles.scaleChip, background: 'color-mix(in srgb, var(--negative-bright) 32%, transparent)', borderColor: 'color-mix(in srgb, var(--negative-bright) 50%, transparent)', color: 'var(--text-primary)' }}>≤ -3%</span>
+          <span style={{ ...styles.scaleChip, background: 'color-mix(in srgb, var(--negative-bright) 14%, transparent)', borderColor: 'color-mix(in srgb, var(--negative-bright) 30%, transparent)', color: 'var(--text-primary)' }}>-1%</span>
+          <span style={{ ...styles.scaleChip, background: 'color-mix(in srgb, var(--text-muted) 14%, transparent)', borderColor: 'color-mix(in srgb, var(--text-muted) 28%, transparent)', color: 'var(--text-primary)' }}>0%</span>
+          <span style={{ ...styles.scaleChip, background: 'color-mix(in srgb, var(--positive-bright) 14%, transparent)', borderColor: 'color-mix(in srgb, var(--positive-bright) 30%, transparent)', color: 'var(--text-primary)' }}>+1%</span>
+          <span style={{ ...styles.scaleChip, background: 'color-mix(in srgb, var(--positive-bright) 30%, transparent)', borderColor: 'color-mix(in srgb, var(--positive-bright) 50%, transparent)', color: 'var(--text-primary)' }}>≥ +3%</span>
         </div>
       </div>
 
@@ -62,8 +62,8 @@ function MarketHeatmap({ items = [] }) {
                 <strong className="mono" style={{ fontSize: isBig ? '1rem' : '0.88rem', color: 'var(--text-primary)' }}>
                   {item.symbol}
                 </strong>
-                <span className="num" style={{ fontSize: isBig ? '0.9rem' : '0.78rem', fontWeight: 800, color: ch > 0 ? 'var(--positive)' : ch < 0 ? 'var(--negative)' : 'var(--text-secondary)' }}>
-                  {fmtPct(ch)}
+                <span className="num" style={{ fontSize: isBig ? '0.9rem' : '0.78rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                  {ch > 0 ? '▲ ' : ch < 0 ? '▼ ' : ''}{fmtPct(ch)}
                 </span>
               </div>
               <div style={styles.tileFooter}>

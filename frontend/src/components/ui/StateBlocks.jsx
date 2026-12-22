@@ -1,4 +1,3 @@
-import React from 'react';
 
 export function ErrorBanner({ message, onRetry, retryLabel = 'Tentar novamente' }) {
   if (!message) return null;

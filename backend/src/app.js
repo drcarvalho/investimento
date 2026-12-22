@@ -140,7 +140,7 @@ function createApp() {
     res.status(404).json({ error: 'Rota não encontrada' });
   });
 
-  app.use((err, req, res, next) => {
+  app.use((err, req, res, _next) => {
     if (err && err.message === 'Origin not allowed by CORS') {
       return res.status(403).json({ error: 'Origem não permitida' });
     }

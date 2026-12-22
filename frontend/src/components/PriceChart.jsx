@@ -320,7 +320,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
                   style={{
                     marginTop: '0.3rem',
                     paddingTop: '0.25rem',
-                    borderTop: '1px solid rgba(148, 163, 184, 0.2)',
+                    borderTop: '1px solid var(--border-subtle)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     gap: '0.5rem',

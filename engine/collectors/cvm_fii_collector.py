@@ -14,7 +14,7 @@ import io
 import sqlite3
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def _to_float(raw: str | None) -> float | None:
@@ -108,7 +108,7 @@ def sync_cvm_fiis(conn: sqlite3.Connection, year: int | None = None) -> int:
     price_rows = conn.execute("SELECT symbol, price FROM assets WHERE asset_type = 'fii'").fetchall()
     price_map = {r["symbol"].upper(): r["price"] for r in price_rows if r["price"]}
 
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     updated = 0
 
     for cnpj, info in cnpj_info.items():

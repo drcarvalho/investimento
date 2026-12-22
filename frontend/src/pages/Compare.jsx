@@ -42,11 +42,6 @@ const METRICS = [
   { group: 'Saúde', label: 'Score Fundamentalista', get: (s) => s.viability?.score, format: (v) => (v != null ? `${v}/100` : '—'), best: 'max' },
 ];
 
-function formatDateBr(iso) {
-  if (!iso) return '';
-  const [y, m, d] = iso.slice(0, 10).split('-');
-  return `${d}/${m}/${y}`;
-}
 
 function MultiHistoryChart({ tickers }) {
   const [range, setRange] = React.useState('3mo');
@@ -138,7 +133,7 @@ function MultiHistoryChart({ tickers }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: 'var(--brand)', display: 'flex' }}><TrendingUpIcon size={17} /></span>
+            <span style={{ color: 'var(--brand-text)', display: 'flex' }}><TrendingUpIcon size={17} /></span>
             Evolução Histórica Comparada (Retorno % Acumulado)
           </h3>
           <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>

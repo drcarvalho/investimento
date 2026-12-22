@@ -174,7 +174,7 @@ function WatchlistsManager({ navigate }) {
                           <button
                             type="button"
                             onClick={() => removeSymbol(list.id, sym)}
-                            style={{ border: 'none', background: 'var(--negative)', color: '#fff', borderRadius: 3, fontSize: '0.62rem', fontWeight: 700, padding: '0.05rem 0.3rem', cursor: 'pointer' }}
+                            style={{ border: 'none', background: 'var(--negative)', color: 'var(--negative-ink)', borderRadius: 3, fontSize: '0.62rem', fontWeight: 700, padding: '0.05rem 0.3rem', cursor: 'pointer' }}
                             aria-label={`Confirmar remoção de ${sym}`}
                           >
                             ✓
@@ -309,7 +309,7 @@ function Studies() {
         </div>
         <div className="kpi-card">
           <span className="kpi-card-label">Progresso Médio Checklist</span>
-          <strong className="kpi-card-value" style={{ color: 'var(--brand)' }}>{avgProgress}%</strong>
+          <strong className="kpi-card-value" style={{ color: 'var(--brand-text)' }}>{avgProgress}%</strong>
         </div>
       </div>
 
@@ -399,7 +399,7 @@ function Studies() {
                   </div>
                   <div>
                     <div style={styles.microLabel}>Seu Preço-Alvo</div>
-                    <strong className="num" style={{ fontSize: '0.96rem', color: 'var(--brand)' }}>{fmtBrl(n.target_price)}</strong>
+                    <strong className="num" style={{ fontSize: '0.96rem', color: 'var(--brand-text)' }}>{fmtBrl(n.target_price)}</strong>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={styles.microLabel}>Margem</div>
@@ -435,7 +435,7 @@ function Studies() {
                   <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>
                     {n.updated_at ? `Salvo em ${new Date(n.updated_at).toLocaleDateString('pt-BR')}` : ''}
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: '0.8rem', fontWeight: 700, color: 'var(--brand)' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: '0.8rem', fontWeight: 700, color: 'var(--brand-text)' }}>
                     Editar tese <ChevronRightIcon size={14} />
                   </span>
                 </div>

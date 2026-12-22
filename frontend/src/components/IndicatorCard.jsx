@@ -1,7 +1,7 @@
 import React from 'react';
 import { InfoIcon } from './Icons';
 
-function IndicatorCard({ title, value, subtitle, highlight, tooltip }) {
+function IndicatorCard({ title, value, subtitle, highlight, tooltip, color }) {
   const [open, setOpen] = React.useState(false);
   const wrapRef = React.useRef(null);
 
@@ -22,7 +22,7 @@ function IndicatorCard({ title, value, subtitle, highlight, tooltip }) {
       : 'var(--text-primary)';
 
   return (
-    <div className="indicator-card">
+    <div className="indicator-card" style={color ? { borderTop: `3px solid ${color}` } : undefined}>
       <div style={styles.topRow}>
         <span style={styles.title}>{title}</span>
         {tooltip && (

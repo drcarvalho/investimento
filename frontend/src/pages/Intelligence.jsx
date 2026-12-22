@@ -303,7 +303,7 @@ function Intelligence() {
                       {/* 5 Transparent Pillar Bars */}
                       <div style={styles.pillarsGrid}>
                         {[
-                          { label: 'Valuation', val: item.breakdown.valuation, max: 25, color: 'var(--brand)' },
+                          { label: 'Valuation', val: item.breakdown.valuation, max: 25, color: 'var(--brand-text)' },
                           { label: 'Rentabilidade', val: item.breakdown.profitability, max: 25, color: 'var(--positive-bright)' },
                           { label: 'Dividendos', val: item.breakdown.dividend, max: 20, color: 'var(--positive)' },
                           { label: 'Saúde / Dívida', val: item.breakdown.debt, max: 15, color: 'var(--warning)' },
@@ -502,7 +502,7 @@ function Intelligence() {
                 </div>
                 <div className="card" style={styles.statCard}>
                   <span style={styles.statLabel}>Taxa Positiva</span>
-                  <strong className="num" style={{ ...styles.statVal, color: 'var(--brand)' }}>
+                  <strong className="num" style={{ ...styles.statVal, color: 'var(--brand-text)' }}>
                     {perf.hitRatePct != null ? `${fmt(perf.hitRatePct, 1, '%')}` : '—'}
                   </strong>
                 </div>

@@ -6,7 +6,6 @@ import {
   EyeIcon,
   EyeOffIcon,
   RefreshIcon,
-  ScaleIcon,
   WalletIcon,
   XIcon,
 } from '../components/Icons';
@@ -729,7 +728,7 @@ function Portfolio() {
                 <button
                   type="button"
                   onClick={() => setAvgPrice(selectedQuote.price.toFixed(2))}
-                  style={{ border: 'none', background: 'transparent', color: 'var(--brand)', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                  style={{ border: 'none', background: 'transparent', color: 'var(--brand-text)', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
                   title="Usar cotação atual de mercado"
                 >
                   Atual: {fmtBrl(selectedQuote.price)}

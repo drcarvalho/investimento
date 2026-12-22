@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BuildingIcon,
@@ -109,7 +108,7 @@ function Rankings({ data }) {
     <section aria-label="Destaques e rankings do pregão">
       <div className="section-heading" style={{ marginTop: '1.5rem' }}>
         <h2 className="section-title">
-          <span style={{ color: 'var(--brand)', display: 'flex' }}><BarChartIcon size={17} /></span>
+          <span style={{ color: 'var(--brand-text)', display: 'flex' }}><BarChartIcon size={17} /></span>
           Panorama de Destaques B3
         </h2>
         <span style={{ fontSize: '0.74rem', color: 'var(--text-subtle)' }}>
@@ -150,7 +149,7 @@ function Rankings({ data }) {
 
 const styles = {
   headerIcon: {
-    color: 'var(--brand)',
+    color: 'var(--brand-text)',
     display: 'inline-flex',
     alignItems: 'center',
   },

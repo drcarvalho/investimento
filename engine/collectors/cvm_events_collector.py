@@ -11,7 +11,7 @@ import io
 import sqlite3
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from engine.collectors.cvm_collector import CNPJ_TO_TICKER, _clean_cnpj
 
@@ -70,7 +70,7 @@ def _parse_and_persist_ipe(conn: sqlite3.Connection, raw_zip: bytes, target_year
                     }
                 )
 
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     inserted = 0
     for ticker, events in by_ticker.items():
         events.sort(key=lambda e: str(e["event_date"]), reverse=True)

@@ -9,6 +9,7 @@ function normalizeTicker(raw) {
 function sanitizeSearchQuery(raw) {
   if (typeof raw !== 'string') return '';
   // Remove control characters and cap length
+  // eslint-disable-next-line no-control-regex -- remoção intencional de caracteres de controle
   return raw.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 50);
 }
 

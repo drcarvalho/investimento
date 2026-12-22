@@ -605,7 +605,7 @@ function App() {
   React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a1120' : '#f3f6fb');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#07151D' : '#EDF2F4');
     try {
       localStorage.setItem('investanalytics_theme', theme);
     } catch {}

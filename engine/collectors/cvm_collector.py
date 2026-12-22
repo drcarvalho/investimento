@@ -12,7 +12,7 @@ import io
 import sqlite3
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 # Official CNPJ (digits only) -> Main B3 ticker mapping (42 major B3 companies)
 CNPJ_TO_TICKER: dict[str, str] = {
@@ -215,7 +215,7 @@ def _parse_and_persist_cvm(conn: sqlite3.Connection, raw_zip: bytes, doc_type: s
                     equity_latest_key[ticker] = cur_key
                     equity_data[ticker] = val
 
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     updated = 0
     for ticker, by_ordem in dre_data.items():
         curr = by_ordem.get("ÚLTIMO", {})

@@ -1,4 +1,3 @@
-import React from 'react';
 import { CalculatorIcon, ShieldCheckIcon, BarChartIcon } from '../components/Icons';
 import PageHeader from '../components/ui/PageHeader';
 
@@ -47,7 +46,7 @@ function Sobre() {
       <div style={styles.twoCol}>
         <div className="card" style={{ padding: '1.35rem' }}>
           <h2 className="section-title" style={{ fontSize: '1rem', marginBottom: '0.65rem' }}>
-            <span style={{ color: 'var(--brand)', display: 'flex' }}><CalculatorIcon size={18} /></span>
+            <span style={{ color: 'var(--brand-text)', display: 'flex' }}><CalculatorIcon size={18} /></span>
             Fórmulas de Preço Justo
           </h2>
           <div style={styles.formulaBlock}>
@@ -114,7 +113,7 @@ function Sobre() {
       <section style={{ marginTop: '1.5rem' }}>
         <div className="section-heading">
           <h2 className="section-title">
-            <span style={{ color: 'var(--brand)', display: 'flex' }}><BarChartIcon size={18} /></span>
+            <span style={{ color: 'var(--brand-text)', display: 'flex' }}><BarChartIcon size={18} /></span>
             Glossário de Indicadores Fundamentalistas
           </h2>
         </div>
@@ -124,7 +123,7 @@ function Sobre() {
               <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
                 {item.term}
               </div>
-              <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--brand)', marginBottom: '0.5rem' }}>
+              <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--brand-text)', marginBottom: '0.5rem' }}>
                 {item.formula}
               </div>
               <p style={{ ...styles.bodyText, margin: 0 }}>{item.desc}</p>
@@ -161,7 +160,7 @@ const styles = {
   },
   formulaCode: {
     fontSize: '0.82rem',
-    color: 'var(--brand)',
+    color: 'var(--brand-text)',
     margin: '0.3rem 0 0.4rem',
     fontWeight: 700,
   },

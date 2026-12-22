@@ -321,7 +321,6 @@ router.get('/fii-rankings', async (req, res) => {
 
     const selic = selicRow && Number.isFinite(Number(selicRow.value)) ? Number(selicRow.value) : null;
     const fundMap = new Map(dbFunds.map((f) => [String(f.symbol).toUpperCase(), f]));
-    const dbAssetMap = new Map(dbFiis.map((a) => [String(a.symbol).toUpperCase(), a]));
 
     const combinedMap = new Map();
     for (const a of dbFiis) {

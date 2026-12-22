@@ -1,4 +1,3 @@
-import React from 'react';
 import ViabilityBadge from './ViabilityBadge';
 import { ShieldCheckIcon, CheckCircleIcon, CalculatorIcon } from './Icons';
 import { fmtNum } from '../utils/format';
@@ -139,7 +138,7 @@ export default function StockValuationPanel({ viab, viabDotColor, fv, currentPri
       <div className="card" style={{ padding: '1.35rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
           <h2 className="section-title" style={{ fontSize: '0.98rem' }}>
-            <span style={{ color: 'var(--brand)', display: 'flex' }}><CalculatorIcon size={18} /></span>
+            <span style={{ color: 'var(--brand-text)', display: 'flex' }}><CalculatorIcon size={18} /></span>
             Preço Justo (Graham &amp; Bazin)
           </h2>
         </div>

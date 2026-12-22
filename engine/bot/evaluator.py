@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 
 def _pro_rata_selic_pct(run_date_str: str | None, annual_selic: float | None) -> float | None:
@@ -17,12 +17,12 @@ def _pro_rata_selic_pct(run_date_str: str | None, annual_selic: float | None) ->
     if days == 0:
         return 0.0
     factor = (1.0 + annual_selic / 100.0) ** (days / 365.0) - 1.0
-    return round(factor * 100.0, 2)
+    return float(round(factor * 100.0, 2))
 
 
 def evaluate_recommendations(conn: sqlite3.Connection) -> dict[str, float | int | None]:
     """Update return_pct and current_price for all historical recommendations, plus Selic benchmark alpha."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     selic_row = conn.execute("SELECT value FROM macro_indicators WHERE key = 'selic'").fetchone()
     annual_selic = float(selic_row["value"]) if selic_row else None
 

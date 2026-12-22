@@ -658,7 +658,7 @@ function Home() {
           <div className="card" style={{ overflow: 'hidden' }}>
             <div style={styles.sideHeader}>
               <h2 style={{ ...styles.sideTitle, display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-                <span style={{ color: 'var(--brand)', display: 'flex' }}><ShieldCheckIcon size={15} /></span>
+                <span style={{ color: 'var(--brand-text)', display: 'flex' }}><ShieldCheckIcon size={15} /></span>
                 Radar Quantitativo
               </h2>
               <button
@@ -790,7 +790,7 @@ const styles = {
     appearance: 'none',
     border: 'none',
     background: 'transparent',
-    color: 'var(--brand)',
+    color: 'var(--brand-text)',
     fontSize: '0.74rem',
     fontWeight: 600,
     cursor: 'pointer',

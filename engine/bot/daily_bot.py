@@ -7,11 +7,10 @@ import json
 import os
 import sqlite3
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 from engine.bot.target_alerts import check_target_price_alerts, format_target_alerts_html
-
 
 DISCLAIMER = (
     "Aviso: Relatorio estritamente informativo baseado em dados publicos e criterios "
@@ -102,7 +101,7 @@ def send_telegram_message(text: str) -> bool:
     )
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
-            return 200 <= resp.status < 300
+            return bool(200 <= resp.status < 300)
     except Exception as exc:
         print(f"[Telegram] Falha ao enviar mensagem ({type(exc).__name__}).")
         return False
@@ -158,7 +157,7 @@ def run_daily_bot(
 
     # Avoid duplicating entries for the same run_date + symbol
     conn.execute("DELETE FROM bot_recommendations WHERE run_date = ?", (today,))
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     for pick in top_picks:
         conn.execute(
             """

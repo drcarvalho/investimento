@@ -1,4 +1,3 @@
-import React from 'react';
 import { fmtMacroVal, fmtPct } from '../utils/format';
 
 export default function HomeMacroStrip({ market, loading, sentiment, upPct, downPct, orderedMacro }) {

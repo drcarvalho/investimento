@@ -62,7 +62,7 @@ function ScenarioBar({ bear, base, bull, label }) {
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', marginTop: 2 }}>
         <span style={{ color: 'var(--negative)' }}>Pessimista</span>
-        <span style={{ color: 'var(--brand)', fontWeight: 700 }}>Base: {base >= 0 ? '+' : ''}{fmt(base, 1)}%</span>
+        <span style={{ color: 'var(--brand-text)', fontWeight: 700 }}>Base: {base >= 0 ? '+' : ''}{fmt(base, 1)}%</span>
         <span style={{ color: 'var(--positive)' }}>Otimista</span>
       </div>
     </div>
@@ -199,7 +199,7 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginBottom: '0.9rem' }}>
         {[
           { key: 'bear', title: 'Pessimista (Bear)', color: 'var(--negative)' },
-          { key: 'base', title: 'Base (Neutro)', color: 'var(--brand)' },
+          { key: 'base', title: 'Base (Neutro)', color: 'var(--brand-text)' },
           { key: 'bull', title: 'Otimista (Bull)', color: 'var(--positive)' },
         ].map(({ key, title, color }) => {
           const item = sim.scenarios[key];
@@ -414,8 +414,8 @@ function Projecoes() {
                           <div className="num" style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--negative)' }}>R$ {fmt(s.bear.price)}</div>
                         </div>
                         <div style={{ textAlign: 'center' }}>
-                          <div style={{ fontSize: '0.62rem', color: 'var(--brand)', fontWeight: 700, textTransform: 'uppercase' }}>Base</div>
-                          <div className="num" style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--brand)' }}>R$ {fmt(s.base.price)}</div>
+                          <div style={{ fontSize: '0.62rem', color: 'var(--brand-text)', fontWeight: 700, textTransform: 'uppercase' }}>Base</div>
+                          <div className="num" style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--brand-text)' }}>R$ {fmt(s.base.price)}</div>
                         </div>
                         <div style={{ textAlign: 'center' }}>
                           <div style={{ fontSize: '0.62rem', color: 'var(--positive)', fontWeight: 700, textTransform: 'uppercase' }}>Otim.</div>
@@ -468,7 +468,7 @@ function Projecoes() {
           </strong>
           <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem' }}>
             <li><span style={{ color: 'var(--positive)' }}>Cenário otimista</span>: supõe que o preço converge ao valor justo (Graham/Bazin), com crescimento forte e dividendos reinvestidos.</li>
-            <li><span style={{ color: 'var(--brand)' }}>Cenário base</span>: convergência parcial ao valor justo, apenas crescimento orgânico e dividendos normais.</li>
+            <li><span style={{ color: 'var(--brand-text)' }}>Cenário base</span>: convergência parcial ao valor justo, apenas crescimento orgânico e dividendos normais.</li>
             <li><span style={{ color: 'var(--negative)' }}>Cenário pessimista</span>: sem recuperação de valor, com impacto de risco de endividamento e ambiente macroeconômico adverso.</li>
             <li>As projeções <strong>não</strong> consideram eventos extraordinários (M&A, regulação, crises globais, mudanças na Selic).</li>
           </ul>

@@ -10,13 +10,13 @@
 Você vai atuar como Arquiteto de Software e Desenvolvedor Sênior no projeto Investimento Flash descrito no documento CONTEXTO_IA.md abaixo.
 
 REGRAS OBRIGATÓRIAS:
-1. NÃO comece do zero — evolua o código existente preservando todas as rotas, tabelas SQLite e funcionalidades atuais.
+1. NÃO comece do zero — evolua o código existente preservando todas as rotas, tabelas (SQLite local / Postgres em produção) e funcionalidades atuais.
 2. Custo zero prioritário: não introduza serviços pagos sem minha autorização explícita.
 3. NUNCA invente dados financeiros (cotações, histórico, dividendos ou indicadores). Se um dado não estiver disponível, retorne `null` na API e exiba `—` na interface com mensagem transparente.
 4. Nunca exponha chaves/tokens no código-fonte ou na URL/logs; use apenas variáveis de ambiente (.env).
 5. Mantenha os textos da interface em português claro e profissional (UX Writing sem jargão técnico como "SQLite", "engine/run_daily.py" ou "brapi-live").
 6. Caso use IA generativa, prefira o modelo `gemini-2.5-flash` apenas para explicar resultados já calculados pelo motor determinístico.
-7. Ao final de qualquer alteração, execute todos os testes (backend, frontend e engine Python) e o build do frontend.
+7. Ao final de qualquer alteração, execute lint (ESLint/Ruff/mypy), todos os testes (backend, frontend e engine Python) e o build do frontend.
 
 Minha solicitação agora é: [DESCREVA AQUI SUA TAREFA]
 ```
@@ -25,10 +25,10 @@ Minha solicitação agora é: [DESCREVA AQUI SUA TAREFA]
 
 ## 1. Visão Geral do Projeto
 
-O **Investimento Flash** é uma plataforma web gratuita de inteligência financeira focada no mercado brasileiro (**B3**), composta por 3 camadas integradas por um banco **SQLite (modo WAL)**:
+O **Investimento Flash** é uma plataforma web gratuita de inteligência financeira focada no mercado brasileiro (**B3**), composta por 3 camadas integradas por banco **SQLite (modo WAL) no uso local** ou **PostgreSQL (Supabase/Neon) em produção**:
 
-1. **Frontend (`frontend/`)**: SPA em **React 18 + React Router 7 + Vite 7**, com tema claro/escuro, design responsivo, busca rápida (`Ctrl+K` / `/`), gráficos SVG interativos sem dependências pesadas e acessibilidade WCAG AA.
-2. **Backend (`backend/`)**: API REST em **Node.js 20 + Express 4 + sqlite3 v6**, usando `fetch` nativo (zero dependência de `axios`/`node-fetch`), cache em memória, segurança por headers/CORS/rate limiting e telemetria estruturada.
+1. **Frontend (`frontend/`)**: SPA em **React 18 + React Router 7 + Vite 7**, tema claro/escuro, PWA, busca rápida (`Ctrl+K` / `/`), gráficos SVG sem dependências pesadas e acessibilidade WCAG AA. Páginas: Mercado (`/`), Ações, FIIs/ETFs, detalhe do ativo, Comparar, Inteligência, Recomendações, Projeções, Carteira, Agenda de Dividendos, Estudos, Busca e Metodologia.
+2. **Backend (`backend/`)**: API REST em **Node.js 26 + Express 4**, `fetch` nativo, SQLite local (`sqlite3` v6) ou Postgres (`pg`) via `DATABASE_URL`/`POSTGRES_URL`, cache (memória ou Upstash opcional), autenticação multiusuário opcional (Supabase HS256 ou JWKS Neon/RS256/ES256/EdDSA), headers/CORS/rate limiting e telemetria estruturada.
 3. **Motor Quantitativo & Bot Diário (`engine/`)**: Pipeline em **Python 3.12 puro (apenas biblioteca padrão — zero `pip install`)** que coleta dados públicos (Banco Central, CVM, brapi.dev), calcula scores auditáveis de 0–100, detecta deterioração financeira, envia relatórios formatados ao Telegram e avalia historicamente o desempenho das sugestões.
 
 ---
@@ -37,10 +37,10 @@ O **Investimento Flash** é uma plataforma web gratuita de inteligência finance
 
 | Camada | Tecnologias |
 |---|---|
-| **Frontend** | React `18.2`, React Router DOM `7.18+`, Vite `7.3+`, CSS Custom Properties (`theme.css`), Nginx Unprivileged `1.27-alpine` |
-| **Backend** | Node.js `20`, Express `4.19+`, `cors`, `sqlite3` `6.0+` (SQLite WAL), Node native `fetch` & `node:test` |
-| **Motor / Bot** | Python `3.12` (stdlib pura: `sqlite3`, `urllib.request`, `csv`, `zipfile`, `html`, `unittest`) |
-| **Infra / CI** | Docker Compose (`backend` + `frontend` + `engine`), GitHub Actions (`.github/workflows/ci.yml`) |
+| **Frontend** | React `18.2`, React Router DOM `7.18+`, Vite `7.3+`, design tokens em `styles/tokens.css` + `theme.css` + `editorial.css`, ESLint + Prettier, Nginx Unprivileged `1.27-alpine` |
+| **Backend** | Node.js `26` (`engines: 26.x`), Express `4.19+`, `cors`, `sqlite3` `6.0+` (local) / `pg` (Postgres), `fetch` & `node:test` nativos, ESLint |
+| **Motor / Bot** | Python `3.12` (stdlib pura no uso local; `psycopg` opcional p/ Supabase), Ruff + mypy configurados no `pyproject.toml` e no CI |
+| **Infra / CI** | Docker Compose, Vercel (`vercel.json`), GitHub Actions: `ci.yml` (lint + testes + build + E2E Playwright) e `daily-engine.yml` (seg–sex 18:30 BRT) |
 | **IA Opcional** | Google Gemini API (`gemini-2.5-flash`) via header `x-goog-api-key` |
 
 ---
@@ -55,7 +55,7 @@ investimento/
 ├── .github/workflows/ci.yml               # CI: testes backend, frontend + build, Python engine (permissions: contents: read)
 │
 ├── backend/
-│   ├── Dockerfile                         # Node 20 Alpine, non-root (UID 1000 `node`), healthcheck
+│   ├── Dockerfile                         # Node 26 Alpine, non-root (UID 1000 `node`), healthcheck
 │   ├── .env.example                       # Modelo de variáveis opcionais (nunca commitar `.env`)
 │   ├── package.json
 │   ├── data.db                            # Banco SQLite compartilhado (modo WAL)
@@ -82,9 +82,7 @@ investimento/
 │   │       ├── watchlists.js              # CRUD de múltiplas listas de acompanhamento
 │   │       ├── notes.js                   # CRUD do Caderno de Tese (preço-alvo, riscos, checklist)
 │   │       └── investments.js             # GET /api/investments (tabela legada preservada)
-│   └── tests/
-│       ├── api.test.js                    # 10 testes de integração (health, metrics, CORS, CRUD, índices, auth)
-│       └── validation.test.js             # 3 testes unitários de validação
+│   └── tests/                            # api, auth (JWT), projections, validation (node:test)
 │
 ├── frontend/
 │   ├── Dockerfile                         # Build Vite + nginxinc/nginx-unprivileged:1.27-alpine (porta 8080)
@@ -96,7 +94,7 @@ investimento/
 │   │   ├── main.jsx
 │   │   ├── App.jsx                        # Router, lazy loading, Navbar, skip-link WCAG, tema claro/escuro
 │   │   ├── api.js                         # Wrapper fetch com timeout e tratamento de erros
-│   │   ├── styles/theme.css               # Design system completo (tokens light/dark, hero, macro-grid, tabelas)
+│   │   ├── styles/                       # tokens.css (paleta/contraste) + theme.css + editorial.css
 │   │   ├── utils/security.js              # safeHttpUrl, sanitizeTicker, escapeCsvCell (anti-CSV injection)
 │   │   ├── hooks/
 │   │   │   ├── useWatchlist.js            # Favoritos rápidos sincronizados
@@ -116,17 +114,9 @@ investimento/
 │   │   │   ├── Toast.jsx                  # Notificações acessíveis (role="status", aria-live="polite")
 │   │   │   ├── ErrorBoundary.jsx
 │   │   │   └── Icons.jsx                  # Biblioteca própria de ícones SVG
-│   │   └── pages/
-│   │       ├── Home.jsx                   # Dashboard do mercado brasileiro (`/`)
-│   │       ├── Screener.jsx               # Screening avançado de ações + exportação CSV (`/acoes`)
-│   │       ├── Assets.jsx                 # Explorador de FIIs e ETFs com P/VP e DY CVM (`/ativos`)
-│   │       ├── StockDetail.jsx            # Análise completa do ativo com 5 abas (`/acoes/:symbol`)
-│   │       ├── Compare.jsx                # Comparador de até 5 ativos + pares do setor (`/comparar`)
-│   │       ├── Intelligence.jsx           # Ranking quantitativo, alertas e histórico do bot (`/inteligencia`)
-│   │       ├── Studies.jsx                # Listas de acompanhamento e teses salvas (`/estudos`)
-│   │       ├── Search.jsx                 # Página de resultados de busca (`/buscar`)
-│   │       └── Sobre.jsx                  # Guia educativo e metodologia (`/sobre`)
-│   └── tests/security.test.mjs            # 3 testes unitários de segurança frontend
+│   │   └── pages/                        # Home, Screener, Assets, StockDetail, Compare, Intelligence,
+│   │                                     # Recomendacoes, Projecoes, Portfolio, DividendAgenda, Studies, Search, Sobre
+│   └── tests/                            # format, marketHours, portfolioSimulator, security + e2e/smoke (Playwright)
 │
 └── engine/
     ├── Dockerfile                         # Python 3.12 Alpine, non-root UID 1000 (`botuser`), umask 002, loop 24h
@@ -142,27 +132,31 @@ investimento/
     ├── bot/
     │   ├── daily_bot.py                   # Gera relatório HTML escapado, salva histórico e envia no Telegram
     │   └── evaluator.py                   # Avalia retorno % e taxa de acerto das recomendações passadas
-    └── tests/test_engine.py               # 4 testes unitários (scoring, pipeline, HTML escape, ISIN->FII)
+    └── tests/test_engine.py               # Motor: scoring, pipeline, HTML escape, ISIN->FII, CVM, alertas
 ```
 
 ---
 
-## 4. Banco de Dados SQLite (`backend/data.db`)
+## 4. Banco de Dados (SQLite local / PostgreSQL em produção)
 
-Configurado com `PRAGMA journal_mode = WAL`, `busy_timeout = 5000` e `foreign_keys = ON`.
+Local: `backend/data.db` com `PRAGMA journal_mode = WAL`, `busy_timeout = 5000` e `foreign_keys = ON`. Produção: Postgres (Supabase/Neon) via `DATABASE_URL`/`POSTGRES_URL`; o backend cria o schema de forma idempotente (`backend/src/models/db.js`) e `supabase/schema.sql` + `supabase/rls-multiusuario.sql` documentam o schema/RLS. Tabelas de usuário (`investments`, `stock_notes`, `watchlists`, `portfolio_snapshots`, `portfolio_transactions`) têm `user_id` (padrão `'default'` no modo pessoal).
 
 ### Tabelas Existentes (todas devem manter compatibilidade retroativa)
-1. **`investments`** *(legada)*: `id, symbol, quantity, avg_price, current_price`
-2. **`stock_notes`**: `symbol (PK), thesis, risks, target_price, checklist (JSON), updated_at`
+1. **`investments`**: `id, user_id, symbol, quantity, avg_price, current_price`
+2. **`stock_notes`**: `(user_id, symbol) PK, thesis, risks, target_price, checklist (JSON), updated_at`
 3. **`assets`**: `symbol (PK), name, asset_type ('stock'|'fii'|'etf'), sector, subsector, cnpj, logo, price, change_pct, volume, market_cap, source, updated_at`
 4. **`fundamentals`**: `symbol (PK), pl, pvp, ev_ebitda, dy, roe, roa, roic, margem_liquida, margem_ebitda, divida_liquida, divida_liquida_ebitda, divida_liquida_pl, crescimento_receita, crescimento_lucro, receita_liquida, lucro_liquido, patrimonio_liquido, source, reference_date, updated_at`
 5. **`price_history`**: `(symbol, date) PK, open, high, low, close, volume, source`
 6. **`dividends`**: `(symbol, pay_date, type) PK, amount, source`
 7. **`macro_indicators`**: `key (PK), name, value, unit, ref_date, source, updated_at`
-8. **`watchlists`**: `id (PK), name (UNIQUE), created_at` *(seed default id=1: "Minha Lista Principal")*
+8. **`watchlists`**: `id (PK), user_id, name, created_at`, único por `(user_id, name)`
 9. **`watchlist_items`**: `(watchlist_id, symbol) PK, added_at` *(FK cascade)*
 10. **`quant_rankings`**: `symbol (PK), score, classification, sector, sector_rank, valuation_score, profitability_score, dividend_score, debt_score, growth_score, deterioration_flags, positives, risks, explanation, criteria_json, updated_at`
 11. **`bot_recommendations`**: `id (PK), run_date, symbol, asset_type, score, price_at_rec, classification, positives, risks, summary, delivered_telegram, current_price, return_pct, evaluated_at`
+
+12. **`corporate_events`**: comunicados CVM IPE por ativo/data/categoria.
+13. **`fundamentals_history`**: demonstrativos anuais CVM por `(symbol, fiscal_year)`.
+14. **`portfolio_snapshots`** / **`portfolio_transactions`**: curva patrimonial e transações da carteira por usuário.
 
 ### Índices Analíticos Ativos
 - `idx_assets_type_sector` em `assets(asset_type, sector)`
@@ -176,7 +170,9 @@ Configurado com `PRAGMA journal_mode = WAL`, `busy_timeout = 5000` e `foreign_ke
 
 ### Endpoints Principais
 - **Saúde e Telemetria**:
-  - `GET /api/health` — status do processo e SQLite.
+  - `GET /api/health` — status do processo e do banco.
+  - `GET /api/auth/status` — estado da autenticação multiusuário e usuário atual.
+  - `GET /api/openapi.json` — especificação OpenAPI da API.
   - `GET /api/metrics` — métricas HTTP + taxa de acerto do cache (protegido por `METRICS_TOKEN` ou restrito a loopback em produção).
 - **Mercado & Ativos**:
   - `GET /api/market` — resumo do mercado e termômetro B3.
@@ -206,6 +202,7 @@ Configurado com `PRAGMA journal_mode = WAL`, `busy_timeout = 5000` e `foreign_ke
 ### Controles de Segurança já Implementados
 - **Backend**: `x-powered-by` desabilitado, headers (`nosniff`, `DENY`, `Permissions-Policy`, `CORP`, `HSTS` em prod), `trust proxy = 1` em prod, CORS allowlist (em dev permite qualquer porta `localhost`/`127.0.0.1`; bloqueia origens externas com `403`), limite de payload `32KB`, validação estrita de ticker B3 (`normalizeTicker`), rate limiters separados para leitura (`180/min`), escrita (`40/min`) e execução do motor (`6/min`).
 - **Frontend**: `safeHttpUrl` (bloqueia `javascript:`/`data:`), `escapeCsvCell` (protege contra CSV Formula Injection), CSP estrita no Nginx de produção (`script-src 'self'`), zero `dangerouslySetInnerHTML`.
+- **Autenticação**: JWT com `exp` válido obrigatório, tolerância de relógio configurável e validação de `iss`/`aud` quando `AUTH_JWT_ISSUER`/`AUTH_JWT_AUDIENCE` estão definidos. Em portal público, ative `REQUIRE_USER_AUTH=true` (com provedor configurado) ou `WRITE_API_KEY`/`READ_ONLY_MODE`, senão carteira/teses/listas ficam abertas.
 - **Motor Python**: Gemini key via header `x-goog-api-key` (nunca na URL), Telegram com `parse_mode: "HTML"` e `html.escape()`, logs sem vazamento de segredos.
 - **Docker**: containers `backend`, `frontend` e `engine` todos **non-root**; `backend` e `engine` alinhados no UID `1000`.
 
@@ -221,6 +218,13 @@ ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 # GEMINI_API_KEY=       # Opcional p/ resumo executivo via gemini-2.5-flash
 # ADMIN_API_KEY=        # Obrigatória em produção para POST /api/intelligence/run
 # METRICS_TOKEN=        # Proteção opcional p/ GET /api/metrics
+# DATABASE_URL=         # Postgres em produção (ou POSTGRES_URL da Vercel); sem ele, SQLite local
+# SUPABASE_JWT_SECRET=  # Auth multiusuário (HS256) — ou AUTH_JWKS_URL (Neon/JWKS)
+# REQUIRE_USER_AUTH=    # true exige login em carteira/teses/listas
+# AUTH_JWT_ISSUER=      # Opcional: valida iss do JWT (lista separada por vírgula)
+# AUTH_JWT_AUDIENCE=    # Opcional: valida aud do JWT
+# WRITE_API_KEY=        # Alternativa simples p/ proteger escrita em portal público
+# READ_ONLY_MODE=       # true bloqueia toda escrita
 ```
 
 ---
@@ -247,14 +251,16 @@ docker compose up --build
 
 ### Suíte Completa de Testes (Estado Validado Atual)
 ```bash
-cd backend && npm test                                # 18/18 testes passando
-cd frontend && npm test && npm run build              # 3/3 testes + build Vite 7 + 0 vulns em prod
-python3 -m unittest discover -s engine/tests -v       # 5/5 testes passando
+cd backend && npm run lint && npm test
+cd frontend && npm run lint && npm test && npm run build
+ruff check engine && mypy engine
+python3 -m unittest discover -s engine/tests -v
 ```
 
 ---
 
 ## 8. Padrões de UI/UX & UX Writing (Seguir em Novas Telas)
+- **Paleta (identidade petróleo + dourado)**: marca azul-petróleo (`--brand` fundo/borda, `--brand-text` texto, `--brand-ink` texto sobre a marca), dourado (`--gold`) só como acento pontual ("Flash", favoritos, rankings), alta verde-azulada (`--positive`) e baixa vermelho-alaranjada (`--negative`), sempre acompanhadas de sinal/seta (▲▼), nunca só cor. Fundos semânticos claros no tema escuro usam tinta escura (`--positive-ink` etc.), não branco. Tokens em `frontend/src/styles/tokens.css`, com contraste WCAG AA (>= 4.5:1) nos pares de texto dos dois temas — ao mudar uma cor, recalcule o contraste. Séries de gráfico: `--chart-1..5` (petróleo, verde, âmbar, violeta, rosa). Não hardcodar hex em componente: usar tokens (ou `color-mix` com token).
 - **Valores ausentes**: sempre exibir `—` (travessão), nunca `N/D`, `-` ou `NaN`.
 - **Cabeçalho de página**: usar `<span className="page-eyebrow">...</span>` acima do `<h1>`.
 - **Sem jargão de infraestrutura** na UI (ex.: dizer *"Base Fundamentalista"* / *"B3 ao vivo"* / *"Atualizar Análises"* em vez de `static-baseline`, `SQLite` ou `Motor Python`).
@@ -264,7 +270,8 @@ python3 -m unittest discover -s engine/tests -v       # 5/5 testes passando
 ---
 
 ## 9. Próximas Evoluções Sugeridas (Backlog)
-1. **Coleta CVM DFP automática semanal**: agendar `--with-cvm` no container `engine` para enriquecer automaticamente demonstrativos oficiais de mais empresas da B3 e exibir data de atualização por fonte na tela `/inteligencia`.
-2. **Exportação de Relatório PDF / Impressão limpa (`@media print`)**: gerar ficha fundamentalista imprimível na página de detalhe do ativo (`/acoes/:symbol`) e no comparador (`/comparar`).
-3. **Alertas de Preço-Alvo no Telegram**: cruzar `stock_notes.target_price` com cotações ao vivo no `daily_bot.py` para avisar quando uma ação estudada ficar abaixo do preço-teto definido pelo usuário.
+1. **Coleta CVM DFP automática semanal**: agendar `--with-cvm` no container `engine`/workflow e exibir data de atualização por fonte na tela `/inteligencia`.
+2. **Exportação de Relatório PDF / Impressão limpa (`@media print`)**: ficha fundamentalista imprimível no detalhe do ativo e no comparador.
+3. **Regras do React Compiler no ESLint** (`set-state-in-effect` etc.): hoje desativadas de propósito; adotar em rodada dedicada.
+4. **Licença e autor dos commits**: definir licença do repositório e corrigir o autor "Your Name" no git config.
 

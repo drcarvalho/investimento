@@ -7,5 +7,6 @@
   <url><loc>/comparar</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>/recomendacoes</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>/projecoes</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>/agenda-dividendos</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>/sobre</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

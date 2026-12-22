@@ -96,7 +96,7 @@ function Assets() {
             <>
               <div className="kpi-card">
                 <span className="kpi-card-label">Com Desconto (P/VP &lt; 1)</span>
-                <strong className="kpi-card-value" style={{ color: 'var(--brand)' }}>{discountedFiis}</strong>
+                <strong className="kpi-card-value" style={{ color: 'var(--brand-text)' }}>{discountedFiis}</strong>
               </div>
               <div className="kpi-card">
                 <span className="kpi-card-label">DY Anualizado ≥ 9%</span>

@@ -1,4 +1,3 @@
-import React from 'react';
 
 const STATUS_MAP = {
   azulim: { cls: 'viab-azulim', dot: 'var(--positive)' },

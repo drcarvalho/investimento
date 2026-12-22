@@ -5,16 +5,16 @@ from __future__ import annotations
 import os
 import tempfile
 import unittest
-from unittest import mock
 from pathlib import Path
+from unittest import mock
 
-from engine.db import get_connection
 from engine.analyzer import evaluate_company, evaluate_fii, run_quantitative_analysis
-from engine.collectors.cvm_fii_collector import _isin_to_fii_ticker
-from engine.collectors.cvm_collector import CNPJ_TO_TICKER
-from engine.collectors.market_collector import _request_headers
 from engine.bot.daily_bot import format_telegram_report, run_daily_bot
 from engine.bot.evaluator import evaluate_recommendations
+from engine.collectors.cvm_collector import CNPJ_TO_TICKER
+from engine.collectors.cvm_fii_collector import _isin_to_fii_ticker
+from engine.collectors.market_collector import _request_headers
+from engine.db import get_connection
 
 
 class EngineTests(unittest.TestCase):
@@ -246,7 +246,9 @@ class EngineTests(unittest.TestCase):
 
 
     def test_db_creates_analytical_indexes_and_cvm_restatement(self):
-        import io, zipfile
+        import io
+        import zipfile
+
         from engine.collectors.cvm_collector import _parse_and_persist_cvm
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -287,7 +289,9 @@ class EngineTests(unittest.TestCase):
 
 
     def test_cvm_events_collector_and_fii_ranking_pipeline(self):
-        import io, zipfile
+        import io
+        import zipfile
+
         from engine.analyzer import run_fii_quantitative_analysis
         from engine.collectors.cvm_events_collector import _parse_and_persist_ipe
 
@@ -338,6 +342,7 @@ class EngineTests(unittest.TestCase):
         import io
         import urllib.error
         from unittest import mock
+
         from engine.collectors.market_collector import BrapiError, fetch_v2_quotes
 
         # 1. Non-finite values (inf, nan) and duplicate symbols
@@ -409,8 +414,8 @@ class EngineTests(unittest.TestCase):
 
 
     def test_build_dynamic_cnpj_map_matches_b3_assets_from_cvm_cad(self):
-        import io
         from unittest import mock
+
         from engine.collectors.cvm_collector import build_dynamic_cnpj_map
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -469,6 +474,7 @@ class EngineTests(unittest.TestCase):
     def test_run_stage_isolated_executes_concurrently_without_locking(self):
         import os
         from concurrent.futures import ThreadPoolExecutor
+
         from engine.run_daily import run_stage_isolated
 
         with tempfile.TemporaryDirectory() as tmpdir:

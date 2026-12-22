@@ -483,7 +483,7 @@ function Screener() {
                       )}
                     </div>
                     <label
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.74rem', fontWeight: 600, color: isChecked ? 'var(--brand)' : 'var(--text-muted)', padding: '0.25rem 0.45rem', cursor: 'pointer' }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.74rem', fontWeight: 600, color: isChecked ? 'var(--brand-text)' : 'var(--text-muted)', padding: '0.25rem 0.45rem', cursor: 'pointer' }}
                       onClick={(e) => e.stopPropagation()}
                     >
                       <input

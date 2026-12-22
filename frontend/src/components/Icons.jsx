@@ -1,4 +1,3 @@
-import React from 'react';
 
 const base = (size = 18) => ({
   width: size,

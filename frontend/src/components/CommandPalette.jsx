@@ -215,7 +215,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                       onClick={() => executeItem(item)}
                     >
                       <span>Abrir análise direta de <strong className="mono">{item.symbol}</strong></span>
-                      <span style={{ fontSize: '0.74rem', color: 'var(--brand)', fontWeight: 700 }}>Enter ↵</span>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--brand-text)', fontWeight: 700 }}>Enter ↵</span>
                     </button>
                   );
                 }
@@ -315,7 +315,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                     onClick={() => executeItem(flatItems[idx])}
                   >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
-                      <span style={{ color: 'var(--brand)', display: 'flex' }}>{act.icon}</span>
+                      <span style={{ color: 'var(--brand-text)', display: 'flex' }}>{act.icon}</span>
                       <span>{act.label}</span>
                     </span>
                     <span style={{ fontSize: '0.74rem', color: 'var(--text-subtle)' }}>↵</span>

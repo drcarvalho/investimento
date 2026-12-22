@@ -35,7 +35,7 @@ import StockLogo from '../components/StockLogo';
 
 function FinancialBars({ fin }) {
   const perfItems = [
-    { label: 'Receita Total', value: fin.totalRevenue, color: 'var(--brand)' },
+    { label: 'Receita Total', value: fin.totalRevenue, color: 'var(--brand-text)' },
     { label: 'EBITDA', value: fin.ebitda, color: 'var(--info)' },
     { label: 'Fluxo de Caixa Livre', value: fin.freeCashflow, color: 'var(--positive-bright)' },
   ].filter((x) => typeof x.value === 'number' && x.value !== 0);
@@ -607,7 +607,7 @@ function StockDetail() {
                     href={safeHttpUrl(prof.website)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ color: 'var(--brand)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.3rem', textDecoration: 'none' }}
+                    style={{ color: 'var(--brand-text)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.3rem', textDecoration: 'none' }}
                   >
                     Site Institucional / RI <ExternalLinkIcon size={13} />
                   </a>
@@ -624,7 +624,7 @@ function StockDetail() {
           <section style={styles.section}>
             <div className="section-heading">
               <h2 className="section-title">
-                <span style={{ color: 'var(--brand)', display: 'flex' }}><BarChartIcon size={18} /></span>
+                <span style={{ color: 'var(--brand-text)', display: 'flex' }}><BarChartIcon size={18} /></span>
                 Indicadores de Valuation
               </h2>
               <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
@@ -632,12 +632,12 @@ function StockDetail() {
               </span>
             </div>
             <div className="cards-grid-responsive">
-              <IndicatorCard title="P/L" value={fmtNum(v.pl)} subtitle="Preço / Lucro" color="#0f766e" highlight={v.pl > 0 && v.pl <= 12 ? 'positive' : v.pl < 0 ? 'negative' : undefined} tooltip="Indica em quantos anos você recuperaria o valor investido com o lucro atual da empresa." />
-              <IndicatorCard title="P/VP" value={fmtNum(v.pvp)} subtitle="Preço / Valor Patrimonial" color="#0f766e" highlight={v.pvp > 0 && v.pvp <= 1.2 ? 'positive' : undefined} tooltip="Compara o preço de mercado com o patrimônio líquido contábil por ação." />
-              <IndicatorCard title="Dividend Yield" value={fmtNum(v.dividendYield, 2, '%')} subtitle="Proventos (12m)" color="#10b981" highlight={v.dividendYield >= 6 ? 'positive' : undefined} tooltip="Percentual pago em dividendos e JCP nos últimos 12 meses." />
-              <IndicatorCard title="EV / EBITDA" value={fmtNum(v.evEbitda)} subtitle="Valor da Firma / EBITDA" color="#0f766e" tooltip="Quantos anos de geração operacional de caixa pagariam o valor total da empresa incluindo dívidas." />
-              <IndicatorCard title="LPA" value={v.lpa != null ? `R$ ${fmtNum(v.lpa)}` : '—'} subtitle="Lucro por Ação" color="#0284c7" tooltip="Lucro líquido dividido pela quantidade de ações." />
-              <IndicatorCard title="VPA" value={v.vpa != null ? `R$ ${fmtNum(v.vpa)}` : '—'} subtitle="Valor Patrimonial / Ação" color="#0284c7" tooltip="Patrimônio líquido dividido pelo número de ações." />
+              <IndicatorCard title="P/L" value={fmtNum(v.pl)} subtitle="Preço / Lucro" color="var(--brand)" highlight={v.pl > 0 && v.pl <= 12 ? 'positive' : v.pl < 0 ? 'negative' : undefined} tooltip="Indica em quantos anos você recuperaria o valor investido com o lucro atual da empresa." />
+              <IndicatorCard title="P/VP" value={fmtNum(v.pvp)} subtitle="Preço / Valor Patrimonial" color="var(--brand)" highlight={v.pvp > 0 && v.pvp <= 1.2 ? 'positive' : undefined} tooltip="Compara o preço de mercado com o patrimônio líquido contábil por ação." />
+              <IndicatorCard title="Dividend Yield" value={fmtNum(v.dividendYield, 2, '%')} subtitle="Proventos (12m)" color="var(--positive-bright)" highlight={v.dividendYield >= 6 ? 'positive' : undefined} tooltip="Percentual pago em dividendos e JCP nos últimos 12 meses." />
+              <IndicatorCard title="EV / EBITDA" value={fmtNum(v.evEbitda)} subtitle="Valor da Firma / EBITDA" color="var(--brand)" tooltip="Quantos anos de geração operacional de caixa pagariam o valor total da empresa incluindo dívidas." />
+              <IndicatorCard title="LPA" value={v.lpa != null ? `R$ ${fmtNum(v.lpa)}` : '—'} subtitle="Lucro por Ação" color="var(--info)" tooltip="Lucro líquido dividido pela quantidade de ações." />
+              <IndicatorCard title="VPA" value={v.vpa != null ? `R$ ${fmtNum(v.vpa)}` : '—'} subtitle="Valor Patrimonial / Ação" color="var(--info)" tooltip="Patrimônio líquido dividido pelo número de ações." />
             </div>
           </section>
 
@@ -649,13 +649,13 @@ function StockDetail() {
               </h2>
             </div>
             <div className="cards-grid-responsive">
-              <IndicatorCard title="ROE" value={fmtNum(r.roe, 2, '%')} subtitle="Retorno s/ Patrimônio" color="#10b981" highlight={r.roe >= 15 ? 'positive' : r.roe < 0 ? 'negative' : undefined} tooltip="Eficiência da empresa em gerar lucro com capital próprio." />
-              <IndicatorCard title="ROA" value={fmtNum(r.roa, 2, '%')} subtitle="Retorno sobre Ativos" color="#10b981" tooltip="Retorno gerado sobre o total de ativos da companhia." />
-              <IndicatorCard title="ROIC" value={fmtNum(r.roic, 2, '%')} subtitle="Retorno s/ Capital Investido" color="#10b981" tooltip="Retorno operacional sobre todo o capital alocado no negócio." />
-              <IndicatorCard title="Margem Líquida" value={fmtNum(r.margemLiquida, 2, '%')} subtitle="Lucro Líquido / Receita" color="#059669" highlight={r.margemLiquida >= 15 ? 'positive' : r.margemLiquida < 0 ? 'negative' : undefined} tooltip="Percentual da receita que vira lucro líquido." />
-              <IndicatorCard title="Margem EBITDA" value={fmtNum(r.margemEbitda, 2, '%')} subtitle="EBITDA / Receita" color="#059669" tooltip="Percentual da receita convertido em geração operacional de caixa." />
+              <IndicatorCard title="ROE" value={fmtNum(r.roe, 2, '%')} subtitle="Retorno s/ Patrimônio" color="var(--positive-bright)" highlight={r.roe >= 15 ? 'positive' : r.roe < 0 ? 'negative' : undefined} tooltip="Eficiência da empresa em gerar lucro com capital próprio." />
+              <IndicatorCard title="ROA" value={fmtNum(r.roa, 2, '%')} subtitle="Retorno sobre Ativos" color="var(--positive-bright)" tooltip="Retorno gerado sobre o total de ativos da companhia." />
+              <IndicatorCard title="ROIC" value={fmtNum(r.roic, 2, '%')} subtitle="Retorno s/ Capital Investido" color="var(--positive-bright)" tooltip="Retorno operacional sobre todo o capital alocado no negócio." />
+              <IndicatorCard title="Margem Líquida" value={fmtNum(r.margemLiquida, 2, '%')} subtitle="Lucro Líquido / Receita" color="var(--positive-bright)" highlight={r.margemLiquida >= 15 ? 'positive' : r.margemLiquida < 0 ? 'negative' : undefined} tooltip="Percentual da receita que vira lucro líquido." />
+              <IndicatorCard title="Margem EBITDA" value={fmtNum(r.margemEbitda, 2, '%')} subtitle="EBITDA / Receita" color="var(--positive-bright)" tooltip="Percentual da receita convertido em geração operacional de caixa." />
               {r.margemBruta != null && (
-                <IndicatorCard title="Margem Bruta" value={fmtNum(r.margemBruta, 2, '%')} subtitle="Lucro Bruto / Receita" color="#059669" tooltip="Poder de precificação descontando custos diretos." />
+                <IndicatorCard title="Margem Bruta" value={fmtNum(r.margemBruta, 2, '%')} subtitle="Lucro Bruto / Receita" color="var(--positive-bright)" tooltip="Poder de precificação descontando custos diretos." />
               )}
             </div>
           </section>
@@ -668,17 +668,17 @@ function StockDetail() {
               </h2>
             </div>
             <div className="cards-grid-responsive">
-              <IndicatorCard title="Dív. Líquida (R$)" value={fmtMoney(e.dividaLiquida)} subtitle="Dívida Bruta − Caixa" color="#f59e0b" tooltip="Saldo real de dívida após descontar o caixa disponível. Negativo indica caixa líquido." />
-              <IndicatorCard title="Dív. Líquida / EBITDA" value={fmtNum(e.dividaLiquidaEbitda)} subtitle={e.dividaLiquidaEbitda != null && e.dividaLiquidaEbitda < 0 ? 'Caixa líquido positivo' : 'Alavancagem operacional'} color="#f59e0b" highlight={e.dividaLiquidaEbitda != null ? (e.dividaLiquidaEbitda <= 2 ? 'positive' : e.dividaLiquidaEbitda > 3.5 ? 'negative' : undefined) : undefined} tooltip="Abaixo de 2,5x é saudável; negativo indica mais caixa que dívida." />
-              <IndicatorCard title="Dív. Líquida / PL" value={fmtNum(e.dividaLiquidaPl)} subtitle="Alavancagem patrimonial" color="#f59e0b" tooltip="Proporção da dívida líquida sobre o patrimônio líquido." />
-              <IndicatorCard title="Cresc. Receita" value={stock.crescimento?.receita != null ? `${stock.crescimento.receita >= 0 ? '+' : ''}${fmtNum(stock.crescimento.receita, 1, '%')}` : '—'} subtitle="Variação reportada" color="#475569" highlight={stock.crescimento?.receita > 0 ? 'positive' : stock.crescimento?.receita < 0 ? 'negative' : undefined} tooltip="Crescimento da receita líquida com base nos dados oficiais disponíveis." />
-              <IndicatorCard title="Cresc. Lucro" value={stock.crescimento?.lucro != null ? `${stock.crescimento.lucro >= 0 ? '+' : ''}${fmtNum(stock.crescimento.lucro, 1, '%')}` : '—'} subtitle="Variação reportada" color="#475569" highlight={stock.crescimento?.lucro > 0 ? 'positive' : stock.crescimento?.lucro < 0 ? 'negative' : undefined} tooltip="Crescimento do lucro líquido reportado." />
+              <IndicatorCard title="Dív. Líquida (R$)" value={fmtMoney(e.dividaLiquida)} subtitle="Dívida Bruta − Caixa" color="var(--warning)" tooltip="Saldo real de dívida após descontar o caixa disponível. Negativo indica caixa líquido." />
+              <IndicatorCard title="Dív. Líquida / EBITDA" value={fmtNum(e.dividaLiquidaEbitda)} subtitle={e.dividaLiquidaEbitda != null && e.dividaLiquidaEbitda < 0 ? 'Caixa líquido positivo' : 'Alavancagem operacional'} color="var(--warning)" highlight={e.dividaLiquidaEbitda != null ? (e.dividaLiquidaEbitda <= 2 ? 'positive' : e.dividaLiquidaEbitda > 3.5 ? 'negative' : undefined) : undefined} tooltip="Abaixo de 2,5x é saudável; negativo indica mais caixa que dívida." />
+              <IndicatorCard title="Dív. Líquida / PL" value={fmtNum(e.dividaLiquidaPl)} subtitle="Alavancagem patrimonial" color="var(--warning)" tooltip="Proporção da dívida líquida sobre o patrimônio líquido." />
+              <IndicatorCard title="Cresc. Receita" value={stock.crescimento?.receita != null ? `${stock.crescimento.receita >= 0 ? '+' : ''}${fmtNum(stock.crescimento.receita, 1, '%')}` : '—'} subtitle="Variação reportada" color="var(--text-muted)" highlight={stock.crescimento?.receita > 0 ? 'positive' : stock.crescimento?.receita < 0 ? 'negative' : undefined} tooltip="Crescimento da receita líquida com base nos dados oficiais disponíveis." />
+              <IndicatorCard title="Cresc. Lucro" value={stock.crescimento?.lucro != null ? `${stock.crescimento.lucro >= 0 ? '+' : ''}${fmtNum(stock.crescimento.lucro, 1, '%')}` : '—'} subtitle="Variação reportada" color="var(--text-muted)" highlight={stock.crescimento?.lucro > 0 ? 'positive' : stock.crescimento?.lucro < 0 ? 'negative' : undefined} tooltip="Crescimento do lucro líquido reportado." />
               {e.liquidezCorrente != null && (
-                <IndicatorCard title="Liquidez Corrente" value={fmtNum(e.liquidezCorrente)} subtitle="Curto prazo (AC / PC)" color="#f59e0b" tooltip="Acima de 1,0 indica folga para pagar contas de curto prazo." />
+                <IndicatorCard title="Liquidez Corrente" value={fmtNum(e.liquidezCorrente)} subtitle="Curto prazo (AC / PC)" color="var(--warning)" tooltip="Acima de 1,0 indica folga para pagar contas de curto prazo." />
               )}
-              <IndicatorCard title="Volume Negociado" value={fmtVol(stock.volume)} subtitle="Ações no pregão" color="#475569" />
-              <IndicatorCard title="Mín / Máx do Dia" value={stock.dayLow && stock.dayHigh ? `R$ ${fmtNum(stock.dayLow)} – ${fmtNum(stock.dayHigh)}` : '—'} subtitle="Oscilação intradiária" color="#475569" />
-              <IndicatorCard title="Faixa 52 Semanas" value={stock.fiftyTwoWeekLow && stock.fiftyTwoWeekHigh ? `R$ ${fmtNum(stock.fiftyTwoWeekLow)} – ${fmtNum(stock.fiftyTwoWeekHigh)}` : '—'} subtitle={pos52 != null ? `Posição atual: ${Math.round(pos52)}% da faixa` : 'Mínima e máxima anual'} color="#475569" />
+              <IndicatorCard title="Volume Negociado" value={fmtVol(stock.volume)} subtitle="Ações no pregão" color="var(--text-muted)" />
+              <IndicatorCard title="Mín / Máx do Dia" value={stock.dayLow && stock.dayHigh ? `R$ ${fmtNum(stock.dayLow)} – ${fmtNum(stock.dayHigh)}` : '—'} subtitle="Oscilação intradiária" color="var(--text-muted)" />
+              <IndicatorCard title="Faixa 52 Semanas" value={stock.fiftyTwoWeekLow && stock.fiftyTwoWeekHigh ? `R$ ${fmtNum(stock.fiftyTwoWeekLow)} – ${fmtNum(stock.fiftyTwoWeekHigh)}` : '—'} subtitle={pos52 != null ? `Posição atual: ${Math.round(pos52)}% da faixa` : 'Mínima e máxima anual'} color="var(--text-muted)" />
             </div>
           </section>
 

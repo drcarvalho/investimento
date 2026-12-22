@@ -227,7 +227,7 @@ function Recomendacoes() {
                   {item.projections && (
                     <button
                       className="btn btn-ghost"
-                      style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem', color: 'var(--brand)' }}
+                      style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem', color: 'var(--brand-text)' }}
                       onClick={() => setExpandedProj(expandedProj === item.symbol ? null : item.symbol)}
                     >
                       <TrendingUpIcon size={13} /> {expandedProj === item.symbol ? 'Ocultar projeções' : 'Projeções 3M / 6M / 1A'}
@@ -242,7 +242,7 @@ function Recomendacoes() {
                     </p>
 
                     <h4 style={{ margin: '0 0 0.4rem', fontSize: '0.82rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <span style={{ color: 'var(--brand)', display: 'flex' }}><TargetIcon size={14} /></span>
+                      <span style={{ color: 'var(--brand-text)', display: 'flex' }}><TargetIcon size={14} /></span>
                       O que aprender com este ativo
                     </h4>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
@@ -278,8 +278,8 @@ function Recomendacoes() {
                               <div className="num" style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>R$ {fmt(s.bear.price)}</div>
                             </div>
                             <div>
-                              <span style={{ color: 'var(--brand)', fontWeight: 700 }}>Base</span>
-                              <div className="num" style={{ color: 'var(--brand)', fontWeight: 800 }}>{s.base.returnPct >= 0 ? '+' : ''}{fmt(s.base.returnPct, 1)}%</div>
+                              <span style={{ color: 'var(--brand-text)', fontWeight: 700 }}>Base</span>
+                              <div className="num" style={{ color: 'var(--brand-text)', fontWeight: 800 }}>{s.base.returnPct >= 0 ? '+' : ''}{fmt(s.base.returnPct, 1)}%</div>
                               <div className="num" style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>R$ {fmt(s.base.price)}</div>
                             </div>
                             <div>

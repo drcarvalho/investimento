@@ -55,7 +55,7 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
   return (
     <div className="card" style={{ padding: '1.35rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-        <span style={{ color: 'var(--brand)', display: 'flex' }}><CalculatorIcon size={18} /></span>
+        <span style={{ color: 'var(--brand-text)', display: 'flex' }}><CalculatorIcon size={18} /></span>
         <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
           Simulador de Dividendos & Juros Compostos ({symbol})
         </h3>
@@ -288,7 +288,7 @@ export function StudyNotes({ symbol, currentPrice }) {
     <div className="card" style={{ padding: '1.35rem' }}>
       <div style={styles.notesHeader}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ color: 'var(--brand)', display: 'flex' }}><BookOpenIcon size={18} /></span>
+          <span style={{ color: 'var(--brand-text)', display: 'flex' }}><BookOpenIcon size={18} /></span>
           <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
             Caderno de Tese & Estudo — {symbol}
           </h3>

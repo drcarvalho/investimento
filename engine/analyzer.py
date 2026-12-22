@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import statistics
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 WEIGHTS = {
@@ -433,7 +433,7 @@ def run_quantitative_analysis(conn: sqlite3.Connection) -> list[dict[str, Any]]:
             ev["sector_rank"] = idx
 
     evaluated.sort(key=lambda x: x["score"], reverse=True)
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
 
     for ev in evaluated:
         conn.execute(

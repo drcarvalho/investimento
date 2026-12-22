@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import json
-import urllib.request
-from datetime import datetime, timezone
 import sqlite3
+import urllib.request
+from datetime import UTC, datetime
 
 BCB_SERIES = [
     ("selic", 432, "Meta Selic", "% a.a."),
@@ -18,12 +18,13 @@ BCB_SERIES = [
 def _fetch_json(url: str, timeout: int = 10) -> list[dict]:
     req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "InvestAnalytics/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        data: list[dict] = json.loads(resp.read().decode("utf-8"))
+        return data
 
 
 def sync_bcb_macro(conn: sqlite3.Connection) -> list[dict]:
     """Fetch latest official BCB SGS values and persist to macro_indicators."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     synced: list[dict] = []
 
     for key, code, name, unit in BCB_SERIES:

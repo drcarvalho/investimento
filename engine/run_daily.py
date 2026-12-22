@@ -13,30 +13,30 @@ from __future__ import annotations
 import argparse
 import sys
 import threading
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
-from typing import Any, Callable, TypeVar
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from engine.db import get_connection, load_env
-from engine.collectors.bcb_collector import sync_bcb_macro
-from engine.collectors.market_collector import sync_brapi_assets
-from engine.collectors.cvm_fii_collector import sync_cvm_fiis
-from engine.collectors.cvm_collector import sync_cvm_dfp, sync_cvm_dfp_history, sync_cvm_itr
-from engine.collectors.cvm_events_collector import sync_cvm_events
+from engine.ai_explainer import generate_grounded_summary
 from engine.analyzer import run_quantitative_analysis
 from engine.bot.daily_bot import run_daily_bot
 from engine.bot.evaluator import evaluate_recommendations
-from engine.ai_explainer import generate_grounded_summary
+from engine.collectors.bcb_collector import sync_bcb_macro
+from engine.collectors.cvm_collector import sync_cvm_dfp, sync_cvm_dfp_history, sync_cvm_itr
+from engine.collectors.cvm_events_collector import sync_cvm_events
+from engine.collectors.cvm_fii_collector import sync_cvm_fiis
+from engine.collectors.market_collector import sync_brapi_assets
+from engine.db import get_connection, load_env
 
-T = TypeVar("T")
 _CONN_LOCK = threading.Lock()
 _WARN_LOCK = threading.Lock()
 
 
-def safe_step(label: str, fn: Callable[[], T], default: T, warnings: list[str]) -> T:
+def safe_step[T](label: str, fn: Callable[[], T], default: T, warnings: list[str]) -> T:
     """Run a pipeline stage isolating network/upstream failures so local analysis never aborts."""
     try:
         return fn()
@@ -48,7 +48,7 @@ def safe_step(label: str, fn: Callable[[], T], default: T, warnings: list[str]) 
         return default
 
 
-def run_stage_isolated(label: str, fn: Callable[[Any], T], default: T, warnings: list[str]) -> T:
+def run_stage_isolated[T](label: str, fn: Callable[[Any], T], default: T, warnings: list[str]) -> T:
     """Execute a collector with its own DB connection so parallel threads never share sqlite/psycopg handles."""
     with _CONN_LOCK:
         worker_conn = get_connection()

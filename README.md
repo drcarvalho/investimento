@@ -86,8 +86,9 @@ docker compose up --build
 ## Executar Todos os Testes
 
 ```bash
-cd backend && npm test
-cd frontend && npm test && npm run build
+cd backend && npm run lint && npm test
+cd frontend && npm run lint && npm test && npm run build
+ruff check engine && mypy engine  # opcional, requer pip install ruff mypy
 python3 -m unittest discover -s engine/tests -v
 ```
 
@@ -117,7 +118,7 @@ Os mesmos testes (mais o smoke E2E com Playwright) rodam no CI a cada push/pull 
 
 ## Arquitetura
 
-- **Frontend** (`frontend/`): React 18 + React Router 7 + Vite 7, design system próprio em `frontend/src/styles/` (`tokens.css`, `theme.css`, `editorial.css`), temas claro/escuro e acessibilidade (skip-link, foco visível, `prefers-reduced-motion`).
+- **Frontend** (`frontend/`): React 18 + React Router 7 + Vite 7, design system próprio em `frontend/src/styles/` (`tokens.css`, `theme.css`, `editorial.css`), temas claro/escuro, paleta própria azul-petróleo + dourado com contraste WCAG AA verificado e acessibilidade (skip-link, foco visível, `prefers-reduced-motion`, alto contraste).
 - **Backend** (`backend/`): Express 4 em Node 26; SQLite local e PostgreSQL (Supabase/Neon) em produção, com isolamento por `user_id`.
 - **Motor quantitativo** (`engine/`): Python 3.12 (biblioteca padrão) que coleta BCB/CVM/brapi, calcula rankings e roda diariamente via GitHub Actions (`.github/workflows/daily-engine.yml`, seg–sex após o pregão).
 - **Deploy**: Vercel (`vercel.json`) ou Docker Compose (containers non-root). CI em `.github/workflows/ci.yml` roda testes de backend, frontend, engine e E2E (Playwright).

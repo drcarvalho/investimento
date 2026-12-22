@@ -9,7 +9,7 @@ import sqlite3
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -42,7 +42,8 @@ def _fetch_json(url: str, timeout: int = 12) -> dict:
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            data: dict = json.loads(resp.read().decode("utf-8"))
+            return data
     except urllib.error.HTTPError as e:
         status_code = e.code
         err_msg = ""
@@ -125,7 +126,7 @@ def fetch_v2_quotes(symbols: list[str]) -> list[dict]:
             "fiftyTwoWeekRange": d.get("fiftyTwoWeekRange"),
             "logoUrl": d.get("logourl") or f"https://icons.brapi.dev/icons/{sym}.svg",
             "marketTime": d.get("regularMarketTime"),
-            "updatedAt": d.get("regularMarketTime") or datetime.now(timezone.utc).isoformat(),
+            "updatedAt": d.get("regularMarketTime") or datetime.now(UTC).isoformat(),
         })
 
     return sanitized
@@ -133,7 +134,7 @@ def fetch_v2_quotes(symbols: list[str]) -> list[dict]:
 
 def sync_brapi_assets(conn: sqlite3.Connection) -> dict[str, int]:
     """Sync live stocks, FIIs, and ETFs from brapi free list endpoints into SQLite."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     counts = {"stocks": 0, "fiis": 0, "etfs": 0, "detailed": 0}
 
     # 1. Stocks list (free, no token)
@@ -379,7 +380,7 @@ def sync_brapi_assets(conn: sqlite3.Connection) -> dict[str, int]:
                 close = candle.get("close")
                 ts = candle.get("date")
                 if close and ts:
-                    dt = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+                    dt = datetime.fromtimestamp(ts, tz=UTC).strftime("%Y-%m-%d")
                     conn.execute(
                         """
                         INSERT INTO price_history (symbol, date, open, high, low, close, volume, source)
