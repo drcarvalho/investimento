@@ -1,13 +1,11 @@
 import PageHeader from '../components/ui/PageHeader';
 
-function LegalPage({ eyebrow, title, children }) {
+function LegalPage({ title, children }) {
   return (
     <div style={{ maxWidth: 760 }}>
-      <PageHeader eyebrow={eyebrow} title={title} />
+      <PageHeader title={title} />
       <div className="card disclaimer-banner disclaimer-banner-warn" role="note" style={{ marginBottom: '1.15rem' }}>
-        <strong>Minuta para revisão jurídica.</strong> Este texto é uma versão inicial, em
-        linguagem clara, e ainda passará por revisão de um advogado antes de valer como
-        documento oficial.
+        <strong>Minuta:</strong> ainda passará por revisão jurídica antes de valer como documento oficial.
       </div>
       <div className="card" style={{ padding: '1.3rem 1.45rem', fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
         {children}
@@ -20,47 +18,30 @@ const h2 = { fontSize: '1.02rem', fontWeight: 800, color: 'var(--text-primary)',
 
 export function Termos() {
   return (
-    <LegalPage eyebrow="Legal" title="Termos de Uso">
-      <h2 style={{ ...h2, marginTop: 0 }}>O que é o Investimento Flash</h2>
+    <LegalPage title="Termos de Uso">
+      <h2 style={{ ...h2, marginTop: 0 }}>O que é</h2>
       <p>
-        O Investimento Flash é uma ferramenta educacional de estudo e acompanhamento de
-        ativos da B3: cotações, indicadores, ranking quantitativo, carteira, alertas e
-        avisos pelo Telegram. Ele não é corretora, não executa ordens e não guarda seu
-        dinheiro.
+        Ferramenta educacional para estudar ativos da B3: cotações, indicadores, ranking, carteira e alertas. Não é corretora, não executa ordens e não guarda seu dinheiro.
       </p>
-      <h2 style={h2}>Não é recomendação de investimento</h2>
+      <h2 style={h2}>Não é recomendação</h2>
       <p>
-        Nenhum conteúdo aqui — rankings, destaques, cenários, alertas ou mensagens do bot —
-        é recomendação personalizada de compra ou venda, nem promessa de rentabilidade.
-        Cenários e simulações são exercícios educacionais baseados em dados passados;
-        rentabilidade passada não garante rentabilidade futura. Decisões de investimento
-        são suas, e você pode consultar um profissional habilitado (analista credenciado
-        conforme a regulamentação da CVM) antes de investir.
+        Nada aqui — ranking, destaques, cenários, alertas ou bot — é recomendação de compra ou venda, nem promessa de rentabilidade. Cenários usam dados passados; rentabilidade passada não garante a futura. A decisão é sua; considere um profissional habilitado (analista credenciado CVM).
       </p>
       <h2 style={h2}>Dados e atraso</h2>
       <p>
-        Usamos dados públicos e de fornecedores (B3, CVM, Banco Central e provedores de
-        cotação). Cotações podem ter atraso em relação ao pregão e podem conter erros ou
-        interrupções. Confira sempre a fonte oficial antes de tomar qualquer decisão.
+        Dados públicos e de fornecedores (B3, CVM, Banco Central, provedores de cotação). Cotações podem ter atraso, erros ou interrupções. Confira a fonte oficial antes de decidir.
       </p>
       <h2 style={h2}>Sua conta e seus dados</h2>
       <p>
-        Você é responsável pelas informações que cadastra (carteira, listas, teses e
-        alertas) e pela segurança do acesso à sua conta. Você pode exportar ou apagar seus
-        dados a qualquer momento na página de Planos, conforme a LGPD.
+        Você responde pelo que cadastra e pela segurança da conta. Exportar ou apagar seus dados: página de Planos (LGPD).
       </p>
       <h2 style={h2}>Planos pagos</h2>
       <p>
-        Recursos pagos, quando ativos, serão descritos na página de Planos com preço e
-        limites claros antes da contratação. Enquanto o pagamento estiver em modo
-        demonstração, nenhuma cobrança será feita.
+        Preço e limites aparecem em Planos antes da contratação. Em modo demonstração, nenhuma cobrança é feita.
       </p>
       <h2 style={h2}>Limitação de responsabilidade</h2>
       <p>
-        Fazemos o melhor para manter os dados corretos e o serviço no ar, mas não
-        garantimos disponibilidade contínua nem exatidão absoluta das informações. Não nos
-        responsabilizamos por decisões tomadas com base no conteúdo educacional da
-        plataforma.
+        Não garantimos disponibilidade contínua nem exatidão absoluta. Decisões com base no conteúdo educacional são suas.
       </p>
     </LegalPage>
   );
@@ -68,42 +49,30 @@ export function Termos() {
 
 export function Privacidade() {
   return (
-    <LegalPage eyebrow="Legal · LGPD" title="Política de Privacidade">
+    <LegalPage title="Privacidade (LGPD)">
       <h2 style={{ ...h2, marginTop: 0 }}>Quais dados coletamos</h2>
       <p>
-        Apenas o necessário para o serviço funcionar: dados da conta (como e-mail, quando
-        houver login), carteira e movimentações que você cadastra, favoritos, listas,
-        teses, alertas, preferências do bot e o vínculo com o Telegram, se você conectar.
-        Não pedimos senha de corretora nem dados bancários.
+        Só o necessário: conta (e-mail, se houver login), carteira, favoritos, listas, teses, alertas e vínculo com o Telegram, se conectar. Nunca senha de corretora ou dados bancários.
       </p>
       <h2 style={h2}>Para que usamos</h2>
       <p>
-        Para mostrar sua carteira e seus favoritos, disparar os alertas que você criou,
-        enviar as mensagens do bot que você escolheu e melhorar a experiência. Não
-        vendemos seus dados pessoais.
+        Para mostrar sua carteira, disparar seus alertas e enviar as mensagens escolhidas. Não vendemos seus dados.
       </p>
       <h2 style={h2}>Bot e Telegram</h2>
       <p>
-        Se você vincular o Telegram, guardamos o identificador necessário para enviar as
-        mensagens. Você pode parar de receber (opt-out) ou desvincular a qualquer momento
-        em Inteligência → Alertas e bot.
+        Guardamos o identificador para enviar mensagens. Parar (opt-out) ou desvincular: Inteligência → Alertas e bot.
       </p>
       <h2 style={h2}>Seus direitos (LGPD)</h2>
       <p>
-        Você pode acessar, exportar e apagar seus dados na página de Planos (seção Conta e
-        seus dados). Também pode pedir correção ou informações sobre o tratamento dos seus
-        dados pelos canais de contato do serviço.
+        Acessar, exportar e apagar: página de Planos. Correção ou informações: canais de contato do serviço.
       </p>
       <h2 style={h2}>Segurança e retenção</h2>
       <p>
-        Mantemos seus dados enquanto sua conta estiver ativa ou até você apagá-los.
-        Aplicamos medidas razoáveis de segurança, mas nenhum sistema é 100% imune — use uma
-        senha forte e exclusiva.
+        Dados mantidos enquanto a conta estiver ativa ou até você apagar. Nenhum sistema é 100% imune — use senha forte e exclusiva.
       </p>
       <h2 style={h2}>Cookies e armazenamento local</h2>
       <p>
-        Usamos o armazenamento do navegador para tema, favoritos em cache e preferências de
-        interface. Sem esses itens, partes da experiência podem não funcionar como esperado.
+        Armazenamento do navegador para tema, favoritos e preferências. Sem ele, partes podem não funcionar.
       </p>
     </LegalPage>
   );

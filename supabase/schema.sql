@@ -158,9 +158,7 @@ SELECT setval(
 
 
 -- Performance indexes for production queries
-CREATE INDEX IF NOT EXISTS idx_assets_sector ON assets (sector);
-CREATE INDEX IF NOT EXISTS idx_assets_type ON assets (asset_type);
-CREATE INDEX IF NOT EXISTS idx_quant_rankings_score ON quant_rankings (score DESC);
+-- (idx_assets_type_sector e idx_quant_rankings_score já criados acima)
 CREATE INDEX IF NOT EXISTS idx_bot_recommendations_date_symbol ON bot_recommendations (run_date DESC, symbol);
 
 CREATE TABLE IF NOT EXISTS corporate_events (

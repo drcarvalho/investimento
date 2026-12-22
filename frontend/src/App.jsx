@@ -57,14 +57,14 @@ function getPageTitle(pathname, search = '') {
     if (tab === 'movimentacoes') return 'Carteira — Movimentações';
     return 'Carteira';
   }
-  if (pathname === '/comparar') return 'Comparar Ativos';
-  if (pathname === '/planos') return 'Planos e Conta';
+  if (pathname === '/comparar') return 'Comparar';
+  if (pathname === '/planos') return 'Planos';
   if (pathname === '/termos') return 'Termos de Uso';
   if (pathname === '/privacidade') return 'Política de Privacidade';
   if (pathname === '/sobre') return 'Metodologia e Fontes';
   if (pathname.startsWith('/acoes/')) {
     const sym = decodeURIComponent(pathname.slice('/acoes/'.length).split('/')[0] || '').toUpperCase();
-    return sym ? `${sym} — Análise` : 'Análise do Ativo';
+    return sym ? `${sym}` : 'Ativo';
   }
   return 'Página não encontrada';
 }
@@ -78,14 +78,14 @@ function NotFoundPage() {
         Página não encontrada
       </h1>
       <p className="empty-state-desc" style={{ marginBottom: '0.6rem' }}>
-        Este endereço não existe ou foi alterado. Volte ao painel principal ou busque um ativo.
+        Este endereço não existe ou mudou.
       </p>
       <div style={{ display: 'flex', gap: '0.65rem', justifyContent: 'center', flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-primary" onClick={() => navigate('/')}>
           Ir para Hoje
         </button>
         <button type="button" className="btn btn-ghost" onClick={() => navigate('/explorar')}>
-          Explorar Ativos
+          Explorar
         </button>
       </div>
     </div>
@@ -286,7 +286,7 @@ function AppShell({ theme, toggleTheme }) {
     const onAuthRequired = (e) => {
       if (auth?.multiUserEnabled) {
         setAuthOpen(true);
-        showToast(e?.detail?.message || 'Entre na sua conta para continuar.', 'info');
+        showToast(e?.detail?.message || 'Entre para continuar.', 'info');
       }
     };
     window.addEventListener('auth-required', onAuthRequired);
@@ -356,7 +356,7 @@ function AppShell({ theme, toggleTheme }) {
           <div className="footer-col">
             <div className="footer-brand">Investimento Flash</div>
             <p className="footer-copy">
-              Portal independente de cotações, indicadores fundamentalistas, ranking quantitativo e acompanhamento patrimonial da B3.
+              Cotações, indicadores e carteira da B3 para estudar.
             </p>
           </div>
           <div className="footer-col">
@@ -366,16 +366,16 @@ function AppShell({ theme, toggleTheme }) {
               <Link to="/explorar" className="footer-link">Explorar</Link>
               <Link to="/inteligencia" className="footer-link">Inteligência</Link>
               <Link to="/carteira" className="footer-link">Carteira</Link>
-              <Link to="/planos" className="footer-link">Planos e Conta</Link>
+              <Link to="/planos" className="footer-link">Planos</Link>
               <Link to="/sobre" className="footer-link">Metodologia e fontes</Link>
               <Link to="/termos" className="footer-link">Termos de Uso</Link>
               <Link to="/privacidade" className="footer-link">Privacidade</Link>
             </div>
           </div>
           <div className="footer-col">
-            <div className="footer-heading">Fontes &amp; Transparência</div>
+            <div className="footer-heading">Fontes</div>
             <p className="footer-copy">
-              Dados públicos oficiais do Banco Central (SGS), CVM (DFP, ITR, IPE, FIIs) e brapi.dev. Conteúdo estritamente informativo — não constitui recomendação de investimento.
+              Banco Central (SGS), CVM e brapi.dev. Conteúdo informativo — não é recomendação de investimento.
             </p>
           </div>
         </div>

@@ -9,9 +9,9 @@ const PROFILE_KEY = 'investimento_profile_v1';
 
 const GOALS = [
   { key: 'dividendos', label: 'Renda com dividendos' },
-  { key: 'crescimento', label: 'Crescimento no longo prazo' },
+  { key: 'crescimento', label: 'Crescimento' },
   { key: 'aprender', label: 'Aprender a analisar' },
-  { key: 'acompanhar', label: 'Só acompanhar o mercado' },
+  { key: 'acompanhar', label: 'Acompanhar o mercado' },
 ];
 const PROFILES = [
   { key: 'iniciante', label: 'Iniciante' },
@@ -84,7 +84,7 @@ export default function Onboarding() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Boas-vindas ao Investimento Flash"
+      aria-label="Boas-vindas"
       style={{
         position: 'fixed',
         inset: 0,
@@ -101,7 +101,7 @@ export default function Onboarding() {
     >
       <div className="card" style={{ maxWidth: 520, width: '100%', padding: '1.4rem 1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <span className="page-eyebrow">Passo {step + 1} de 3 · menos de 1 minuto</span>
+          <span className="page-eyebrow">Passo {step + 1} de 3</span>
           <button type="button" className="icon-btn" onClick={() => finish()} aria-label="Pular introdução">
             <XIcon size={15} />
           </button>
@@ -111,8 +111,7 @@ export default function Onboarding() {
           <>
             <h2 style={titleStyle}>O que você quer fazer aqui?</h2>
             <p style={descStyle}>
-              Conte seu objetivo para a tela Hoje ficar pessoal. É só para organizar a
-              experiência — nada aqui é recomendação de investimento.
+              Só para organizar sua tela Hoje — nada aqui é recomendação.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '0.9rem' }}>
               {GOALS.map((g) => (
@@ -147,10 +146,9 @@ export default function Onboarding() {
 
         {step === 1 && (
           <>
-            <h2 style={titleStyle}>Escolha favoritos ou importe sua carteira</h2>
+            <h2 style={titleStyle}>Favorite ou importe sua carteira</h2>
             <p style={descStyle}>
-              Favorite alguns ativos para acompanhar na tela Hoje, ou importe suas posições
-              por CSV na Carteira.
+              Eles aparecem na tela Hoje.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '0.9rem' }}>
               {SUGGESTED.map((sym) => (
@@ -171,17 +169,16 @@ export default function Onboarding() {
               className="btn btn-secondary btn-sm"
               onClick={() => finish('/carteira?tab=movimentacoes')}
             >
-              Importar minha carteira (CSV)
+              Importar carteira (CSV)
             </button>
           </>
         )}
 
         {step === 2 && (
           <>
-            <h2 style={titleStyle}>Receba avisos no Telegram (opcional)</h2>
+            <h2 style={titleStyle}>Avisos no Telegram (opcional)</h2>
             <p style={descStyle}>
-              Conecte o bot para receber alertas dos seus ativos, dividendos e um resumo do
-              dia. Você pode fazer isso depois em Inteligência → Alertas e bot.
+              Alertas, dividendos e resumo do dia. Dá para fazer depois em Inteligência → Alertas e bot.
             </p>
             <button
               type="button"

@@ -24,22 +24,22 @@ const COMPARE_RANGES = [
 const fmt = fmtNum;
 
 const METRICS = [
-  { group: 'Mercado', label: 'Cotação Atual', get: (s) => s.price, format: (v) => (v != null ? `R$ ${fmt(v)}` : '—'), best: null },
-  { group: 'Mercado', label: 'Variação Dia', get: (s) => s.change, format: (v) => (v != null ? `${v >= 0 ? '+' : ''}${fmt(v, 2, '%')}` : '—'), best: 'max' },
-  { group: 'Valuation', label: 'P/L (menor positivo)', get: (s) => (s.valuation?.pl > 0 ? s.valuation.pl : null), format: (v) => fmt(v), best: 'min' },
-  { group: 'Valuation', label: 'P/VP (menor positivo)', get: (s) => (s.valuation?.pvp > 0 ? s.valuation.pvp : null), format: (v) => fmt(v), best: 'min' },
-  { group: 'Valuation', label: 'Dividend Yield (12m)', get: (s) => s.valuation?.dividendYield, format: (v) => fmt(v, 2, '%'), best: 'max' },
+  { group: 'Mercado', label: 'Cotação', get: (s) => s.price, format: (v) => (v != null ? `R$ ${fmt(v)}` : '—'), best: null },
+  { group: 'Mercado', label: 'Variação hoje', get: (s) => s.change, format: (v) => (v != null ? `${v >= 0 ? '+' : ''}${fmt(v, 2, '%')}` : '—'), best: 'max' },
+  { group: 'Valuation', label: 'P/L', get: (s) => (s.valuation?.pl > 0 ? s.valuation.pl : null), format: (v) => fmt(v), best: 'min' },
+  { group: 'Valuation', label: 'P/VP', get: (s) => (s.valuation?.pvp > 0 ? s.valuation.pvp : null), format: (v) => fmt(v), best: 'min' },
+  { group: 'Valuation', label: 'DY (12m)', get: (s) => s.valuation?.dividendYield, format: (v) => fmt(v, 2, '%'), best: 'max' },
   { group: 'Valuation', label: 'EV / EBITDA', get: (s) => (s.valuation?.evEbitda > 0 ? s.valuation.evEbitda : null), format: (v) => fmt(v), best: 'min' },
   { group: 'Rentabilidade', label: 'ROE', get: (s) => s.rentabilidade?.roe, format: (v) => fmt(v, 2, '%'), best: 'max' },
   { group: 'Rentabilidade', label: 'ROIC', get: (s) => s.rentabilidade?.roic, format: (v) => fmt(v, 2, '%'), best: 'max' },
   { group: 'Rentabilidade', label: 'Margem Líquida', get: (s) => s.rentabilidade?.margemLiquida, format: (v) => fmt(v, 2, '%'), best: 'max' },
-  { group: 'Crescimento', label: 'Crescimento de Receita', get: (s) => s.crescimento?.receita, format: (v) => (v != null ? `${v >= 0 ? '+' : ''}${fmt(v, 1, '%')}` : '—'), best: 'max' },
-  { group: 'Crescimento', label: 'Crescimento de Lucro', get: (s) => s.crescimento?.lucro, format: (v) => (v != null ? `${v >= 0 ? '+' : ''}${fmt(v, 1, '%')}` : '—'), best: 'max' },
+  { group: 'Crescimento', label: 'Cresc. receita', get: (s) => s.crescimento?.receita, format: (v) => (v != null ? `${v >= 0 ? '+' : ''}${fmt(v, 1, '%')}` : '—'), best: 'max' },
+  { group: 'Crescimento', label: 'Cresc. lucro', get: (s) => s.crescimento?.lucro, format: (v) => (v != null ? `${v >= 0 ? '+' : ''}${fmt(v, 1, '%')}` : '—'), best: 'max' },
   { group: 'Endividamento', label: 'Dívida Líquida (R$)', get: (s) => s.endividamento?.dividaLiquida, format: (v) => fmtMoney(v), best: 'min' },
   { group: 'Endividamento', label: 'Dív. Líquida / EBITDA', get: (s) => s.endividamento?.dividaLiquidaEbitda, format: (v) => fmt(v), best: 'min' },
-  { group: 'Preço Justo', label: 'Valor Intrínseco (Graham)', get: (s) => s.fairValue?.grahamPrice, format: (v) => (v != null ? `R$ ${fmt(v)}` : '—'), best: null },
-  { group: 'Preço Justo', label: 'Margem Graham (%)', get: (s) => s.fairValue?.grahamUpside, format: (v) => (v != null ? `${v >= 0 ? '+' : ''}${fmt(v, 1, '%')}` : '—'), best: 'max' },
-  { group: 'Saúde', label: 'Score Fundamentalista', get: (s) => s.viability?.score, format: (v) => (v != null ? `${v}/100` : '—'), best: 'max' },
+  { group: 'Preço justo', label: 'Graham', get: (s) => s.fairValue?.grahamPrice, format: (v) => (v != null ? `R$ ${fmt(v)}` : '—'), best: null },
+  { group: 'Preço justo', label: 'Margem Graham (%)', get: (s) => s.fairValue?.grahamUpside, format: (v) => (v != null ? `${v >= 0 ? '+' : ''}${fmt(v, 1, '%')}` : '—'), best: 'max' },
+  { group: 'Saúde', label: 'Score', get: (s) => s.viability?.score, format: (v) => (v != null ? `${v}/100` : '—'), best: 'max' },
 ];
 
 
@@ -134,13 +134,13 @@ function MultiHistoryChart({ tickers }) {
         <div>
           <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ color: 'var(--brand-text)', display: 'flex' }}><TrendingUpIcon size={17} /></span>
-            Evolução Histórica Comparada (Retorno % Acumulado)
+            Retorno acumulado
           </h3>
           <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-            Passe o mouse ou clique em um ticker da legenda para destacar sua curva de retorno.
+            Toque num ticker para destacar a curva.
           </div>
         </div>
-        <div className="segmented-tabs" role="group" aria-label="Período da comparação">
+        <div className="segmented-tabs" role="group" aria-label="Período">
           {COMPARE_RANGES.map((r) => (
             <button key={r.key} type="button" onClick={() => setRange(r.key)} className={`segmented-tab mono ${range === r.key ? 'active' : ''}`}>
               {r.label}
@@ -153,7 +153,7 @@ function MultiHistoryChart({ tickers }) {
         <div className="skeleton" style={{ height: 220 }} />
       ) : normalized.length === 0 ? (
         <div style={{ padding: '1.75rem 1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem', background: 'var(--bg-surface-subtle)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-strong)' }}>
-          Nenhum dos ativos selecionados possui série histórica carregada para este período no momento.
+          Sem histórico para este período.
         </div>
       ) : (
         <>
@@ -225,7 +225,7 @@ function MultiHistoryChart({ tickers }) {
               viewBox={`0 0 ${W} ${H}`}
               style={{ width: '100%', height: 'auto', display: 'block', cursor: 'crosshair', touchAction: 'pan-y' }}
               role="img"
-              aria-label="Gráfico comparativo de retorno acumulado"
+              aria-label="Retorno acumulado"
               onMouseMove={(e) => updatePointer(e.clientX, e.currentTarget)}
               onMouseLeave={() => setHoverIdx(null)}
               onTouchStart={(e) => { if (e.touches[0]) updatePointer(e.touches[0].clientX, e.currentTarget); }}
@@ -383,7 +383,7 @@ function Compare() {
     e.preventDefault();
     const t = sanitizeTicker(newTicker);
     if (!t) {
-      showToast('Ticker inválido (ex: BBAS3, WEGE3).', 'error');
+      showToast('Ticker inválido (ex.: BBAS3).', 'error');
       return;
     }
     if (tickers.includes(t) || tickers.length >= 5) return;
@@ -406,13 +406,13 @@ function Compare() {
       setTickers([anchor, ...peerSymbols].slice(0, 5));
       showToast(`Comparando ${anchor} com pares do setor ${res.sector}!`, 'success');
     } catch {
-      showToast('Não foi possível carregar pares do setor.', 'error');
+      showToast('Não foi possível carregar os pares.', 'error');
     }
   };
 
   const copyLink = () => {
     navigator.clipboard?.writeText(window.location.href).then(() => {
-      showToast('Link da comparação copiado!', 'success');
+      showToast('Link copiado.', 'success');
     });
   };
 
@@ -421,9 +421,8 @@ function Compare() {
   return (
     <div>
       <PageHeader
-        eyebrow="Análise Comparativa"
-        title="Comparador de Ativos"
-        subtitle="Coloque até 5 ativos lado a lado para comparar múltiplos, rentabilidade, dívida e retorno histórico."
+        title="Comparar"
+        subtitle="Até 5 ativos lado a lado."
         actions={(
           <>
             {tickers[0] && (
@@ -477,7 +476,7 @@ function Compare() {
             })}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-subtle)' }}>Duelos prontos:</span>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-subtle)' }}>Prontos:</span>
             {[
               { label: 'Bancos', list: ['ITUB4', 'BBAS3', 'BBDC4', 'SANB11'] },
               { label: 'Commodities', list: ['PETR4', 'VALE3', 'PRIO3', 'SUZB3'] },
@@ -500,7 +499,7 @@ function Compare() {
           <form onSubmit={addTicker} style={styles.addForm}>
             <select
               value=""
-              aria-label="Selecionar ativo para adicionar à comparação"
+              aria-label="Escolher ativo"
               onChange={(e) => {
                 const v = e.target.value;
                 if (v && !tickers.includes(v)) setTickers([...tickers, v]);
@@ -508,7 +507,7 @@ function Compare() {
               className="field-input"
               style={{ flex: '1 1 150px', minWidth: 145 }}
             >
-              <option value="">+ Escolher ação...</option>
+              <option value="">+ Escolher...</option>
               {available
                 .filter((sym) => !tickers.includes(sym))
                 .map((sym) => (
@@ -518,9 +517,9 @@ function Compare() {
             <input
               type="text"
               value={newTicker}
-              aria-label="Digitar ticker para adicionar à comparação"
+              aria-label="Digitar ticker"
               onChange={(e) => setNewTicker(e.target.value.toUpperCase())}
-              placeholder="Ou digite ticker..."
+              placeholder="Ou digite o ticker"
               className="field-input mono"
               style={{ flex: '1 1 130px', minWidth: 120 }}
             />
@@ -539,10 +538,10 @@ function Compare() {
       {!loading && interpretations.length > 0 && (
         <div className="card" style={{ padding: '1.15rem 1.35rem', marginBottom: '1.25rem' }}>
           <h3 style={{ margin: '0 0 0.25rem 0', fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-            Resumo Comparativo
+            Resumo
           </h3>
           <p style={{ margin: '0 0 0.65rem 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Síntese automática calculada exclusivamente a partir dos indicadores disponíveis.
+            Só com os indicadores disponíveis — sem recomendação.
           </p>
           <ul style={{ margin: 0, paddingLeft: '1.15rem', display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
             {interpretations.map((line, i) => (
@@ -560,7 +559,7 @@ function Compare() {
           </div>
         ) : dataList.length === 0 ? (
           <div style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-            Adicione ativos acima para começar a comparação.
+            Adicione ativos acima.
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
@@ -573,7 +572,7 @@ function Compare() {
                       <Link
                         to={`/acoes/${s.symbol}`}
                         style={{ ...styles.stockHeaderCell, textDecoration: 'none' }}
-                        title={`Abrir análise completa de ${s.symbol}`}
+                        title={`Abrir ${s.symbol}`}
                       >
                         <StockLogo src={s.logo} symbol={s.symbol} size={38} radius={9} />
                         <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>{s.symbol}</div>

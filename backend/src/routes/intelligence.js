@@ -131,7 +131,7 @@ function buildFallbackRankings() {
     const score = Number(Math.min(100, valScore + profScore + divScore + debtScore + growthScore).toFixed(1));
     const classification =
       score >= 76 && deteriorationFlags.length === 0
-        ? 'Oportunidade Forte'
+        ? 'Fundamentos Fortes'
         : score >= 62 && deteriorationFlags.length <= 1
           ? 'Fundamentos Sólidos'
           : score >= 45
@@ -227,8 +227,8 @@ router.get('/rankings', async (req, res) => {
           logo: r.logo || live?.logo || `https://icons.brapi.dev/icons/${r.symbol}.svg`,
           sector: r.sector || st.sector || 'B3',
           sectorRank: r.sector_rank,
-          price: live?.close ?? r.price ?? st.price ?? null,
-          change: live?.change ?? r.change_pct ?? st.change ?? null,
+          price: live?.close ?? r.price ?? null,
+          change: live?.change ?? r.change_pct ?? null,
           score: r.score,
           classification: r.classification,
           breakdown: {
@@ -421,7 +421,7 @@ router.get('/fii-rankings', async (req, res) => {
         pvp == null && dy == null
           ? 'Sem Fundamentos CVM'
           : score >= 76 && deteriorationFlags.length === 0
-            ? 'Oportunidade Forte'
+            ? 'Fundamentos Fortes'
             : score >= 60 && deteriorationFlags.length === 0
               ? 'Fundamentos Sólidos'
               : score >= 42
@@ -461,7 +461,7 @@ router.get('/fii-rankings', async (req, res) => {
   }
 });
 
-// GET /api/intelligence/top-picks — Top 10 educational buy recommendations
+// GET /api/intelligence/top-picks — destaques quantitativos para estudo (sem recomendação)
 router.get('/top-picks', async (req, res) => {
   try {
     // Try DB rankings first (with strict timeout); fall back to buildFallbackRankings()
@@ -490,7 +490,7 @@ router.get('/top-picks', async (req, res) => {
       picks = rows.map((r) => {
         const live = liveMap.get(r.symbol.toUpperCase());
         const st = staticIndicators[r.symbol.toUpperCase()] || {};
-        const price = live?.close ?? r.price ?? st.price ?? null;
+        const price = live?.close ?? r.price ?? null;
         const metrics = {
           pl: r.pl ?? st.valuation?.pl ?? null,
           pvp: r.pvp ?? st.valuation?.pvp ?? null,
@@ -506,7 +506,7 @@ router.get('/top-picks', async (req, res) => {
           logo: r.logo || live?.logo || `https://icons.brapi.dev/icons/${r.symbol}.svg`,
           sector: r.sector || st.sector || 'B3',
           price,
-          change: live?.change ?? r.change_pct ?? st.change ?? null,
+          change: live?.change ?? r.change_pct ?? null,
           score: r.score,
           metrics,
           projections: buildProjections(price, metrics, st),
@@ -553,7 +553,7 @@ router.get('/top-picks', async (req, res) => {
     });
   } catch (err) {
     console.error('Error fetching top picks:', err.message);
-    res.status(500).json({ error: 'Falha ao carregar recomendações de estudo' });
+    res.status(500).json({ error: 'Falha ao carregar destaques de estudo' });
   }
 });
 
@@ -625,7 +625,7 @@ router.get('/projections', async (req, res) => {
       assets = rows.map((r) => {
         const live = liveMap.get(r.symbol.toUpperCase());
         const st = staticIndicators[r.symbol.toUpperCase()] || {};
-        const price = live?.close ?? r.price ?? st.price ?? null;
+        const price = live?.close ?? r.price ?? null;
         const metrics = {
           pl: r.pl ?? st.valuation?.pl,
           pvp: r.pvp ?? st.valuation?.pvp,
@@ -650,7 +650,7 @@ router.get('/projections', async (req, res) => {
       assets = buildFallbackRankings().slice(0, 10).map((r) => {
         const live = liveMap.get(r.symbol.toUpperCase());
         const st = staticIndicators[r.symbol.toUpperCase()] || {};
-        const price = live?.close ?? r.price ?? st.price ?? null;
+        const price = live?.close ?? r.price ?? null;
         const metrics = {
           pl: st.valuation?.pl ?? null,
           pvp: st.valuation?.pvp ?? null,

@@ -78,9 +78,8 @@ function Assets({ embedded = false }) {
   return (
     <div>
       <PageHeader embedded={embedded}
-        eyebrow="B3 · Fundos Listados"
         title="FIIs e ETFs"
-        subtitle="Cotações (podem ter atraso) combinadas com P/VP e Dividend Yield oficiais da CVM."
+        subtitle="P/VP e DY oficiais da CVM; cotações podem ter atraso."
         actions={(
           <>
             {watchlist.length >= 2 && (
@@ -89,7 +88,7 @@ function Assets({ embedded = false }) {
                 className="btn btn-secondary btn-sm"
                 onClick={() => navigate(`/comparar?tickers=${watchlist.slice(0, 4).join(',')}`)}
               >
-                <ScaleIcon size={14} /> Comparar favoritos
+                <ScaleIcon size={14} /> Comparar
               </button>
             )}
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => loadAssets(assetType)}>
@@ -107,17 +106,17 @@ function Assets({ embedded = false }) {
             <strong className="kpi-card-value">{items.length}</strong>
           </div>
           <div className="kpi-card">
-            <span className="kpi-card-label">Em Alta Hoje</span>
+            <span className="kpi-card-label">Em alta hoje</span>
             <strong className="kpi-card-value" style={{ color: 'var(--positive)' }}>{upCount}</strong>
           </div>
           {assetType === 'fii' && (
             <>
               <div className="kpi-card">
-                <span className="kpi-card-label">Com Desconto (P/VP &lt; 1)</span>
+                <span className="kpi-card-label">P/VP abaixo de 1</span>
                 <strong className="kpi-card-value" style={{ color: 'var(--brand-text)' }}>{discountedFiis}</strong>
               </div>
               <div className="kpi-card">
-                <span className="kpi-card-label">DY Anualizado ≥ 9%</span>
+                <span className="kpi-card-label">DY ≥ 9%</span>
                 <strong className="kpi-card-value" style={{ color: 'var(--positive)' }}>{highDyFiis}</strong>
               </div>
             </>
@@ -133,14 +132,14 @@ function Assets({ embedded = false }) {
             className={`tab-btn ${assetType === 'fii' ? 'active' : ''}`}
             onClick={() => setAssetType('fii')}
           >
-            Fundos Imobiliários (FIIs)
+            FIIs
           </button>
           <button
             type="button"
             className={`tab-btn ${assetType === 'etf' ? 'active' : ''}`}
             onClick={() => setAssetType('etf')}
           >
-            ETFs de Índice
+            ETFs
           </button>
         </div>
 
@@ -151,7 +150,7 @@ function Assets({ embedded = false }) {
             inputMode="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={assetType === 'fii' ? 'Filtrar FII (ex: MXRF11, HGLG11...)' : 'Filtrar ETF (ex: BOVA11, SMAL11...)'}
+            placeholder={assetType === 'fii' ? 'Buscar FII (MXRF11...)' : 'Buscar ETF (BOVA11...)'}
             aria-label={assetType === 'fii' ? 'Filtrar FII' : 'Filtrar ETF'}
             className="field-input"
             style={{ paddingLeft: '2.35rem', paddingRight: query ? '2.1rem' : '0.78rem' }}
@@ -177,7 +176,7 @@ function Assets({ embedded = false }) {
 
       <div className="card" style={{ overflow: 'hidden' }}>
         <div style={styles.meta}>
-          <span>Exibindo <strong className="num">{filtered.length}</strong> {assetType === 'fii' ? 'FIIs' : 'ETFs'} listados na B3</span>
+          <span>Exibindo <strong className="num">{filtered.length}</strong> {assetType === 'fii' ? 'FIIs' : 'ETFs'} na B3</span>
         </div>
 
         {loading ? (

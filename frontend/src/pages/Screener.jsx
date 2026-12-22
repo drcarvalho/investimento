@@ -89,7 +89,7 @@ function Screener({ embedded = false }) {
   const saveCurrentFilter = () => {
     const payload = { query, sector, viability, minDy, maxPl, minRoe, maxPvp, onlyStarred };
     localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(payload));
-    showToast('Filtro salvo no navegador!', 'success');
+    showToast('Filtro salvo.', 'success');
   };
 
   const loadSavedFilter = () => {
@@ -109,9 +109,9 @@ function Screener({ embedded = false }) {
       setMaxPvp(f.maxPvp || '');
       setOnlyStarred(Boolean(f.onlyStarred));
       setActivePreset('salvo');
-      showToast('Filtro salvo aplicado!', 'info');
+      showToast('Filtro aplicado.', 'info');
     } catch {
-      showToast('Erro ao carregar filtro salvo.', 'error');
+      showToast('Não foi possível carregar o filtro.', 'error');
     }
   };
 
@@ -231,7 +231,7 @@ function Screener({ embedded = false }) {
     a.download = `screening-b3-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Exportado ${filtered.length} ações em CSV.`, 'success');
+    showToast(`${filtered.length} ações exportadas.`, 'success');
   };
 
   const sortArrow = (k) => (sortKey === k ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '');
@@ -241,16 +241,15 @@ function Screener({ embedded = false }) {
   return (
     <div>
       <PageHeader embedded={embedded}
-        eyebrow="B3 · Filtro Fundamentalista"
-        title="Filtro de Ações"
-        subtitle="Filtre empresas listadas por P/L, P/VP, dividendos, rentabilidade e margem de segurança."
+        title="Ações"
+        subtitle="Filtre por P/L, P/VP, DY, ROE e margem."
         actions={(
           <>
             <button type="button" className="btn btn-ghost btn-sm" onClick={saveCurrentFilter}>
-              Salvar filtro
+              Salvar
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={loadSavedFilter}>
-              Carregar salvo
+              Carregar
             </button>
             <button type="button" className="btn btn-primary btn-sm" onClick={exportCsv} disabled={filtered.length === 0}>
               <DownloadIcon size={14} /> Exportar CSV
@@ -266,18 +265,18 @@ function Screener({ embedded = false }) {
 
       {/* Quick Presets */}
       <div className="mobile-hscroll" style={styles.presetsRow}>
-        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}>Estratégias:</span>
+        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}>Atalhos:</span>
         <button type="button" onClick={() => applyPreset('atrativas')} className={`chip-btn ${activePreset === 'atrativas' ? 'active' : ''}`}>
-          Selo Atrativa
+          Fundamentos fortes
         </button>
         <button type="button" onClick={() => applyPreset('dividendos')} className={`chip-btn ${activePreset === 'dividendos' ? 'active' : ''}`}>
           Dividendos (DY ≥ 6%)
         </button>
         <button type="button" onClick={() => applyPreset('baratas')} className={`chip-btn ${activePreset === 'baratas' ? 'active' : ''}`}>
-          Descontadas (P/L ≤ 10 & P/VP ≤ 1,5)
+          Descontadas
         </button>
         <button type="button" onClick={() => applyPreset('qualidade')} className={`chip-btn ${activePreset === 'qualidade' ? 'active' : ''}`}>
-          Alta Rentabilidade (ROE ≥ 15%)
+          ROE alto
         </button>
         <button type="button" onClick={() => applyPreset('favoritos')} className={`chip-btn ${activePreset === 'favoritos' ? 'active' : ''}`}>
           <StarIcon size={13} filled={activePreset === 'favoritos'} /> Favoritos
@@ -294,7 +293,7 @@ function Screener({ embedded = false }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
             <div style={{ ...styles.field, flex: '1 1 240px' }}>
-              <label htmlFor="scr-query" style={styles.label}>Ticker / Empresa</label>
+              <label htmlFor="scr-query" style={styles.label}>Buscar</label>
               <input id="scr-query" type="search" inputMode="search" value={query} onChange={(e) => { setQuery(e.target.value); setActivePreset(''); }} placeholder="Ex: PETR4, Banco..." className="field-input" />
             </div>
             <div style={{ ...styles.field, flex: '1 1 200px', maxWidth: 260 }}>
@@ -325,27 +324,27 @@ function Screener({ embedded = false }) {
               <div style={styles.field}>
                 <label htmlFor="scr-viability" style={styles.label}>Viabilidade</label>
                 <select id="scr-viability" value={viability} onChange={(e) => { setViability(e.target.value); setActivePreset(''); }} className="field-input">
-                  <option value="Todos">Todos os selos</option>
-                  <option value="azulim">Atrativa</option>
+                  <option value="Todos">Todos</option>
+                  <option value="azulim">Fundamentos fortes</option>
                   <option value="viavel">Viável</option>
-                  <option value="atencao">Requer atenção</option>
+                  <option value="atencao">Atenção</option>
                   <option value="risco">Alto risco</option>
                 </select>
               </div>
               <div style={styles.field}>
-                <label htmlFor="scr-min-dy" style={styles.label}>DY Mínimo (%)</label>
+                <label htmlFor="scr-min-dy" style={styles.label}>DY mín. (%)</label>
                 <input id="scr-min-dy" type="number" inputMode="decimal" step="0.5" value={minDy} onChange={(e) => { setMinDy(e.target.value); setActivePreset(''); }} placeholder="Ex: 6" className="field-input" />
               </div>
               <div style={styles.field}>
-                <label htmlFor="scr-max-pl" style={styles.label}>P/L Máximo</label>
+                <label htmlFor="scr-max-pl" style={styles.label}>P/L máx.</label>
                 <input id="scr-max-pl" type="number" inputMode="decimal" step="1" value={maxPl} onChange={(e) => { setMaxPl(e.target.value); setActivePreset(''); }} placeholder="Ex: 15" className="field-input" />
               </div>
               <div style={styles.field}>
-                <label htmlFor="scr-min-roe" style={styles.label}>ROE Mínimo (%)</label>
+                <label htmlFor="scr-min-roe" style={styles.label}>ROE mín. (%)</label>
                 <input id="scr-min-roe" type="number" inputMode="decimal" step="1" value={minRoe} onChange={(e) => { setMinRoe(e.target.value); setActivePreset(''); }} placeholder="Ex: 15" className="field-input" />
               </div>
               <div style={styles.field}>
-                <label htmlFor="scr-max-pvp" style={styles.label}>P/VP Máximo</label>
+                <label htmlFor="scr-max-pvp" style={styles.label}>P/VP máx.</label>
                 <input id="scr-max-pvp" type="number" inputMode="decimal" step="0.1" value={maxPvp} onChange={(e) => { setMaxPvp(e.target.value); setActivePreset(''); }} placeholder="Ex: 2" className="field-input" />
               </div>
             </div>
@@ -361,7 +360,7 @@ function Screener({ embedded = false }) {
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '0.76rem', color: 'var(--text-subtle)' }}>
-              Selecione 2 a 5 empresas para comparar
+              Selecione 2 a 5 para comparar
             </span>
             <div className="segmented-tabs desktop-only-inline" role="group" aria-label="Densidade das linhas">
               <button
@@ -394,12 +393,12 @@ function Screener({ embedded = false }) {
               {onlyStarred ? <StarIcon size={20} /> : <FilterIcon size={20} />}
             </span>
             <h2 className="empty-state-title">
-              {onlyStarred ? 'Nenhum favorito cadastrado' : 'Nenhuma ação encontrada'}
+              {onlyStarred ? 'Sem favoritos' : 'Nenhuma ação'}
             </h2>
             <p className="empty-state-desc">
               {onlyStarred
-                ? 'Você ainda não favoritou nenhuma empresa. Clique na estrela em qualquer ação para acompanhar seus favoritos aqui.'
-                : 'Nenhuma empresa corresponde aos filtros selecionados. Ajuste os critérios ou limpe os filtros.'}
+                ? 'Nenhum favorito ainda. Toque na estrela de uma ação.'
+                : 'Nada com esses filtros. Ajuste ou limpe.'}
             </p>
             {hasFilters && (
               <button type="button" className="btn btn-ghost" onClick={clearFilters}>
@@ -607,7 +606,7 @@ function Screener({ embedded = false }) {
           {filtered.length > visibleLimit && (
             <div className="table-footer-bar">
               <span>
-                Exibindo <strong className="num">{visibleLimit}</strong> de <strong className="num">{filtered.length}</strong> empresas filtradas
+                Exibindo <strong className="num">{visibleLimit}</strong> de <strong className="num">{filtered.length}</strong> ações
               </span>
               <button
                 type="button"
@@ -635,7 +634,7 @@ function Screener({ embedded = false }) {
             style={{ padding: '0.42rem 0.95rem', fontSize: '0.82rem', borderRadius: '999px' }}
             onClick={() => navigate(`/comparar?tickers=${selected.join(',')}`)}
           >
-            <ScaleIcon size={14} /> Comparar agora
+            <ScaleIcon size={14} /> Comparar
           </button>
           <button
             type="button"

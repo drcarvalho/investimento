@@ -69,17 +69,18 @@ O **Investimento Flash** é uma plataforma web de inteligência financeira focad
 ```text
 investimento/
 ├── README.md / CONTEXTO_IA.md / MELHORIAS.md
-├── docker-compose.yml
-├── .github/workflows/ci.yml
+├── docker-compose.yml / vercel.json / api/index.js (entrypoint serverless legado)
+├── .github/workflows/                # ci.yml, daily-engine.yml
+├── supabase/                         # schema.sql, rls-multiusuario.sql (opcional)
 ├── backend/
 │   ├── .env.example
 │   ├── data.db                            # SQLite compartilhado (WAL)
 │   ├── src/
 │   │   ├── index.js / app.js              # entrypoint, Express, rate limit, health/metrics
 │   │   ├── models/db.js                   # schema idempotente (SQLite/Postgres)
-│   │   ├── middleware/                    # security.js, observability.js
+│   │   ├── middleware/                    # security.js, observability.js, auth.js
 │   │   ├── utils/validation.js
-│   │   ├── services/                      # brapi.js, bcb.js, bolsai.js (+ alertas/bot/billing)
+│   │   ├── services/                      # brapi, bcb, bolsai, alerts, telegram, billing, importCsv, cacheStore
 │   │   └── routes/                        # market, indicators, rankings, search, assets,
 │   │                                      # intelligence, watchlists, notes, investments,
 │   │                                      # alerts, bot, billing, account, import
@@ -90,14 +91,14 @@ investimento/
 │       ├── App.jsx                        # router (4 seções + redirects), tema, skip-link
 │       ├── api.js
 │       ├── styles/                        # tokens.css + theme.css + editorial.css
-│       ├── components/                    # CommandPalette, MacroBar, MarketHeatmap,
+│       ├── components/                    # CommandPalette, MarketHeatmap,
 │       │                                  # PriceChart, RadarChart, DividendsPanel, etc.
 │       └── pages/                         # telas das 4 seções + detalhe do ativo + conta
 └── engine/
     ├── run_daily.py                       # orquestrador CLI
     ├── analyzer.py                        # score 0-100, ranking, deterioração
-    ├── collectors/                        # bcb, market (brapi), cvm, cvm_fii
-    ├── bot/                               # daily_bot.py, evaluator.py
+    ├── collectors/                        # bcb, market (brapi), cvm, cvm_fii, cvm_events
+    ├── bot/                               # daily_bot.py, evaluator.py, target_alerts.py
     └── tests/test_engine.py
 ```
 
@@ -137,7 +138,7 @@ Local: `backend/data.db` com `PRAGMA journal_mode = WAL`, `busy_timeout = 5000` 
 ### Mercado, ativos e inteligência (existentes)
 - `GET /api/health`, `GET /api/auth/status`, `GET /api/openapi.json`, `GET /api/metrics` (protegido)
 - `GET /api/market`, `GET /api/macro` (BCB SGS), `GET /api/assets?type=stock|fii|etf&q=`, `GET /api/assets/:symbol/dividends`, `GET /api/search?q=`
-- `GET /api/indicators`, `GET /api/indicators/:symbol`, `GET /api/indicators/:symbol/history?range=1mo|3mo|6mo|1y` (série **real**, nunca sintética), `GET /api/rankings`
+- `GET /api/indicators`, `GET /api/indicators/:symbol`, `GET /api/indicators/:symbol/history?range=1d|5d|1mo|3mo|6mo|1y|5y` (série **real**, nunca sintética; período inválido retorna 400), `GET /api/rankings`
 - `GET /api/intelligence/rankings`, `GET /api/intelligence/recommendations`, `GET /api/intelligence/sector-peers/:symbol`
 - `POST /api/intelligence/run` — dispara o motor (rate limit, cooldown, `ADMIN_API_KEY` em produção; loopback em dev)
 - `GET/PUT /api/notes/:symbol`, `GET/POST/DELETE /api/watchlists` (+ itens), CRUD `/api/investments` e `GET /api/investments/summary`
@@ -155,7 +156,7 @@ Local: `backend/data.db` com `PRAGMA journal_mode = WAL`, `busy_timeout = 5000` 
 
 ## 6. Regras de Negócio (v4)
 
-- **Limites por plano** (aplicados no backend, nunca só na UI): **Free** = 3 alertas ativos, 10 favoritos, 1 lista; **Pro** = 50 alertas, 200 favoritos, 20 listas. Ao exceder, erro claro indicando o limite — sem apagar dados existentes em downgrade sem aviso.
+- **Limites por plano** (aplicados no backend, nunca só na UI): **Free** = 3 alertas **ativos** (pausados não contam; reativar confere o limite e pode retornar 402), 10 favoritos, 1 lista; **Pro** = 50 alertas ativos, 200 favoritos, 20 listas. Ao exceder, erro claro indicando o limite — sem apagar dados existentes em downgrade sem aviso.
 - **Alertas são critérios do usuário**: tipos preço/variação/dividendo/deterioração de score; o sistema avisa que o critério foi atingido, sem linguagem de recomendação ("compre/venda") e sem promessa de resultado.
 - **Telegram em modo degradado**: sem `TELEGRAM_BOT_TOKEN`, vínculo/envio ficam indisponíveis com mensagem honesta; o restante do produto funciona. Código de vínculo é de uso único e expira.
 - **Pagamento em demonstração nunca cobra**: com `BILLING_DEMO_MODE` ativo, o fluxo é simulado e **rotulado como demonstração** na UI e nas respostas; cobrança real só com provedor configurado (`PAYMENT_PROVIDER`/`PAYMENT_CHECKOUT_URL`/`PAYMENT_WEBHOOK_SECRET`) e demo desligado.

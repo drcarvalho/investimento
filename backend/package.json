@@ -6,7 +6,7 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "test": "node --test tests/*.test.js",
-    "lint": "eslint src tests seed.js"
+    "lint": "eslint src tests"
   },
   "dependencies": {
     "cors": "^2.8.5",

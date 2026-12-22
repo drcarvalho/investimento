@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { resolveUserId } = require('../utils/user');
 const db = require('../models/db');
 const staticIndicators = require('../data/indicators-static.json');
 const { getFullStockList, getFundsList } = require('../services/brapi');
@@ -23,10 +24,6 @@ function resolveAssetType(sym, dbAsset, liveItem) {
   if (ETF_SYMBOLS.has(sym)) return 'etf';
   if (sym.endsWith('11')) return 'fii';
   return 'stock';
-}
-
-function resolveUserId(req) {
-  return req.user?.id ? String(req.user.id) : 'default';
 }
 
 function validatePositionFields(body) {
@@ -112,8 +109,7 @@ async function enrichPositions(rows) {
     const currentPrice =
       (typeof live?.price === 'number' && live.price > 0 ? live.price : null) ??
       (typeof asset?.price === 'number' && asset.price > 0 ? asset.price : null) ??
-      (typeof r.current_price === 'number' && r.current_price > 0 ? r.current_price : null) ??
-      (typeof st.price === 'number' && st.price > 0 ? st.price : null);
+      (typeof r.current_price === 'number' && r.current_price > 0 ? r.current_price : null);
 
     const dy =
       (typeof fund?.dy === 'number' && fund.dy >= 0 ? fund.dy : null) ??

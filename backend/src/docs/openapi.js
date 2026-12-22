@@ -165,7 +165,7 @@ function buildOpenApiSpec(serverUrl = '') {
           tags: ['Alerts'],
           summary: 'Ativar/pausar alerta ou ajustar threshold',
           parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
-          responses: { 200: { description: 'Alerta atualizado' }, 404: { description: 'Alerta não encontrado' } },
+          responses: { 200: { description: 'Alerta atualizado' }, 402: { description: 'Limite de alertas ativos do plano ao reativar (code: plan_limit)' }, 404: { description: 'Alerta não encontrado' } },
         },
         delete: {
           tags: ['Alerts'],
@@ -300,6 +300,180 @@ function buildOpenApiSpec(serverUrl = '') {
           summary: 'Salvar ou atualizar tese de estudo de um ativo',
           parameters: [{ name: 'symbol', in: 'path', required: true, schema: { type: 'string' } }],
           responses: { 200: { description: 'Anotação salva' } },
+        },
+      },
+
+      '/api/metrics': {
+        get: {
+          tags: ['System'],
+          summary: 'Métricas HTTP e dos provedores (METRICS_TOKEN ou loopback em produção)',
+          responses: { 200: { description: 'Latências e telemetria' }, 401: { description: 'Token inválido' }, 403: { description: 'Restrito em produção' } },
+        },
+      },
+      '/api/v2/quotes': {
+        get: {
+          tags: ['Market'],
+          summary: 'Cotações de até 20 tickers',
+          parameters: [{ name: 'symbols', in: 'query', required: true, schema: { type: 'string' }, description: 'Tickers separados por vírgula (ex.: PETR4,VALE3)' }],
+          responses: { 200: { description: 'Cotações encontradas' }, 400: { description: 'symbols ausente ou acima do limite' } },
+        },
+      },
+      '/api/rankings': {
+        get: {
+          tags: ['Market'],
+          summary: 'Rankings do pregão: valor de mercado, altas, baixas e volume',
+          responses: { 200: { description: 'Rankings e índices' } },
+        },
+      },
+      '/api/assets/{symbol}/dividends': {
+        get: {
+          tags: ['Fundamentals'],
+          summary: 'Proventos de um ativo',
+          parameters: [{ name: 'symbol', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { 200: { description: 'Histórico de proventos' }, 400: { description: 'Ticker inválido' } },
+        },
+      },
+      '/api/assets/{symbol}/events': {
+        get: {
+          tags: ['Fundamentals'],
+          summary: 'Comunicados oficiais CVM (IPE) de um ativo',
+          parameters: [{ name: 'symbol', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { 200: { description: 'Eventos corporativos' }, 400: { description: 'Ticker inválido' } },
+        },
+      },
+      '/api/assets/{symbol}/fundamentals-history': {
+        get: {
+          tags: ['Fundamentals'],
+          summary: 'Histórico anual de balanços CVM (DFP) de um ativo',
+          parameters: [{ name: 'symbol', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { 200: { description: 'Demonstrativos por ano fiscal' }, 400: { description: 'Ticker inválido' } },
+        },
+      },
+      '/api/dividends/calendar': {
+        get: {
+          tags: ['Fundamentals'],
+          summary: 'Agenda de proventos',
+          responses: { 200: { description: 'Próximos pagamentos conhecidos' } },
+        },
+      },
+      '/api/indicators/{symbol}/history': {
+        get: {
+          tags: ['Fundamentals'],
+          summary: 'Série histórica real de preços (nunca sintética; vazia quando indisponível)',
+          parameters: [
+            { name: 'symbol', in: 'path', required: true, schema: { type: 'string' } },
+            { name: 'range', in: 'query', schema: { type: 'string', enum: ['1d', '5d', '1mo', '3mo', '6mo', '1y', '5y'], default: '3mo' } },
+          ],
+          responses: { 200: { description: '{ symbol, range, interval, source, points }' }, 400: { description: 'Ticker ou período inválido' } },
+        },
+      },
+      '/api/intelligence/fii-rankings': {
+        get: {
+          tags: ['Intelligence'],
+          summary: 'Ranking informativo de FIIs (P/VP, DY CVM e liquidez)',
+          responses: { 200: { description: 'Rankings de FIIs com disclaimer' } },
+        },
+      },
+      '/api/intelligence/top-picks': {
+        get: {
+          tags: ['Intelligence'],
+          summary: 'Destaques quantitativos para estudo (sem recomendação)',
+          responses: { 200: { description: 'Ativos com maior score e critérios' } },
+        },
+      },
+      '/api/intelligence/recommendations': {
+        get: {
+          tags: ['Intelligence'],
+          summary: 'Histórico do bot diário com avaliação posterior',
+          responses: { 200: { description: 'Registros históricos e retorno observado' } },
+        },
+      },
+      '/api/intelligence/sector-peers/{symbol}': {
+        get: {
+          tags: ['Intelligence'],
+          summary: 'Pares do mesmo setor para comparação',
+          parameters: [{ name: 'symbol', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { 200: { description: 'Pares setoriais' }, 400: { description: 'Ticker inválido' } },
+        },
+      },
+      '/api/intelligence/run': {
+        post: {
+          tags: ['Intelligence'],
+          summary: 'Disparar o motor quantitativo (ADMIN_API_KEY; loopback só em desenvolvimento)',
+          responses: {
+            200: { description: 'Motor executado' },
+            401: { description: 'Chave administrativa inválida ou ausente' },
+            403: { description: 'Modo somente leitura' },
+            409: { description: 'Motor já em execução' },
+            429: { description: 'Aguarde o intervalo mínimo entre execuções' },
+          },
+        },
+      },
+      '/api/investments': {
+        get: {
+          tags: ['Portfolio'],
+          summary: 'Posições da carteira do usuário',
+          responses: { 200: { description: 'Posições cadastradas' } },
+        },
+        post: {
+          tags: ['Portfolio'],
+          summary: 'Adicionar posição (consolida preço médio ponderado)',
+          responses: { 201: { description: 'Posição registrada' }, 400: { description: 'Dados inválidos' } },
+        },
+      },
+      '/api/investments/{id}': {
+        put: {
+          tags: ['Portfolio'],
+          summary: 'Editar posição',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+          responses: { 200: { description: 'Posição atualizada' }, 404: { description: 'Posição não encontrada' } },
+        },
+        delete: {
+          tags: ['Portfolio'],
+          summary: 'Remover posição',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+          responses: { 200: { description: 'Posição removida' }, 404: { description: 'Posição não encontrada' } },
+        },
+      },
+      '/api/investments/history': {
+        get: {
+          tags: ['Portfolio'],
+          summary: 'Evolução patrimonial (snapshots da carteira)',
+          responses: { 200: { description: 'Série de snapshots' } },
+        },
+      },
+      '/api/watchlists/{id}': {
+        delete: {
+          tags: ['Portfolio'],
+          summary: 'Remover lista (a principal é protegida)',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+          responses: { 200: { description: 'Lista removida' }, 400: { description: 'Lista principal protegida' }, 404: { description: 'Lista não encontrada' } },
+        },
+      },
+      '/api/watchlists/{id}/items': {
+        post: {
+          tags: ['Portfolio'],
+          summary: 'Adicionar ticker à lista (favoritos da principal respeitam o plano)',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+          responses: { 201: { description: 'Ticker adicionado (idempotente)' }, 402: { description: 'Limite de favoritos do plano (code: plan_limit)' }, 404: { description: 'Lista não encontrada' } },
+        },
+      },
+      '/api/watchlists/{id}/items/{symbol}': {
+        delete: {
+          tags: ['Portfolio'],
+          summary: 'Remover ticker da lista',
+          parameters: [
+            { name: 'id', in: 'path', required: true, schema: { type: 'integer' } },
+            { name: 'symbol', in: 'path', required: true, schema: { type: 'string' } },
+          ],
+          responses: { 200: { description: 'Ticker removido' }, 404: { description: 'Lista não encontrada' } },
+        },
+      },
+      '/api/notes': {
+        get: {
+          tags: ['Portfolio'],
+          summary: 'Todas as teses de estudo do usuário',
+          responses: { 200: { description: 'Anotações por ticker' } },
         },
       },
     },

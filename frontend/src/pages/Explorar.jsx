@@ -18,9 +18,8 @@ export default function Explorar() {
   return (
     <div>
       <PageHeader
-        eyebrow="Explorar a B3"
         title="Explorar"
-        subtitle="Ações, FIIs, ETFs e agenda de dividendos em um só lugar. Favorite com a estrela e compare quando quiser."
+        subtitle="Ações, FIIs, ETFs e dividendos."
         meta={<DataFreshness source="B3 · CVM" delayLabel="cotações podem ter atraso" />}
       />
       <SectionTabs tabs={TABS} active={tab} onChange={setTab} label="Seções de Explorar" />

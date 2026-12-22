@@ -28,13 +28,13 @@ export default function CsvImportPanel({ onImported }) {
       const text = await file.text();
       setCsv(text);
     } catch {
-      setError('Não foi possível ler o arquivo selecionado.');
+      setError('Não foi possível ler o arquivo.');
     }
   };
 
   const handlePreview = async () => {
     if (!csv.trim()) {
-      setError('Selecione um arquivo CSV ou cole o conteúdo para gerar a prévia.');
+      setError('Escolha um arquivo ou cole o CSV.');
       return;
     }
     setLoading(true);
@@ -49,7 +49,7 @@ export default function CsvImportPanel({ onImported }) {
       setPreview(res);
     } catch (err) {
       setPreview(null);
-      setError(err.message || 'Não foi possível gerar a prévia da importação agora.');
+      setError(err.message || 'Não foi possível gerar a prévia.');
     } finally {
       setLoading(false);
     }
@@ -76,7 +76,7 @@ export default function CsvImportPanel({ onImported }) {
       );
       onImported?.();
     } catch (err) {
-      setError(err.message || 'Não foi possível confirmar a importação agora.');
+      setError(err.message || 'Não foi possível importar agora.');
     } finally {
       setConfirming(false);
     }
@@ -90,25 +90,24 @@ export default function CsvImportPanel({ onImported }) {
       : [];
 
   return (
-    <section className="card" style={{ padding: '1.15rem 1.25rem', marginBottom: '1.25rem' }} aria-label="Importar carteira por CSV">
+    <section className="card" style={{ padding: '1.15rem 1.25rem', marginBottom: '1.25rem' }} aria-label="Importar CSV">
       <strong style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-        Importar carteira por CSV
+        Importar CSV
       </strong>
       <p style={{ margin: '0.3rem 0 0.9rem', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
-        Envie um CSV com colunas de ativo, quantidade e preço médio (ex.:{' '}
-        <span className="mono">PETR4;100;34,50</span>). Você confere a prévia antes de
-        confirmar — nada é salvo sem a sua confirmação.
+        Ativo, quantidade e preço médio (ex.:{' '}
+        <span className="mono">PETR4;100;34,50</span>). Nada é salvo sem sua confirmação da prévia.
       </p>
 
       <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
         <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
-          Selecionar arquivo CSV
+          Escolher arquivo
           <input
             type="file"
             accept=".csv,text/csv,text/plain"
             onChange={handleFile}
             style={{ display: 'none' }}
-            aria-label="Selecionar arquivo CSV da carteira"
+            aria-label="Escolher arquivo da carteira"
           />
         </label>
         {fileName && <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{fileName}</span>}
@@ -124,7 +123,7 @@ export default function CsvImportPanel({ onImported }) {
 
       <details style={{ marginTop: '0.8rem' }}>
         <summary style={{ fontSize: '0.8rem', color: 'var(--brand-text)', cursor: 'pointer', fontWeight: 600 }}>
-          Ou colar o conteúdo do CSV
+          Ou colar o CSV
         </summary>
         <textarea
           className="field-input mono"
@@ -160,7 +159,7 @@ export default function CsvImportPanel({ onImported }) {
           )}
           {(preview.errors || []).length > 0 && (
             <div role="alert" style={{ fontSize: '0.8rem', color: 'var(--negative)', marginBottom: '0.6rem' }}>
-              <strong>Linhas com problema (não serão importadas):</strong>
+              <strong>Linhas ignoradas:</strong>
               <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem' }}>
                 {preview.errors.slice(0, 10).map((err, i) => (
                   <li key={i}>{typeof err === 'string' ? err : err.message || JSON.stringify(err)}</li>
@@ -170,8 +169,8 @@ export default function CsvImportPanel({ onImported }) {
           )}
           {(preview.rows || []).length === 0 ? (
             <EmptyState
-              title="Nenhuma posição reconhecida"
-              description="Confira se o arquivo tem ativo, quantidade e preço médio por linha e tente de novo."
+              title="Nada reconhecido"
+              description="Confira ativo, quantidade e preço médio por linha."
             />
           ) : (
             <>
@@ -199,7 +198,7 @@ export default function CsvImportPanel({ onImported }) {
               </div>
               <div style={{ display: 'flex', gap: '0.6rem', marginTop: '0.9rem', flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-primary btn-sm" onClick={handleConfirm} disabled={confirming}>
-                  {confirming ? 'Importando...' : `Confirmar importação (${preview.rows.length})`}
+                  {confirming ? 'Importando...' : `Importar (${preview.rows.length})`}
                 </button>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPreview(null)}>
                   Cancelar

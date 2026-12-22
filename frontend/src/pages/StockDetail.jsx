@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import IndicatorCard from '../components/IndicatorCard';
 import { getViabilityColor } from '../components/ViabilityBadge';
 import ViabilityBadge from '../components/ViabilityBadge';
@@ -55,7 +55,7 @@ function FinancialBars({ fin }) {
       {perfItems.length > 0 && (
         <div className="card" style={{ padding: '1.15rem 1.25rem' }}>
           <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '0.85rem' }}>
-            Geração de Resultado (12m)
+            Resultado (12m)
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
             {perfItems.map((item) => (
@@ -205,7 +205,7 @@ function StockDetail() {
     const qtyNum = parseInt(quickQty, 10);
     const priceNum = parseFloat(String(quickPrice).replace(',', '.'));
     if (!Number.isInteger(qtyNum) || qtyNum <= 0 || !Number.isFinite(priceNum) || priceNum <= 0) {
-      showToast('Informe quantidade inteira e preço médio positivos.', 'error');
+      showToast('Quantidade inteira e preço positivo.', 'error');
       return;
     }
     setSavingPortfolio(true);
@@ -223,12 +223,12 @@ function StockDetail() {
       setQuickPortfolioOpen(false);
       showToast(
         saved.consolidated
-          ? `Aporte em ${stock.symbol} consolidado na carteira (PM R$ ${Number(saved.avg_price).toFixed(2).replace('.', ',')}).`
-          : `${stock.symbol} adicionado à sua carteira!`,
+          ? `${stock.symbol} consolidado (preço médio R$ ${Number(saved.avg_price).toFixed(2).replace('.', ',')}).`
+          : `${stock.symbol} na carteira.`,
         'success'
       );
     } catch (err) {
-      showToast(err.message || 'Falha ao salvar na carteira.', 'error');
+      showToast(err.message || 'Não foi possível salvar.', 'error');
     } finally {
       setSavingPortfolio(false);
     }
@@ -251,14 +251,14 @@ function StockDetail() {
       <div className="card" style={{ padding: '3rem 2rem', textAlign: 'center' }}>
         <h2 style={{ margin: '0 0 0.5rem 0' }}>{error || 'Ativo não encontrado'}</h2>
         <p style={{ color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-          Verifique o ticker digitado ou explore os ativos disponíveis.
+          Confira o ticker ou explore os ativos.
         </p>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
           <button type="button" onClick={() => navigate('/explorar?tab=acoes')} className="btn btn-primary">
-            <FilterIcon size={15} /> Explorar ações
+            <FilterIcon size={15} /> Explorar
           </button>
           <button type="button" onClick={() => navigate('/')} className="btn btn-ghost">
-            Voltar para Hoje
+            Hoje
           </button>
         </div>
       </div>
@@ -286,12 +286,12 @@ function StockDetail() {
       : null;
 
   const tabs = [
-    { key: 'resumo', label: 'Visão Geral & Gráfico', icon: <TrendingUpIcon size={15} /> },
+    { key: 'resumo', label: 'Resumo', icon: <TrendingUpIcon size={15} /> },
     { key: 'indicadores', label: 'Indicadores', icon: <BarChartIcon size={15} /> },
     { key: 'dividendos', label: 'Dividendos', icon: <CheckCircleIcon size={15} /> },
     { key: 'simulador', label: 'Simulador', icon: <CalculatorIcon size={15} /> },
-    { key: 'eventos', label: 'Comunicados CVM', icon: <InfoIcon size={15} /> },
-    { key: 'tese', label: 'Caderno de Tese', icon: <BookOpenIcon size={15} /> },
+    { key: 'eventos', label: 'Comunicados', icon: <InfoIcon size={15} /> },
+    { key: 'tese', label: 'Tese', icon: <BookOpenIcon size={15} /> },
   ];
 
   return (
@@ -302,15 +302,6 @@ function StockDetail() {
           <button type="button" onClick={() => navigate(-1)} className="btn btn-ghost" style={{ padding: '0.4rem 0.78rem', fontSize: '0.8rem' }}>
             <ArrowLeftIcon size={14} /> Voltar
           </button>
-          <nav aria-label="Navegação estrutural" className="breadcrumb">
-            <Link to="/">Hoje</Link>
-            <span aria-hidden="true">/</span>
-            <Link to={stock.symbol.endsWith('11') ? '/explorar?tab=fiis' : '/explorar?tab=acoes'}>
-              Explorar
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="mono" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{stock.symbol}</span>
-          </nav>
         </div>
 
         <div className="stock-actions-bar" style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -326,26 +317,26 @@ function StockDetail() {
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-ghost btn-sm"
             onClick={() => setAlertOpen((v) => !v)}
             aria-expanded={alertOpen}
           >
-            Criar alerta
+            Alerta
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-ghost btn-sm"
             onClick={() => setQuickPortfolioOpen((v) => !v)}
             aria-expanded={quickPortfolioOpen}
           >
-            <WalletIcon size={14} /> Adicionar à carteira
+            <WalletIcon size={14} /> Carteira
           </button>
           <button
             type="button"
             className="icon-btn no-print"
             onClick={handleShare}
-            aria-label="Compartilhar ficha do ativo"
-            title="Copiar link ou compartilhar ficha do ativo"
+            aria-label="Compartilhar"
+            title="Compartilhar"
           >
             <ExternalLinkIcon size={14} />
           </button>
@@ -353,8 +344,8 @@ function StockDetail() {
             type="button"
             className="icon-btn no-print"
             onClick={() => window.print()}
-            aria-label="Imprimir ou salvar ficha em PDF"
-            title="Imprimir ou salvar ficha em PDF"
+            aria-label="Imprimir/PDF"
+            title="Imprimir/PDF"
           >
             <PrinterIcon size={14} />
           </button>
@@ -372,7 +363,7 @@ function StockDetail() {
       {alertOpen && (
         <div className="card" style={{ padding: '1rem 1.2rem', marginBottom: '1rem' }}>
           <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.7rem' }}>
-            Criar alerta para {stock.symbol}
+            Alerta para {stock.symbol}
           </div>
           <AlertForm symbol={stock.symbol} onCreated={() => setAlertOpen(false)} onCancel={() => setAlertOpen(false)} />
         </div>
@@ -395,15 +386,15 @@ function StockDetail() {
         >
           <div style={{ flex: '1 1 200px' }}>
             <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Registrar aporte de {stock.symbol} na Minha Carteira
+              Adicionar {stock.symbol} à carteira
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Se você já possui {stock.symbol}, o preço médio ponderado será recalculado automaticamente.
+              Preço médio recalculado se já estiver na carteira.
             </div>
             {Number(quickQty) > 0 && Number(quickPrice) > 0 && (
               <div style={{ marginTop: '0.4rem' }}>
                 <span className="pf-preview-chip num">
-                  Total estimado: <strong>R$ {fmtNum(Number(quickQty) * Number(quickPrice))}</strong>
+                  Total: <strong>R$ {fmtNum(Number(quickQty) * Number(quickPrice))}</strong>
                 </span>
               </div>
             )}
@@ -427,7 +418,7 @@ function StockDetail() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', width: 130 }}>
               <label htmlFor="quick-price" style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Preço Médio (R$)
+                Preço médio (R$)
               </label>
               <input
                 id="quick-price"
@@ -458,8 +449,7 @@ function StockDetail() {
           <div>
             <div style={styles.tickerRow}>
               <h1 style={styles.symbolTitle}>{stock.symbol}</h1>
-              {prof.listingSegment && <span className="pill pill-brand">{prof.listingSegment}</span>}
-              <ViabilityBadge viability={viab} showScore />
+                            <ViabilityBadge viability={viab} showScore />
               <DataFreshness
                 source={stock.source || 'Base fundamentalista CVM'}
                 delayLabel={stock.source ? 'cotação pode ter atraso' : null}
@@ -467,15 +457,14 @@ function StockDetail() {
               />
             </div>
             <div style={styles.companyName}>{stock.name}</div>
-            <div style={styles.sectorRow}>
-              {stock.sector && <span className="pill pill-brand">{stock.sector}</span>}
-              {stock.subsector && <span className="pill pill-neutral">{stock.subsector}</span>}
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+              {[stock.sector, stock.subsector, prof.listingSegment].filter(Boolean).join(' · ')}
             </div>
           </div>
         </div>
 
         <div className="stock-header-right">
-          <div style={styles.priceLabel}>Cotação Atual</div>
+          <div style={styles.priceLabel}>Cotação</div>
           <div className="price-row-flex" style={styles.priceRow}>
             <span className="num" style={styles.bigPrice}>
               R$ {stock.price != null ? stock.price.toFixed(2).replace('.', ',') : '—'}
@@ -488,7 +477,7 @@ function StockDetail() {
           </div>
           {stock.marketCap && (
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
-              Valor de Mercado: <strong className="num" style={{ color: 'var(--text-primary)' }}>{fmtMoney(stock.marketCap)}</strong>
+              Valor de mercado: <strong className="num" style={{ color: 'var(--text-primary)' }}>{fmtMoney(stock.marketCap)}</strong>
             </div>
           )}
           {pos52 != null && (
@@ -564,41 +553,41 @@ function StockDetail() {
               value={fmtNum(v.pl)}
               subtitle="Preço / Lucro"
               highlight={v.pl > 0 && v.pl <= 12 ? 'positive' : v.pl < 0 ? 'negative' : undefined}
-              tooltip="Anos de lucro atual necessários para recuperar o valor investido. Abaixo de 12–15 sugere desconto."
+              tooltip="Anos de lucro que pagam o preço."
             />
             <IndicatorCard
               title="P/VP"
               value={fmtNum(v.pvp)}
               subtitle="Preço / Valor Patrimonial"
               highlight={v.pvp > 0 && v.pvp <= 1.2 ? 'positive' : undefined}
-              tooltip="Compara a cotação com o patrimônio líquido contábil por ação."
+              tooltip="Preço vs. patrimônio por ação."
             />
             <IndicatorCard
               title="Dividend Yield"
               value={fmtNum(v.dividendYield, 2, '%')}
               subtitle="Proventos (12m)"
               highlight={v.dividendYield >= 6 ? 'positive' : undefined}
-              tooltip="Percentual pago em dividendos e JCP nos últimos 12 meses frente ao preço atual."
+              tooltip="Proventos de 12 meses sobre o preço."
             />
             <IndicatorCard
               title="ROE"
               value={fmtNum(r.roe, 2, '%')}
               subtitle="Retorno s/ Patrimônio"
               highlight={r.roe >= 15 ? 'positive' : r.roe < 0 ? 'negative' : undefined}
-              tooltip="Eficiência da empresa em gerar lucro com o capital dos acionistas. Acima de 15% é excelente."
+              tooltip="Lucro sobre o capital dos acionistas."
             />
             <IndicatorCard
               title="Margem Líquida"
               value={fmtNum(r.margemLiquida, 2, '%')}
               subtitle="Lucro / Receita"
-              tooltip="Quanto sobra de lucro líquido para cada R$ 100 faturados."
+              tooltip="Lucro líquido por R$ 100 de receita."
             />
             <IndicatorCard
               title="Dív. Líq. / EBITDA"
               value={fmtNum(e.dividaLiquidaEbitda)}
               subtitle="Alavancagem"
               highlight={e.dividaLiquidaEbitda != null ? (e.dividaLiquidaEbitda <= 2 ? 'positive' : e.dividaLiquidaEbitda > 3.5 ? 'negative' : undefined) : undefined}
-              tooltip="Anos de EBITDA necessários para quitar a dívida líquida."
+              tooltip="Anos de EBITDA para pagar a dívida líquida."
             />
           </div>
 
@@ -627,7 +616,7 @@ function StockDetail() {
                     rel="noopener noreferrer"
                     style={{ color: 'var(--brand-text)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.3rem', textDecoration: 'none' }}
                   >
-                    Site Institucional / RI <ExternalLinkIcon size={13} />
+                    Site/RI <ExternalLinkIcon size={13} />
                   </a>
                 )}
               </div>
@@ -643,10 +632,10 @@ function StockDetail() {
             <div className="section-heading">
               <h2 className="section-title">
                 <span style={{ color: 'var(--brand-text)', display: 'flex' }}><BarChartIcon size={18} /></span>
-                Indicadores de Valuation
+                Valuation
               </h2>
               <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                Toque ou passe o mouse em (i) para estudar cada indicador
+                Toque em (i) para entender
               </span>
             </div>
             <div className="cards-grid-responsive">
@@ -655,7 +644,7 @@ function StockDetail() {
               <IndicatorCard title="Dividend Yield" value={fmtNum(v.dividendYield, 2, '%')} subtitle="Proventos (12m)" color="var(--positive-bright)" highlight={v.dividendYield >= 6 ? 'positive' : undefined} tooltip="Percentual pago em dividendos e JCP nos últimos 12 meses." />
               <IndicatorCard title="EV / EBITDA" value={fmtNum(v.evEbitda)} subtitle="Valor da Firma / EBITDA" color="var(--brand)" tooltip="Quantos anos de geração operacional de caixa pagariam o valor total da empresa incluindo dívidas." />
               <IndicatorCard title="LPA" value={v.lpa != null ? `R$ ${fmtNum(v.lpa)}` : '—'} subtitle="Lucro por Ação" color="var(--info)" tooltip="Lucro líquido dividido pela quantidade de ações." />
-              <IndicatorCard title="VPA" value={v.vpa != null ? `R$ ${fmtNum(v.vpa)}` : '—'} subtitle="Valor Patrimonial / Ação" color="var(--info)" tooltip="Patrimônio líquido dividido pelo número de ações." />
+              <IndicatorCard title="VPA" value={v.vpa != null ? `R$ ${fmtNum(v.vpa)}` : '—'} subtitle="Patrimônio/ação" color="var(--info)" tooltip="Patrimônio líquido dividido pelo número de ações." />
             </div>
           </section>
 
@@ -663,14 +652,14 @@ function StockDetail() {
             <div className="section-heading">
               <h2 className="section-title">
                 <span style={{ color: 'var(--positive)', display: 'flex' }}><TrendingUpIcon size={18} /></span>
-                Rentabilidade e Eficiência
+                Rentabilidade
               </h2>
             </div>
             <div className="cards-grid-responsive">
               <IndicatorCard title="ROE" value={fmtNum(r.roe, 2, '%')} subtitle="Retorno s/ Patrimônio" color="var(--positive-bright)" highlight={r.roe >= 15 ? 'positive' : r.roe < 0 ? 'negative' : undefined} tooltip="Eficiência da empresa em gerar lucro com capital próprio." />
               <IndicatorCard title="ROA" value={fmtNum(r.roa, 2, '%')} subtitle="Retorno sobre Ativos" color="var(--positive-bright)" tooltip="Retorno gerado sobre o total de ativos da companhia." />
-              <IndicatorCard title="ROIC" value={fmtNum(r.roic, 2, '%')} subtitle="Retorno s/ Capital Investido" color="var(--positive-bright)" tooltip="Retorno operacional sobre todo o capital alocado no negócio." />
-              <IndicatorCard title="Margem Líquida" value={fmtNum(r.margemLiquida, 2, '%')} subtitle="Lucro Líquido / Receita" color="var(--positive-bright)" highlight={r.margemLiquida >= 15 ? 'positive' : r.margemLiquida < 0 ? 'negative' : undefined} tooltip="Percentual da receita que vira lucro líquido." />
+              <IndicatorCard title="ROIC" value={fmtNum(r.roic, 2, '%')} subtitle="Retorno s/ capital" color="var(--positive-bright)" tooltip="Retorno operacional sobre todo o capital alocado no negócio." />
+              <IndicatorCard title="Margem Líquida" value={fmtNum(r.margemLiquida, 2, '%')} subtitle="Lucro/receita" color="var(--positive-bright)" highlight={r.margemLiquida >= 15 ? 'positive' : r.margemLiquida < 0 ? 'negative' : undefined} tooltip="Percentual da receita que vira lucro líquido." />
               <IndicatorCard title="Margem EBITDA" value={fmtNum(r.margemEbitda, 2, '%')} subtitle="EBITDA / Receita" color="var(--positive-bright)" tooltip="Percentual da receita convertido em geração operacional de caixa." />
               {r.margemBruta != null && (
                 <IndicatorCard title="Margem Bruta" value={fmtNum(r.margemBruta, 2, '%')} subtitle="Lucro Bruto / Receita" color="var(--positive-bright)" tooltip="Poder de precificação descontando custos diretos." />
@@ -682,21 +671,21 @@ function StockDetail() {
             <div className="section-heading">
               <h2 className="section-title">
                 <span style={{ color: 'var(--warning)', display: 'flex' }}><BuildingIcon size={18} /></span>
-                Endividamento e Negociação
+                Dívida e negociação
               </h2>
             </div>
             <div className="cards-grid-responsive">
               <IndicatorCard title="Dív. Líquida (R$)" value={fmtMoney(e.dividaLiquida)} subtitle="Dívida Bruta − Caixa" color="var(--warning)" tooltip="Saldo real de dívida após descontar o caixa disponível. Negativo indica caixa líquido." />
-              <IndicatorCard title="Dív. Líquida / EBITDA" value={fmtNum(e.dividaLiquidaEbitda)} subtitle={e.dividaLiquidaEbitda != null && e.dividaLiquidaEbitda < 0 ? 'Caixa líquido positivo' : 'Alavancagem operacional'} color="var(--warning)" highlight={e.dividaLiquidaEbitda != null ? (e.dividaLiquidaEbitda <= 2 ? 'positive' : e.dividaLiquidaEbitda > 3.5 ? 'negative' : undefined) : undefined} tooltip="Abaixo de 2,5x é saudável; negativo indica mais caixa que dívida." />
-              <IndicatorCard title="Dív. Líquida / PL" value={fmtNum(e.dividaLiquidaPl)} subtitle="Alavancagem patrimonial" color="var(--warning)" tooltip="Proporção da dívida líquida sobre o patrimônio líquido." />
-              <IndicatorCard title="Cresc. Receita" value={stock.crescimento?.receita != null ? `${stock.crescimento.receita >= 0 ? '+' : ''}${fmtNum(stock.crescimento.receita, 1, '%')}` : '—'} subtitle="Variação reportada" color="var(--text-muted)" highlight={stock.crescimento?.receita > 0 ? 'positive' : stock.crescimento?.receita < 0 ? 'negative' : undefined} tooltip="Crescimento da receita líquida com base nos dados oficiais disponíveis." />
-              <IndicatorCard title="Cresc. Lucro" value={stock.crescimento?.lucro != null ? `${stock.crescimento.lucro >= 0 ? '+' : ''}${fmtNum(stock.crescimento.lucro, 1, '%')}` : '—'} subtitle="Variação reportada" color="var(--text-muted)" highlight={stock.crescimento?.lucro > 0 ? 'positive' : stock.crescimento?.lucro < 0 ? 'negative' : undefined} tooltip="Crescimento do lucro líquido reportado." />
+              <IndicatorCard title="Dív. Líquida / EBITDA" value={fmtNum(e.dividaLiquidaEbitda)} subtitle={e.dividaLiquidaEbitda != null && e.dividaLiquidaEbitda < 0 ? 'Caixa líquido' : 'Alavancagem'} color="var(--warning)" highlight={e.dividaLiquidaEbitda != null ? (e.dividaLiquidaEbitda <= 2 ? 'positive' : e.dividaLiquidaEbitda > 3.5 ? 'negative' : undefined) : undefined} tooltip="Abaixo de 2,5x é saudável; negativo indica mais caixa que dívida." />
+              <IndicatorCard title="Dív. Líquida / PL" value={fmtNum(e.dividaLiquidaPl)} subtitle="Sobre o PL" color="var(--warning)" tooltip="Proporção da dívida líquida sobre o patrimônio líquido." />
+              <IndicatorCard title="Cresc. Receita" value={stock.crescimento?.receita != null ? `${stock.crescimento.receita >= 0 ? '+' : ''}${fmtNum(stock.crescimento.receita, 1, '%')}` : '—'} subtitle="Reportado" color="var(--text-muted)" highlight={stock.crescimento?.receita > 0 ? 'positive' : stock.crescimento?.receita < 0 ? 'negative' : undefined} tooltip="Receita líquida reportada." />
+              <IndicatorCard title="Cresc. Lucro" value={stock.crescimento?.lucro != null ? `${stock.crescimento.lucro >= 0 ? '+' : ''}${fmtNum(stock.crescimento.lucro, 1, '%')}` : '—'} subtitle="Reportado" color="var(--text-muted)" highlight={stock.crescimento?.lucro > 0 ? 'positive' : stock.crescimento?.lucro < 0 ? 'negative' : undefined} tooltip="Crescimento do lucro líquido reportado." />
               {e.liquidezCorrente != null && (
-                <IndicatorCard title="Liquidez Corrente" value={fmtNum(e.liquidezCorrente)} subtitle="Curto prazo (AC / PC)" color="var(--warning)" tooltip="Acima de 1,0 indica folga para pagar contas de curto prazo." />
+                <IndicatorCard title="Liquidez Corrente" value={fmtNum(e.liquidezCorrente)} subtitle="Curto prazo (AC / PC)" color="var(--warning)" tooltip="Acima de 1,0: folga no curto prazo." />
               )}
-              <IndicatorCard title="Volume Negociado" value={fmtVol(stock.volume)} subtitle="Ações no pregão" color="var(--text-muted)" />
-              <IndicatorCard title="Mín / Máx do Dia" value={stock.dayLow && stock.dayHigh ? `R$ ${fmtNum(stock.dayLow)} – ${fmtNum(stock.dayHigh)}` : '—'} subtitle="Oscilação intradiária" color="var(--text-muted)" />
-              <IndicatorCard title="Faixa 52 Semanas" value={stock.fiftyTwoWeekLow && stock.fiftyTwoWeekHigh ? `R$ ${fmtNum(stock.fiftyTwoWeekLow)} – ${fmtNum(stock.fiftyTwoWeekHigh)}` : '—'} subtitle={pos52 != null ? `Posição atual: ${Math.round(pos52)}% da faixa` : 'Mínima e máxima anual'} color="var(--text-muted)" />
+              <IndicatorCard title="Volume" value={fmtVol(stock.volume)} subtitle="No pregão" color="var(--text-muted)" />
+              <IndicatorCard title="Mín./máx. do dia" value={stock.dayLow && stock.dayHigh ? `R$ ${fmtNum(stock.dayLow)} – ${fmtNum(stock.dayHigh)}` : '—'} subtitle="Hoje" color="var(--text-muted)" />
+              <IndicatorCard title="52 semanas" value={stock.fiftyTwoWeekLow && stock.fiftyTwoWeekHigh ? `R$ ${fmtNum(stock.fiftyTwoWeekLow)} – ${fmtNum(stock.fiftyTwoWeekHigh)}` : '—'} subtitle={pos52 != null ? `${Math.round(pos52)}% da faixa` : 'Mín./máx. do ano'} color="var(--text-muted)" />
             </div>
           </section>
 
@@ -705,7 +694,7 @@ function StockDetail() {
           {(fin.totalRevenue || fin.ebitda || fin.freeCashflow) && (
             <section style={styles.section}>
               <div className="section-heading">
-                <h2 className="section-title">Demonstrativos Financeiros (12 meses)</h2>
+                <h2 className="section-title">Demonstrativos (12 meses)</h2>
               </div>
               <FinancialBars fin={fin} />
             </section>

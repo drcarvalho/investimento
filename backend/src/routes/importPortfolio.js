@@ -1,11 +1,8 @@
 const express = require('express');
 const router = express.Router();
+const { resolveUserId } = require('../utils/user');
 const db = require('../models/db');
 const { parsePortfolioCsv, normalizeImportRows } = require('../services/importCsv');
-
-function resolveUserId(req) {
-  return req.user?.id ? String(req.user.id) : 'default';
-}
 
 // POST /api/import/portfolio/preview — interpreta o CSV sem gravar nada
 router.post('/portfolio/preview', async (req, res) => {

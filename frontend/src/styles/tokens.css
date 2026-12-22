@@ -18,8 +18,8 @@
   /* Layout & controls */
   --container-max: 1320px;
   --header-height: 60px;
-  --control-height: 40px;
-  --control-height-sm: 34px;
+  --control-height: 44px;
+  --control-height-sm: 38px;
 
   /* Radii */
   --radius-xs: 4px;

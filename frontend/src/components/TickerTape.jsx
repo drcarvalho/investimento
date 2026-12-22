@@ -90,13 +90,13 @@ function TickerTape() {
   const trackItems = [...items, ...items];
 
   return (
-    <div className="ticker-tape" aria-label="Cotações da B3 (podem ter atraso)">
+    <div className="ticker-tape" aria-label="Cotações B3, podem ter atraso">
       <button
         type="button"
         className="ticker-control"
         onClick={() => setPaused((p) => !p)}
-        title={paused ? 'Retomar carrossel de cotações' : 'Pausar carrossel de cotações'}
-        aria-label={paused ? 'Retomar carrossel de cotações' : 'Pausar carrossel de cotações'}
+        title={paused ? 'Retomar cotações' : 'Pausar cotações'}
+        aria-label={paused ? 'Retomar cotações' : 'Pausar cotações'}
         aria-pressed={paused}
       >
         <span className="live-dot" style={{ width: 6, height: 6, opacity: paused ? 0.35 : 1 }} />

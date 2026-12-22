@@ -27,10 +27,10 @@ export default function PortfolioDividendCalendar({ positions, summary, selicRat
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
         <div>
           <h2 className="section-title" style={{ fontSize: '0.96rem', margin: 0 }}>
-            Calendário Estimado de Proventos &amp; Benchmark Selic
+            Dividendos estimados por mês
           </h2>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>
-            FIIs distribuídos mensalmente; ações estimadas em ciclos trimestrais (base DY 12m). Toque ou passe o mouse em um mês.
+            FIIs mensais; ações em ciclos trimestrais (DY 12m). Estimativa, sem garantia.
           </div>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -40,14 +40,14 @@ export default function PortfolioDividendCalendar({ positions, summary, selicRat
           {selicRate != null && (
             <>
               <span className="pill pill-neutral num" style={{ fontSize: '0.74rem' }}>
-                Selic (BCB): {selicRate.toFixed(2).replace('.', ',')}% a.a.
+                Selic: {selicRate.toFixed(2).replace('.', ',')}% a.a.
               </span>
               {summary.totalProfitLossPct != null && (
                 <span
                   className={`pill num ${summary.totalProfitLossPct >= selicRate ? 'pill-pos' : 'pill-warn'}`}
                   style={{ fontSize: '0.74rem' }}
                 >
-                  Carteira vs. Selic: {summary.totalProfitLossPct >= selicRate ? '+' : ''}
+                  Carteira − Selic: {summary.totalProfitLossPct >= selicRate ? '+' : ''}
                   {(summary.totalProfitLossPct - selicRate).toFixed(2).replace('.', ',')} p.p.
                 </span>
               )}
@@ -56,7 +56,7 @@ export default function PortfolioDividendCalendar({ positions, summary, selicRat
         </div>
       </div>
 
-      <div className="pf-monthly-bars" role="group" aria-label="Projeção mensal de dividendos">
+      <div className="pf-monthly-bars" role="group" aria-label="Dividendos estimados por mês">
         {MONTHS.map((label, idx) => {
           const val = monthly[idx];
           const pctH = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 4;

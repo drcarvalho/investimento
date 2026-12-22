@@ -10,7 +10,7 @@ const AlertsBot = lazy(() => import('./AlertsBot'));
 
 const TABS = [
   { key: 'ranking', label: 'Ranking' },
-  { key: 'destaques', label: 'Destaques do dia' },
+  { key: 'destaques', label: 'Destaques' },
   { key: 'cenarios', label: 'Cenários' },
   { key: 'alertas', label: 'Alertas e bot' },
 ];
@@ -20,10 +20,9 @@ export default function InteligenciaHub() {
   return (
     <div>
       <PageHeader
-        eyebrow="Modelo quantitativo · educacional"
         title="Inteligência"
-        subtitle="Ranking transparente, destaques de estudo, cenários e seus alertas. Conteúdo educacional — não é recomendação personalizada."
-        meta={<DataFreshness source="Dados públicos B3 · CVM · Banco Central" delayLabel="cotações podem ter atraso" />}
+        subtitle="Ranking, destaques, cenários e alertas. Educacional — não é recomendação."
+        meta={<DataFreshness source="B3 · CVM · Banco Central" delayLabel="cotações podem ter atraso" />}
       />
       <SectionTabs tabs={TABS} active={tab} onChange={setTab} label="Seções de Inteligência" />
       <Suspense fallback={<div className="skeleton" style={{ height: 280, borderRadius: 14 }} />}>

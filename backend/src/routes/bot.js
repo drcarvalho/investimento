@@ -1,13 +1,10 @@
 const express = require('express');
 const router = express.Router();
+const { resolveUserId } = require('../utils/user');
 const db = require('../models/db');
 const telegram = require('../services/telegram');
 const alertsService = require('../services/alerts');
 const { timingSafeEqualStr } = require('../middleware/security');
-
-function resolveUserId(req) {
-  return req.user?.id ? String(req.user.id) : 'default';
-}
 
 function linkInstructions(code) {
   const username = telegram.getBotUsername();
@@ -87,6 +84,13 @@ const TYPE_LABELS = {
   score_drop: 'score abaixo de',
 };
 
+function formatNumber(value) {
+  return Number(value).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
 async function handleCommand(chatId, rawText) {
   const text = String(rawText || '').trim();
   const [rawCommand, ...args] = text.split(/\s+/);
@@ -128,8 +132,9 @@ async function handleCommand(chatId, rawText) {
       }
       const lines = alerts.slice(0, 20).map((a) => {
         const status = a.active ? 'ativo' : 'pausado';
-        return `• ${a.symbol}: ${TYPE_LABELS[a.type] || a.type} ${a.threshold} (${status})`;
+        return `• ${a.symbol}: ${TYPE_LABELS[a.type] || a.type} ${formatNumber(a.threshold)} (${status})`;
       });
+      if (alerts.length > 20) lines.push(`… e mais ${alerts.length - 20} alerta(s) no portal.`);
       return ['Seus alertas:', ...lines].join('\n');
     }
     // /carteira — resumo real das posições cadastradas
@@ -144,25 +149,30 @@ async function handleCommand(chatId, rawText) {
     if (positions.length === 0) {
       return 'Sua carteira está vazia no portal: nenhuma posição cadastrada ainda.';
     }
+    // Totais sobre TODAS as posições; a lista exibida é limitada a 20.
     let totalCost = 0;
     let totalValue = 0;
     let valued = 0;
+    for (const p of positions) {
+      totalCost += Number(p.quantity) * Number(p.avg_price);
+      if (p.current_price != null && Number(p.current_price) > 0) {
+        totalValue += Number(p.quantity) * Number(p.current_price);
+        valued += 1;
+      }
+    }
     const lines = positions.slice(0, 20).map((p) => {
-      const cost = Number(p.quantity) * Number(p.avg_price);
-      totalCost += cost;
       let suffix = '';
       if (p.current_price != null && Number(p.current_price) > 0) {
         const value = Number(p.quantity) * Number(p.current_price);
-        totalValue += value;
-        valued += 1;
-        suffix = ` · valor atual R$ ${value.toFixed(2)}`;
+        suffix = ` · valor atual R$ ${formatNumber(value)}`;
       }
-      return `• ${p.symbol}: ${p.quantity} × preço médio R$ ${Number(p.avg_price).toFixed(2)}${suffix}`;
+      return `• ${p.symbol}: ${p.quantity} × preço médio R$ ${formatNumber(p.avg_price)}${suffix}`;
     });
+    if (positions.length > 20) lines.push(`… e mais ${positions.length - 20} posição(ões) no portal.`);
     const summary =
       valued > 0
-        ? `\nCusto total cadastrado: R$ ${totalCost.toFixed(2)} · valor atual das posições com cotação: R$ ${totalValue.toFixed(2)}.`
-        : `\nCusto total cadastrado: R$ ${totalCost.toFixed(2)} (sem cotação atual disponível no banco).`;
+        ? `\nCusto total cadastrado: R$ ${formatNumber(totalCost)} · valor atual das posições com cotação: R$ ${formatNumber(totalValue)}.`
+        : `\nCusto total cadastrado: R$ ${formatNumber(totalCost)} (sem cotação atual disponível).`;
     return ['Resumo da sua carteira cadastrada:', ...lines, summary].join('\n');
   }
 

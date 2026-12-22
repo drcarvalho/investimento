@@ -57,26 +57,26 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
         <span style={{ color: 'var(--brand-text)', display: 'flex' }}><CalculatorIcon size={18} /></span>
         <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-          Simulador de Dividendos & Juros Compostos ({symbol})
+          Simulador de dividendos — {symbol}
         </h3>
       </div>
       <p style={{ margin: '0 0 1.1rem 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-        Baseado na cotação atual ({fmtBrl(price)}) e DY estimado de{' '}
-        <strong className="num">{dy.toFixed(2).replace('.', ',')}% a.a.</strong> (reinvestindo proventos).
+        Cotação {fmtBrl(price)}, DY estimado de{' '}
+        <strong className="num">{dy.toFixed(2).replace('.', ',')}% a.a.</strong> reinvestindo proventos. Simulação educacional, sem garantia.
       </p>
 
       <div style={styles.simGrid}>
         <div style={styles.field}>
-          <label htmlFor="sim-init" style={styles.label}>Aporte Inicial (R$)</label>
+          <label htmlFor="sim-init" style={styles.label}>Inicial (R$)</label>
           <input id="sim-init" type="number" inputMode="decimal" min="0" step="500" value={initialAmount} onChange={(e) => setInitialAmount(e.target.value)} className="field-input mono" />
         </div>
         <div style={styles.field}>
-          <label htmlFor="sim-monthly" style={styles.label}>Aporte Mensal (R$)</label>
+          <label htmlFor="sim-monthly" style={styles.label}>Mensal (R$)</label>
           <input id="sim-monthly" type="number" inputMode="decimal" min="0" step="100" value={monthlyAmount} onChange={(e) => setMonthlyAmount(e.target.value)} className="field-input mono" />
         </div>
         <div style={styles.field}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
-            <label htmlFor="sim-years" style={styles.label}>Prazo (Anos)</label>
+            <label htmlFor="sim-years" style={styles.label}>Prazo (anos)</label>
             <div style={{ display: 'flex', gap: '0.25rem' }}>
               {[5, 10, 15, 20].map((y) => (
                 <button
@@ -97,21 +97,21 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
 
       <div style={styles.resultGrid}>
         <div style={styles.resultBox}>
-          <span style={styles.resLabel}>Ações compradas hoje</span>
+          <span style={styles.resLabel}>Ações hoje</span>
           <strong className="num" style={styles.resVal}>{sharesNow.toLocaleString('pt-BR')} un.</strong>
           <span style={styles.resSub}>Renda hoje: ~{fmtBrl(monthlyDivNow)}/mês</span>
         </div>
         <div style={styles.resultBox}>
           <span style={styles.resLabel}>Total aportado ({yearsClamped}a)</span>
           <strong className="num" style={styles.resVal}>{fmtBrl(finalPoint.contributed)}</strong>
-          <span style={styles.resSub}>Aportes do seu bolso</span>
+          <span style={styles.resSub}>Do seu bolso</span>
         </div>
         <div style={styles.resultBox}>
           <span style={styles.resLabel}>Dividendos reinvestidos</span>
           <strong className="num" style={{ ...styles.resVal, color: 'var(--positive)' }}>
             +{fmtBrl(finalPoint.earnings)}
           </strong>
-          <span style={styles.resSub}>Efeito bola de neve</span>
+          <span style={styles.resSub}>Reinvestido</span>
         </div>
         <div style={{ ...styles.resultBox, borderColor: 'var(--positive)' }}>
           <span style={styles.resLabel}>Patrimônio projetado</span>
@@ -141,7 +141,7 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
             </div>
           ) : (
             <div style={{ fontSize: '0.74rem', color: 'var(--text-subtle)' }}>
-              Passe o mouse ou toque nas barras para ver cada ano
+              Toque nas barras para ver cada ano
             </div>
           )}
         </div>
@@ -206,10 +206,10 @@ export function DividendSimulator({ symbol, price, dividendYield }) {
 }
 
 const DEFAULT_CHECKLIST = [
-  'Li o último release de resultados / RI',
+  'Li o último resultado/RI',
   'Entendo como a empresa gera receita',
-  'Avaliei o endividamento e concorrência',
-  'Defini meu preço-teto / margem de segurança',
+  'Avaliei dívida e concorrência',
+  'Defini preço-teto/margem',
 ];
 
 export function StudyNotes({ symbol, currentPrice }) {
@@ -290,25 +290,25 @@ export function StudyNotes({ symbol, currentPrice }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ color: 'var(--brand-text)', display: 'flex' }}><BookOpenIcon size={18} /></span>
           <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-            Caderno de Tese & Estudo — {symbol}
+            Tese — {symbol}
           </h3>
         </div>
         <button type="button" className="btn btn-primary" onClick={handleSave} disabled={saving}>
           <CheckCircleIcon size={15} />
-          {saving ? 'Salvando...' : 'Salvar Anotações'}
+          {saving ? 'Salvando...' : 'Salvar tese'}
         </button>
       </div>
 
       {updatedAt && (
         <div style={{ fontSize: '0.74rem', color: 'var(--text-subtle)', marginBottom: '1rem' }}>
-          Última alteração salva em {new Date(updatedAt).toLocaleString('pt-BR')}
+          Salvo em {new Date(updatedAt).toLocaleString('pt-BR')}
         </div>
       )}
 
       <div style={styles.notesGrid}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
           <div style={styles.field}>
-            <label htmlFor={`note-target-${symbol}`} style={styles.label}>Meu Preço-Alvo / Preço-Teto Pessoal (R$)</label>
+            <label htmlFor={`note-target-${symbol}`} style={styles.label}>Meu preço-alvo (R$)</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <input
                 id={`note-target-${symbol}`}
@@ -330,26 +330,26 @@ export function StudyNotes({ symbol, currentPrice }) {
           </div>
 
           <div style={styles.field}>
-            <label htmlFor={`note-thesis-${symbol}`} style={styles.label}>Tese de Investimento (Por que comprar / manter?)</label>
+            <label htmlFor={`note-thesis-${symbol}`} style={styles.label}>Tese (por que manter?)</label>
             <textarea
               id={`note-thesis-${symbol}`}
               rows={4}
               value={thesis}
               onChange={(e) => setThesis(e.target.value)}
-              placeholder="Anote vantagens competitivas, histórico de dividendos, governança, catalisadores..."
+              placeholder="Vantagens, dividendos, governança..."
               className="field-input"
               style={{ resize: 'vertical', lineHeight: 1.5 }}
             />
           </div>
 
           <div style={styles.field}>
-            <label htmlFor={`note-risks-${symbol}`} style={styles.label}>Principais Riscos & Pontos de Atenção</label>
+            <label htmlFor={`note-risks-${symbol}`} style={styles.label}>Riscos</label>
             <textarea
               id={`note-risks-${symbol}`}
               rows={3}
               value={risks}
               onChange={(e) => setRisks(e.target.value)}
-              placeholder="Risco político, câmbio, commodities, concorrência, endividamento..."
+              placeholder="Política, câmbio, commodities, dívida..."
               className="field-input"
               style={{ resize: 'vertical', lineHeight: 1.5 }}
             />
@@ -357,7 +357,7 @@ export function StudyNotes({ symbol, currentPrice }) {
         </div>
 
         <div style={styles.checklistBox}>
-          <div style={{ ...styles.label, marginBottom: '0.65rem' }}>Checklist de Estudo</div>
+          <div style={{ ...styles.label, marginBottom: '0.65rem' }}>Checklist</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '0.85rem' }}>
             {checklist.map((item, idx) => (
               <div key={idx} style={styles.checkRow}>
@@ -396,7 +396,7 @@ export function StudyNotes({ symbol, currentPrice }) {
               type="text"
               value={newItem}
               onChange={(e) => setNewItem(e.target.value)}
-              placeholder="Adicionar item ao checklist..."
+              placeholder="Novo item..."
               className="field-input"
               style={{ fontSize: '0.82rem', padding: '0.45rem 0.65rem' }}
             />

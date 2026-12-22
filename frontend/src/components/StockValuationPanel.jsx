@@ -73,7 +73,7 @@ function FairPriceBox({ title, formula, fairPrice, currentPrice, upside }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.38rem', fontSize: '0.7rem' }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', marginBottom: 3 }}>
-              <span>Cotação Atual</span>
+              <span>Cotação</span>
               <span className="num" style={{ fontWeight: 600 }}>R$ {fmtNum(currentPrice)}</span>
             </div>
             <div style={{ height: 5, background: 'var(--border-subtle)', borderRadius: 999, overflow: 'hidden' }}>
@@ -82,7 +82,7 @@ function FairPriceBox({ title, formula, fairPrice, currentPrice, upside }) {
           </div>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', marginBottom: 3 }}>
-              <span>Valor Justo</span>
+              <span>Referência</span>
               <span className="num" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>R$ {fmtNum(fairPrice)}</span>
             </div>
             <div style={{ height: 5, background: 'var(--border-subtle)', borderRadius: 999, overflow: 'hidden' }}>
@@ -109,7 +109,7 @@ export default function StockValuationPanel({ viab, viabDotColor, fv, currentPri
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
           <h2 className="section-title" style={{ fontSize: '0.98rem' }}>
             <span style={{ color: viabDotColor, display: 'flex' }}><ShieldCheckIcon size={18} /></span>
-            Saúde Fundamentalista
+            Saúde
           </h2>
           <ViabilityBadge viability={viab} />
         </div>
@@ -130,7 +130,7 @@ export default function StockValuationPanel({ viab, viabDotColor, fv, currentPri
           </div>
         ) : (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', margin: 0 }}>
-            Indicadores fundamentalistas completos indisponíveis para cálculo automático deste ativo.
+            Dados insuficientes para calcular.
           </p>
         )}
       </div>
@@ -139,20 +139,20 @@ export default function StockValuationPanel({ viab, viabDotColor, fv, currentPri
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
           <h2 className="section-title" style={{ fontSize: '0.98rem' }}>
             <span style={{ color: 'var(--brand-text)', display: 'flex' }}><CalculatorIcon size={18} /></span>
-            Preço Justo (Graham &amp; Bazin)
+            Preço justo
           </h2>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '0.85rem' }}>
           <FairPriceBox
-            title="Fórmula de Graham"
+            title="Graham"
             formula="√(22,5 × LPA × VPA)"
             fairPrice={fv.grahamPrice}
             currentPrice={currentPrice}
             upside={fv.grahamUpside}
           />
           <FairPriceBox
-            title="Preço Teto Bazin"
-            formula="Dividendo Anual ÷ 6%"
+            title="Bazin (teto)"
+            formula="Dividendo anual ÷ 6%"
             fairPrice={fv.bazinPrice}
             currentPrice={currentPrice}
             upside={fv.bazinUpside}

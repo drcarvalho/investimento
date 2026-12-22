@@ -78,9 +78,9 @@ function RadarChart({ stocks = [] }) {
   return (
     <div className="card" style={styles.wrap}>
       <div style={{ flex: '1 1 280px' }}>
-        <h3 style={styles.title}>Radar Fundamentalista (5 Pilares)</h3>
+        <h3 style={styles.title}>Radar (5 pilares)</h3>
         <p style={styles.desc}>
-          Visualização normalizada (0–100) comparando Valuation, Dividendos, Rentabilidade (ROE), Margem Líquida e Saúde Financeira. Selecione ou passe o mouse sobre um ticker para destacar.
+          0–100 por pilar. Toque num ticker para destacar.
         </p>
 
         <div style={styles.legend}>
@@ -120,7 +120,7 @@ function RadarChart({ stocks = [] }) {
         viewBox={`0 0 ${size} ${size}`}
         style={{ width: '100%', maxWidth: 318, height: 'auto', flexShrink: 0 }}
         role="img"
-        aria-label="Gráfico radar comparativo em 5 pilares"
+        aria-label="Radar comparativo"
       >
         {/* Concentric pentagons */}
         {levels.map((lv) => {

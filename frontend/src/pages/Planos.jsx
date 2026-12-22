@@ -28,7 +28,7 @@ export default function Planos() {
     apiFetch('/api/billing/status')
       .then((res) => setStatus(res))
       .catch((err) =>
-        setError(err.message || 'Não foi possível consultar seu plano agora.')
+        setError(err.message || 'Não foi possível consultar seu plano.')
       )
       .finally(() => setLoading(false));
   }, []);
@@ -46,7 +46,7 @@ export default function Planos() {
       }
       setCheckoutMsg(
         res?.message ||
-          'O pagamento ainda não está ativo neste ambiente (modo demonstração). Nenhuma cobrança foi feita.'
+          'Pagamento em modo demonstração. Nenhuma cobrança foi feita.'
       );
     } catch (err) {
       setCheckoutMsg(err.message || 'Não foi possível iniciar o checkout agora.');
@@ -99,9 +99,8 @@ export default function Planos() {
   return (
     <div>
       <PageHeader
-        eyebrow="Planos e conta"
         title="Planos"
-        subtitle="Comece grátis. O Pro amplia alertas, favoritos, listas e os avisos do bot — sem promessa de rentabilidade: é ferramenta de estudo e acompanhamento."
+        subtitle="Comece grátis. Sem promessa de rentabilidade: ferramenta de estudo."
       />
       <ErrorBanner message={error} onRetry={load} />
       {loading ? (
@@ -110,8 +109,7 @@ export default function Planos() {
         <>
           {demo && (
             <div className="card disclaimer-banner disclaimer-banner-warn" role="status" style={{ marginBottom: '1.15rem' }}>
-              <strong>Modo demonstração:</strong> o pagamento ainda não está configurado
-              neste ambiente. Você pode conhecer os planos, mas nenhuma cobrança será feita.
+              <strong>Modo demonstração:</strong> pagamento não configurado — nenhuma cobrança será feita.
             </div>
           )}
 
@@ -120,9 +118,9 @@ export default function Planos() {
               <span className="page-eyebrow">Free</span>
               <h2 style={planTitle}>Para estudar e acompanhar</h2>
               <ul style={listStyle}>
-                <li>Hoje, Explorar, Inteligência e Carteira completos</li>
-                <li>Ranking quantitativo e agenda de dividendos</li>
-                <li>Alertas, favoritos e listas dentro dos limites do plano</li>
+                <li>As 4 seções completas</li>
+                <li>Ranking e agenda de dividendos</li>
+                <li>Alertas, favoritos e listas (com limites)</li>
               </ul>
               {!isPro && status && <span className="pill pill-brand">Seu plano atual</span>}
             </section>
@@ -131,9 +129,9 @@ export default function Planos() {
               <span className="page-eyebrow">Pro</span>
               <h2 style={planTitle}>Para quem acompanha todo dia</h2>
               <ul style={listStyle}>
-                <li>Mais alertas pessoais e avisos no Telegram</li>
+                <li>Mais alertas e avisos no Telegram</li>
                 <li>Mais favoritos e listas de estudo</li>
-                <li>Resumo do dia e dividendos da carteira no bot</li>
+                <li>Resumo do dia e dividendos no bot</li>
               </ul>
               {isPro ? (
                 <span className="pill pill-pos">Seu plano atual</span>
@@ -153,7 +151,7 @@ export default function Planos() {
           {status && (
             <section className="card" style={{ padding: '1.15rem 1.25rem', marginBottom: '1.25rem' }} aria-label="Uso do plano">
               <h2 className="section-title" style={{ marginTop: 0 }}>
-                Seu uso — plano {isPro ? 'Pro' : 'Free'}
+                Seu uso ({isPro ? 'Pro' : 'Free'})
               </h2>
               <div style={{ display: 'flex', gap: '1.4rem', flexWrap: 'wrap' }}>
                 {Object.keys(LIMIT_LABELS).map((key) => (
@@ -173,17 +171,16 @@ export default function Planos() {
           <section className="card" style={{ padding: '1.15rem 1.25rem' }} aria-label="Conta e privacidade (LGPD)">
             <h2 className="section-title" style={{ marginTop: 0 }}>Conta e seus dados (LGPD)</h2>
             <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
-              Você pode baixar uma cópia dos seus dados (carteira, listas, teses, alertas e
-              preferências) ou apagar tudo. Apagar é definitivo e não pode ser desfeito.
+              Baixe uma cópia dos seus dados ou apague tudo. Apagar é definitivo.
             </p>
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
               <button type="button" className="btn btn-secondary btn-sm" onClick={handleExport} disabled={exporting}>
-                {exporting ? 'Exportando...' : 'Exportar meus dados (JSON)'}
+                {exporting ? 'Exportando...' : 'Exportar dados (JSON)'}
               </button>
             </div>
             <div style={{ marginTop: '1.1rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem' }}>
               <label htmlFor="delete-confirm" style={{ display: 'block', fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '0.45rem' }}>
-                Para apagar seus dados, digite <strong className="mono">APAGAR</strong> e confirme:
+                Para apagar, digite <strong className="mono">APAGAR</strong> e confirme:
               </label>
               <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
                 <input
@@ -201,7 +198,7 @@ export default function Planos() {
                   onClick={handleDelete}
                   disabled={confirmText !== 'APAGAR' || deleting}
                 >
-                  {deleting ? 'Apagando...' : 'Apagar meus dados'}
+                  {deleting ? 'Apagando...' : 'Apagar dados'}
                 </button>
               </div>
             </div>

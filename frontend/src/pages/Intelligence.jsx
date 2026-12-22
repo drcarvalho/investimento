@@ -11,15 +11,6 @@ import { fmtNum } from '../utils/format';
 
 const fmt = fmtNum;
 
-function humanSource(src) {
-  if (!src) return 'Base Fundamentalista';
-  if (src === 'brapi-live') return 'B3 (via brapi)';
-  if (src.startsWith('CVM')) return src;
-  if (src === 'bolsai') return 'Bolsai / CVM';
-  if (src === 'static-baseline') return 'Base Fundamentalista';
-  return 'Análise Quantitativa';
-}
-
 function scoreColor(score) {
   if (score >= 76) return 'var(--positive)';
   if (score >= 62) return 'var(--info)';
@@ -49,10 +40,10 @@ function Intelligence({ embedded = false }) {
         body: JSON.stringify({}),
         timeoutMs: 65000,
       });
-      showToast('Análises atualizadas! Rankings, FIIs e radar diário renovados.', 'success');
+      showToast('Análises atualizadas.', 'success');
       loadAll();
     } catch (err) {
-      showToast(err.message || 'Não foi possível recalcular as análises agora.', 'error');
+      showToast(err.message || 'Não foi possível recalcular agora.', 'error');
     } finally {
       setRunningEngine(false);
     }
@@ -101,15 +92,14 @@ function Intelligence({ embedded = false }) {
   return (
     <div>
       <PageHeader embedded={embedded}
-        eyebrow="Modelo Quantitativo · 5 Pilares"
-        title="Ranking Quantitativo"
-        subtitle="Pontuação transparente por valuation, rentabilidade, dividendos, dívida e crescimento — com alertas de deterioração."
+        title="Ranking"
+        subtitle="Score 0–100: valuation, rentabilidade, dividendos, dívida e crescimento."
         actions={(
           <>
             {canRunEngine && (
               <button type="button" className="btn btn-emerald btn-sm" onClick={runEngineNow} disabled={runningEngine}>
                 <ShieldCheckIcon size={14} />
-                {runningEngine ? 'Atualizando...' : 'Atualizar Análises'}
+                {runningEngine ? 'Atualizando...' : 'Recalcular'}
               </button>
             )}
             <button type="button" className="btn btn-ghost btn-sm" onClick={loadAll}>
@@ -121,33 +111,30 @@ function Intelligence({ embedded = false }) {
 
       {/* Informative Disclaimer */}
       <div className="card disclaimer-banner">
-        <strong>Nota metodológica:</strong> Rankings e alertas calculados de forma determinística com dados públicos para estudo (não constituem recomendação).
+        Score calculado com dados públicos, para estudo — não é recomendação.
       </div>
 
       {/* Executive KPI Summary Strip */}
       {!loading && allRankings.length > 0 && (
         <div className="kpi-grid-responsive">
           <div className="kpi-card">
-            <div className="kpi-card-label">Empresas Avaliadas</div>
+            <div className="kpi-card-label">Empresas</div>
             <div className="kpi-card-value">{allRankings.length}</div>
-            <div className="kpi-card-sub">Com fundamentos completos</div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-card-label">Oportunidades Fortes</div>
+            <div className="kpi-card-label">Fundamentos fortes</div>
             <div className="kpi-card-value" style={{ color: 'var(--positive)' }}>{strongCount}</div>
             <div className="kpi-card-sub">Pontuação ≥ 76 / 100</div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-card-label">Pontuação Média</div>
+            <div className="kpi-card-label">Score médio</div>
             <div className="kpi-card-value">{avgScore != null ? `${avgScore}/100` : '—'}</div>
-            <div className="kpi-card-sub">Média da carteira analisada</div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-card-label">Alertas de Deterioração</div>
+            <div className="kpi-card-label">Deterioração</div>
             <div className="kpi-card-value" style={{ color: alerts.length > 0 ? 'var(--negative)' : 'var(--positive)' }}>
               {alerts.length}
             </div>
-            <div className="kpi-card-sub">Sinais de atenção financeira</div>
           </div>
         </div>
       )}
@@ -161,7 +148,7 @@ function Intelligence({ embedded = false }) {
       <div
         className="tabs-bar"
         role="tablist"
-        aria-label="Seções de Inteligência Quantitativa"
+        aria-label="Seções do ranking"
         onKeyDown={(e) => {
           const keys = ['oportunidades', 'fiis', 'alertas', 'bot'];
           const idx = keys.indexOf(tab);
@@ -184,7 +171,7 @@ function Intelligence({ embedded = false }) {
           className={`tab-btn ${tab === 'oportunidades' ? 'active' : ''}`}
           onClick={() => setTab('oportunidades')}
         >
-          <BarChartIcon size={15} /> Ranking de Oportunidades ({rankData?.count || 0})
+          <BarChartIcon size={15} /> Ações ({rankData?.count || 0})
         </button>
         <button
           type="button"
@@ -196,7 +183,7 @@ function Intelligence({ embedded = false }) {
           className={`tab-btn ${tab === 'fiis' ? 'active' : ''}`}
           onClick={() => setTab('fiis')}
         >
-          <BuildingIcon size={15} /> Ranking de FIIs ({fiiRankData?.count || 0})
+          <BuildingIcon size={15} /> FIIs ({fiiRankData?.count || 0})
         </button>
         <button
           type="button"
@@ -208,7 +195,7 @@ function Intelligence({ embedded = false }) {
           className={`tab-btn ${tab === 'alertas' ? 'active' : ''}`}
           onClick={() => setTab('alertas')}
         >
-          <TrendingDownIcon size={15} /> Alertas de Deterioração ({alerts.length})
+          <TrendingDownIcon size={15} /> Deterioração ({alerts.length})
         </button>
         <button
           type="button"
@@ -220,7 +207,7 @@ function Intelligence({ embedded = false }) {
           className={`tab-btn ${tab === 'bot' ? 'active' : ''}`}
           onClick={() => setTab('bot')}
         >
-          <CheckCircleIcon size={15} /> Histórico do Bot & Desempenho ({recs.length})
+          <CheckCircleIcon size={15} /> Bot ({recs.length})
         </button>
       </div>
 
@@ -246,12 +233,12 @@ function Intelligence({ embedded = false }) {
                     </button>
                   )}
                 </div>
-                <DataFreshness source="Ranking quantitativo · dados públicos" updatedAt={rankData?.updatedAt} />
+                <DataFreshness source="Dados públicos" updatedAt={rankData?.updatedAt} />
               </div>
 
               {rankings.length === 0 ? (
                 <div className="card" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  Nenhum ranking disponível no momento. {canRunEngine ? <>Clique em <strong>Atualizar Análises</strong> acima para processar os dados.</> : 'A atualização programada disponibilizará os dados em breve.'}
+                  Sem ranking agora. {canRunEngine ? <>Use <strong>Recalcular</strong> acima.</> : 'A próxima atualização traz os dados.'}
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
@@ -269,7 +256,6 @@ function Intelligence({ embedded = false }) {
                                 {item.symbol}
                               </Link>
                               <span className="pill pill-brand">{item.sector} · #{item.sectorRank} do setor</span>
-                              <span className="pill pill-neutral" style={{ fontSize: '0.68rem' }}>{humanSource(item.source)}</span>
                             </div>
                             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{item.name}</div>
                           </div>
@@ -332,10 +318,10 @@ function Intelligence({ embedded = false }) {
                           ))}
                         </div>
                         <div style={{ display: 'flex', gap: '0.45rem' }}>
-                          <button className="btn btn-ghost" style={{ padding: '0.35rem 0.7rem', fontSize: '0.76rem' }} onClick={() => navigate(`/acoes/${item.symbol}`)}>
+                          <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/acoes/${item.symbol}`)}>
                             Detalhes
                           </button>
-                          <button className="btn btn-primary" style={{ padding: '0.35rem 0.7rem', fontSize: '0.76rem' }} onClick={() => navigate(`/comparar?tickers=${item.symbol}`)}>
+                          <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate(`/comparar?tickers=${item.symbol}`)}>
                             <ScaleIcon size={13} /> Comparar
                           </button>
                         </div>
@@ -367,7 +353,7 @@ function Intelligence({ embedded = false }) {
 
               {fiiRankings.length === 0 ? (
                 <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  Nenhum FII com fundamentos CVM sincronizado no momento. Execute o motor diário para popular P/VP e DY oficiais.
+                  Nenhum FII com dados da CVM agora.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
@@ -388,7 +374,7 @@ function Intelligence({ embedded = false }) {
                               <span className="pill pill-brand" style={{ fontSize: '0.68rem' }}>{item.classification}</span>
                             </div>
                             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                              {item.name} · {item.price != null ? `R$ ${fmt(item.price)}` : 'Sem cotação'}
+                              {item.name} · {item.price != null ? `R$ ${fmt(item.price)}` : '—'}
                             </div>
                           </div>
                         </div>
@@ -397,7 +383,6 @@ function Intelligence({ embedded = false }) {
                           <div className="num" style={{ fontSize: '1.35rem', fontWeight: 800, color: scoreColor(item.score) }}>
                             {item.score}<span style={{ fontSize: '0.75rem', color: 'var(--text-subtle)', fontWeight: 500 }}>/100</span>
                           </div>
-                          <div style={{ fontSize: '0.7rem', color: 'var(--text-subtle)' }}>{item.source}</div>
                         </div>
                       </div>
 
@@ -444,7 +429,7 @@ function Intelligence({ embedded = false }) {
             <div id="intel-panel-alertas" role="tabpanel" aria-labelledby="intel-tab-alertas" className="tab-panel-animate">
               {alerts.length === 0 ? (
                 <div className="card" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  Nenhum alerta crítico de deterioração detectado no conjunto atual.
+                  Nenhum alerta de deterioração agora.
                 </div>
               ) : (
                 <div className="alerts-grid-responsive">
@@ -482,11 +467,11 @@ function Intelligence({ embedded = false }) {
             <div id="intel-panel-bot" role="tabpanel" aria-labelledby="intel-tab-bot" className="tab-panel-animate">
               <div style={styles.statsGrid}>
                 <div className="card" style={styles.statCard}>
-                  <span style={styles.statLabel}>Sugestões Registradas</span>
+                  <span style={styles.statLabel}>Registros</span>
                   <strong className="num" style={styles.statVal}>{recs.length}</strong>
                 </div>
                 <div className="card" style={styles.statCard}>
-                  <span style={styles.statLabel}>Retorno Médio Avaliado</span>
+                  <span style={styles.statLabel}>Retorno médio</span>
                   <strong
                     className="num"
                     style={{
@@ -507,11 +492,11 @@ function Intelligence({ embedded = false }) {
 
               <div className="card" style={{ overflow: 'hidden' }}>
                 <div style={{ padding: '0.9rem 1.15rem', borderBottom: '1px solid var(--border-subtle)', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                  Acompanhamento automático do desempenho após cada relatório diário — com opção de envio pelo Telegram.
+                  Desempenho após cada relatório diário.
                 </div>
                 {recs.length === 0 ? (
                   <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                    Nenhuma execução registrada do bot ainda.
+                    Nenhum registro do bot ainda.
                   </div>
                 ) : (
                   <div style={{ overflowX: 'auto' }}>
@@ -521,10 +506,10 @@ function Intelligence({ embedded = false }) {
                           <th>Data</th>
                           <th>Ativo</th>
                           <th style={{ textAlign: 'right' }}>Score</th>
-                          <th style={{ textAlign: 'right' }}>Preço na Data</th>
+                          <th style={{ textAlign: 'right' }}>Preço então</th>
                           <th style={{ textAlign: 'right' }}>Preço Atual</th>
                           <th style={{ textAlign: 'right' }}>Desempenho</th>
-                          <th>Resumo / Riscos</th>
+                          <th>Resumo</th>
                           <th style={{ textAlign: 'center' }}>Telegram</th>
                         </tr>
                       </thead>

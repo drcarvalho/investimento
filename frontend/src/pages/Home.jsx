@@ -52,7 +52,7 @@ function Home() {
         setRefreshing(false);
       })
       .catch(() => {
-        setError('Não foi possível atualizar os dados do mercado agora. Tente novamente em instantes.');
+        setError('Não foi possível atualizar agora. Tente de novo.');
         setLoading(false);
         setRefreshing(false);
       });
@@ -114,7 +114,7 @@ function Home() {
     if (!items || items.length === 0) {
       return (
         <div style={{ padding: '1.4rem', textAlign: 'center', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-          Sem dados disponíveis no momento.
+          Sem dados agora.
         </div>
       );
     }
@@ -160,9 +160,8 @@ function Home() {
   return (
     <div>
       <PageHeader
-        eyebrow="B3 · Seu dia em 10 segundos"
         title="Hoje"
-        subtitle="Como está o mercado e como estão os seus ativos — sem ruído."
+        subtitle="O mercado e os seus ativos, sem ruído."
         badge={
           <span className={`editorial-live-tag ${sessionStatus.open ? 'is-open' : 'is-closed'}`} title={sessionStatus.detail}>
             <span className={sessionStatus.open ? 'live-dot' : 'closed-dot'} style={{ width: 6, height: 6 }} />
@@ -182,7 +181,7 @@ function Home() {
             className="btn btn-ghost btn-sm"
             onClick={() => fetchAll(true)}
             disabled={refreshing}
-            aria-label="Atualizar dados de hoje"
+            aria-label="Atualizar"
           >
             <RefreshIcon size={14} />
             <span>{refreshing ? 'Atualizando...' : 'Atualizar'}</span>
@@ -222,8 +221,8 @@ function Home() {
           </div>
         ) : mySymbols.length === 0 ? (
           <EmptyState
-            title="Sua tela Hoje ainda está vazia"
-            description="Favorite ativos com a estrela ou importe sua carteira para acompanhar aqui, todo dia, só o que é seu."
+            title="Nenhum ativo acompanhado"
+            description="Favorite ativos ou importe sua carteira para vê-los aqui."
             action={
               <div style={{ display: 'flex', gap: '0.55rem', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/explorar')}>
@@ -328,7 +327,7 @@ function Home() {
               })}
             </div>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/acoes/${spotlightSymbol}`)}>
-              Ficha de {spotlightSymbol} →
+              Abrir {spotlightSymbol} →
             </button>
           </div>
           {spotlightMeta?.name && (

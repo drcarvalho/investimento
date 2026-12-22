@@ -51,20 +51,20 @@ export default function CorporateEventsPanel({ symbol }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
         <div>
           <h2 className="section-title" style={{ margin: 0, fontSize: '1.05rem' }}>
-            Fatos Relevantes &amp; Comunicados Oficiais (CVM)
+            Comunicados (CVM)
           </h2>
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            Documentos públicos registrados pela companhia no sistema IPE da CVM.
+            Documentos públicos no IPE/CVM.
           </p>
         </div>
         <span className="pill pill-neutral num" style={{ fontSize: '0.72rem' }}>
-          {events.length} registro(s)
+          {events.length}
         </span>
       </div>
 
       {events.length === 0 ? (
         <div style={{ padding: '1.75rem 1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-          Nenhum comunicado da CVM sincronizado para <strong className="mono">{symbol}</strong> ainda. Execute o motor diário com <code>--with-events</code> para carregar os documentos IPE oficiais.
+          Nenhum comunicado da CVM para <strong className="mono">{symbol}</strong> ainda.
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column' }}>

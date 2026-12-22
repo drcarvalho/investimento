@@ -136,7 +136,7 @@ docker compose up --build
 ```bash
 cd backend && npm run lint && npm test
 cd frontend && npm run lint && npm test && npm run build
-ruff check engine && mypy engine  # opcional, requer pip install ruff mypy
+ruff check engine && mypy engine  # opcional, requer pip install ruff==0.17.8 mypy==2.5.0
 python3 -m unittest discover -s engine/tests -v
 ```
 
@@ -163,7 +163,8 @@ push/pull request.
 
 | Método | Rota | Descrição |
 |---|---|---|
-| `GET` | `/api/macro` / `/api/market` | Macro BCB e termômetro/mapa de calor B3 |
+| `GET` | `/api/macro` / `/api/market` / `/api/rankings` | Macro BCB, termômetro/mapa de calor e rankings do pregão |
+| `GET` | `/api/v2/quotes?symbols=PETR4,VALE3` | Cotações de até 20 tickers |
 | `GET` | `/api/assets?type=fii\|etf\|stock` | Listagem unificada de FIIs, ETFs e Ações |
 | `GET` | `/api/indicators` / `/api/indicators/:symbol` | Screening e análise detalhada do ativo |
 | `GET` | `/api/intelligence/rankings` | Ranking quantitativo + deterioração |

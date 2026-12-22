@@ -617,6 +617,9 @@ test('GET /api/indicators/:symbol/history accepts 1d, 5d, 1mo, 3mo, 6mo, 1y, 5y 
   const bad = await fetch(`${baseUrl}/api/indicators/INVALID!!/history?range=1d`);
   assert.equal(bad.status, 400);
 
+  const badRange = await fetch(`${baseUrl}/api/indicators/ABEV3/history?range=2y`);
+  assert.equal(badRange.status, 400);
+
   for (const r of ['1d', '5d', '5y']) {
     const res = await fetch(`${baseUrl}/api/indicators/ABEV3/history?range=${r}`);
     assert.equal(res.status, 200);
@@ -665,6 +668,20 @@ test('GET /api/openapi.json returns OpenAPI 3.1 specification with core paths', 
   assert.ok(spec.paths['/api/health']);
   assert.ok(spec.paths['/api/indicators']);
   assert.ok(spec.paths['/api/investments/transactions']);
+  for (const path of [
+    '/api/v2/quotes',
+    '/api/rankings',
+    '/api/metrics',
+    '/api/assets/{symbol}/dividends',
+    '/api/indicators/{symbol}/history',
+    '/api/intelligence/top-picks',
+    '/api/intelligence/run',
+    '/api/investments/{id}',
+    '/api/watchlists/{id}/items/{symbol}',
+    '/api/notes',
+  ]) {
+    assert.ok(spec.paths[path], `OpenAPI sem ${path}`);
+  }
 });
 
 test('GET /api/indicators and /api/intelligence/rankings support optional limit/offset pagination', async () => {

@@ -296,12 +296,6 @@
   font-weight: 700;
 }
 
-.pf-import-box {
-  padding: 1.15rem 1.25rem;
-  margin-bottom: 1.25rem;
-  border-left: 3px solid var(--brand);
-}
-
 .pf-preview-chip {
   display: inline-flex;
   align-items: center;
@@ -1090,7 +1084,9 @@
   .tab-btn,
   .chip-btn,
   .pf-pill,
-  .segmented-tab {
+  .segmented-tab,
+  .ranking-row,
+  summary {
     min-height: 44px;
   }
 

@@ -83,20 +83,20 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
   if (!open) return null;
 
   const quickActions = [
-    { id: 'act-home', label: 'Hoje — seu dia na B3', icon: <TrendingUpIcon size={15} />, run: () => navigate('/') },
-    { id: 'act-explorar', label: 'Explorar Ações', icon: <FilterIcon size={15} />, run: () => navigate('/explorar?tab=acoes') },
-    { id: 'act-fiis', label: 'Explorar FIIs e ETFs', icon: <BuildingIcon size={15} />, run: () => navigate('/explorar?tab=fiis') },
-    { id: 'act-dividends', label: 'Agenda de Dividendos', icon: <CalendarIcon size={15} />, run: () => navigate('/explorar?tab=dividendos') },
-    { id: 'act-intel', label: 'Inteligência — Ranking Quantitativo', icon: <ShieldCheckIcon size={15} />, run: () => navigate('/inteligencia?tab=ranking') },
-    { id: 'act-alerts', label: 'Alertas e Bot no Telegram', icon: <ShieldCheckIcon size={15} />, run: () => navigate('/inteligencia?tab=alertas') },
+    { id: 'act-home', label: 'Hoje', icon: <TrendingUpIcon size={15} />, run: () => navigate('/') },
+    { id: 'act-explorar', label: 'Explorar ações', icon: <FilterIcon size={15} />, run: () => navigate('/explorar?tab=acoes') },
+    { id: 'act-fiis', label: 'FIIs e ETFs', icon: <BuildingIcon size={15} />, run: () => navigate('/explorar?tab=fiis') },
+    { id: 'act-dividends', label: 'Dividendos', icon: <CalendarIcon size={15} />, run: () => navigate('/explorar?tab=dividendos') },
+    { id: 'act-intel', label: 'Ranking', icon: <ShieldCheckIcon size={15} />, run: () => navigate('/inteligencia?tab=ranking') },
+    { id: 'act-alerts', label: 'Alertas e bot', icon: <ShieldCheckIcon size={15} />, run: () => navigate('/inteligencia?tab=alertas') },
     { id: 'act-portfolio', label: 'Carteira', icon: <WalletIcon size={15} />, run: () => navigate('/carteira') },
-    { id: 'act-lists', label: 'Listas e Teses', icon: <BookOpenIcon size={15} />, run: () => navigate('/carteira?tab=listas') },
-    { id: 'act-compare', label: 'Comparar Ativos', icon: <ScaleIcon size={15} />, run: () => navigate('/comparar') },
-    { id: 'act-planos', label: 'Planos e Conta', icon: <WalletIcon size={15} />, run: () => navigate('/planos') },
-    { id: 'act-about', label: 'Metodologia e Fontes', icon: <BookOpenIcon size={15} />, run: () => navigate('/sobre') },
+    { id: 'act-lists', label: 'Listas e teses', icon: <BookOpenIcon size={15} />, run: () => navigate('/carteira?tab=listas') },
+    { id: 'act-compare', label: 'Comparar', icon: <ScaleIcon size={15} />, run: () => navigate('/comparar') },
+    { id: 'act-planos', label: 'Planos', icon: <WalletIcon size={15} />, run: () => navigate('/planos') },
+    { id: 'act-about', label: 'Metodologia e fontes', icon: <BookOpenIcon size={15} />, run: () => navigate('/sobre') },
     {
       id: 'act-theme',
-      label: theme === 'dark' ? 'Alternar para Modo Claro' : 'Alternar para Modo Escuro',
+      label: theme === 'dark' ? 'Modo claro' : 'Modo escuro',
       icon: theme === 'dark' ? <SunIcon size={15} /> : <MoonIcon size={15} />,
       run: () => toggleTheme(),
     },
@@ -160,7 +160,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
       className="cmd-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Busca rápida e comandos"
+      aria-label="Busca rápida"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -178,7 +178,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
             maxLength={40}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar ticker ou empresa (PETR4, Itaú...)"
+            placeholder="Ticker ou empresa (PETR4, Itaú...)"
             className="cmd-input"
           />
           <button
@@ -196,12 +196,12 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
             <>
               {loading && (
                 <div style={{ padding: '1rem', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-                  Buscando na B3...
+                  Buscando...
                 </div>
               )}
               {!loading && flatItems.length === 0 && (
                 <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.86rem' }}>
-                  Nenhum ativo encontrado para <strong>“{query}”</strong>.
+                  Nada para <strong>“{query}”</strong>.
                 </div>
               )}
               {flatItems.map((item, idx) => {
@@ -214,7 +214,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                       onMouseEnter={() => setActiveIdx(idx)}
                       onClick={() => executeItem(item)}
                     >
-                      <span>Abrir análise direta de <strong className="mono">{item.symbol}</strong></span>
+                      <span>Abrir <strong className="mono">{item.symbol}</strong></span>
                       <span style={{ fontSize: '0.74rem', color: 'var(--brand-text)', fontWeight: 700 }}>Enter ↵</span>
                     </button>
                   );
@@ -254,7 +254,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
             <>
               {recent.length > 0 && (
                 <>
-                  <div className="cmd-group-label">Vistos Recentemente</div>
+                  <div className="cmd-group-label">Recentes</div>
                   {recent.map((sym) => {
                     const idx = runningIdx++;
                     return (
@@ -269,7 +269,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                           <StockLogo src={`https://icons.brapi.dev/icons/${sym}.svg`} symbol={sym} size={24} radius={6} />
                           <strong className="mono">{sym}</strong>
                         </span>
-                        <span style={{ fontSize: '0.74rem', color: 'var(--text-subtle)' }}>Abrir análise</span>
+                        <span style={{ fontSize: '0.74rem', color: 'var(--text-subtle)' }}>Abrir</span>
                       </button>
                     );
                   })}
@@ -303,7 +303,7 @@ function CommandPalette({ open, onClose, theme, toggleTheme }) {
                 </>
               )}
 
-              <div className="cmd-group-label">Atalhos Rápidos</div>
+              <div className="cmd-group-label">Atalhos</div>
               {quickActions.map((act) => {
                 const idx = runningIdx++;
                 return (

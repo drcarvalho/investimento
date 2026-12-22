@@ -12,7 +12,6 @@ import {
 import StockLogo from '../components/StockLogo';
 import PageHeader from '../components/ui/PageHeader';
 import { ErrorBanner } from '../components/ui/StateBlocks';
-import PortfolioImportPanel from '../components/PortfolioImportPanel';
 import CsvImportPanel from '../components/CsvImportPanel';
 import DataFreshness from '../components/DataFreshness';
 import PortfolioDividendCalendar from '../components/PortfolioDividendCalendar';
@@ -277,15 +276,15 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
     const priceNum = parseFloat(String(avgPrice).replace(',', '.'));
 
     if (!cleanSym) {
-      showToast('Informe um ticker válido da B3 (ex: PETR4, ITUB4, MXRF11).', 'error');
+      showToast('Ticker inválido (ex.: PETR4).', 'error');
       return;
     }
     if (!Number.isInteger(qtyNum) || qtyNum <= 0) {
-      showToast('Informe uma quantidade inteira positiva.', 'error');
+      showToast('Quantidade deve ser inteira e positiva.', 'error');
       return;
     }
     if (!Number.isFinite(priceNum) || priceNum <= 0) {
-      showToast('Informe um valor válido em reais.', 'error');
+      showToast('Valor inválido.', 'error');
       return;
     }
 
@@ -316,7 +315,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
       } else if (txType === 'DIVIDEND') {
         showToast(`Provento de ${cleanSym} (${fmtBrl(saved.total_amount)}) registrado.`, 'success');
       } else {
-        showToast(`Compra de ${cleanSym} registrada na sua carteira.`, 'success');
+        showToast(`Compra de ${cleanSym} registrada.`, 'success');
       }
       loadPortfolio(true);
     } catch (err) {
@@ -429,7 +428,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
     a.download = `minha-carteira-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Carteira exportada em CSV (${positions.length} ativos).`, 'success');
+    showToast(`CSV exportado (${positions.length} ativos).`, 'success');
   };
 
   const profitPositive = (summary.totalProfitLoss ?? 0) >= 0;
@@ -437,9 +436,8 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
   return (
     <div>
       <PageHeader embedded={embedded}
-        eyebrow="Acompanhamento Patrimonial"
-        title="Minha Carteira"
-        subtitle="Registre suas posições e acompanhe preço médio, resultado frente à cotação atual, alocação por setor e renda estimada em dividendos."
+        title="Carteira"
+        subtitle="Posições, resultado e dividendos estimados."
         actions={(
           <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
             <button
@@ -448,7 +446,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
               onClick={() => goMovimentacoes(() => setTxFormOpen((v) => !v))}
               aria-expanded={txFormOpen || (!loading && positions.length === 0)}
             >
-              {txFormOpen ? 'Fechar lançamento' : '+ Novo lançamento'}
+              {txFormOpen ? 'Fechar' : '+ Lançamento'}
             </button>
             {positions.length > 0 && (
               <button
@@ -457,7 +455,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                 onClick={() => goMovimentacoes(() => setRebalanceOpen((v) => !v))}
                 aria-expanded={rebalanceOpen}
               >
-                {rebalanceOpen ? 'Fechar Aporte & IRPF' : 'Aporte & IRPF'}
+                {rebalanceOpen ? 'Fechar aporte/IRPF' : 'Aporte/IRPF'}
               </button>
             )}
             <div className="pf-tools-wrap no-print" ref={toolsRef}>
@@ -482,7 +480,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                         navigate(`/comparar?tickers=${positions.slice(0, 5).map((p) => p.symbol).join(',')}`);
                       }}
                     >
-                      <span>Comparar carteira</span>
+                      <span>Comparar</span>
                     </button>
                   )}
                   <button
@@ -494,7 +492,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                       setToolsOpen(false);
                     }}
                   >
-                    <span>{importOpen ? 'Fechar importação CSV' : 'Importar CSV B3'}</span>
+                    <span>{importOpen ? 'Fechar importação' : 'Importar CSV'}</span>
                   </button>
                   <button
                     type="button"
@@ -518,7 +516,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                       window.print();
                     }}
                   >
-                    <span>Imprimir / Salvar PDF</span>
+                    <span>Imprimir/PDF</span>
                   </button>
                 </div>
               )}
@@ -528,8 +526,8 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
               className="icon-btn no-print"
               onClick={toggleHideValues}
               aria-pressed={hideValues}
-              aria-label={hideValues ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros'}
-              title={hideValues ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros'}
+              aria-label={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
+              title={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
             >
               {hideValues ? <EyeIcon size={15} /> : <EyeOffIcon size={15} />}
             </button>
@@ -537,8 +535,8 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
               type="button"
               className="icon-btn no-print"
               onClick={() => loadPortfolio(true)}
-              aria-label="Atualizar carteira"
-              title="Atualizar carteira"
+              aria-label="Atualizar"
+              title="Atualizar"
             >
               <RefreshIcon size={15} />
             </button>
@@ -547,7 +545,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
       />
 
       <ErrorBanner
-        message={error ? `Não foi possível carregar sua carteira: ${error}` : null}
+        message={error ? `Não foi possível carregar: ${error}` : null}
         onRetry={() => loadPortfolio(true)}
       />
       <div style={{ marginBottom: '0.8rem' }}>
@@ -558,25 +556,24 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
       {section !== 'movimentacoes' && (
       <div className="kpi-grid-responsive">
         <div className="kpi-card">
-          <span className="kpi-card-label">Patrimônio Atual</span>
+          <span className="kpi-card-label">Patrimônio</span>
           <strong className="kpi-card-value">
             {loading ? '—' : displayBrl(summary.totalValue ?? summary.totalCost)}
           </strong>
           <span className="kpi-card-sub">
-            {summary.assetCount || 0} {(summary.assetCount || 0) === 1 ? 'ativo na carteira' : 'ativos na carteira'}
+            {summary.assetCount || 0} {(summary.assetCount || 0) === 1 ? 'ativo' : 'ativos'}
           </span>
         </div>
 
         <div className="kpi-card">
-          <span className="kpi-card-label">Total Investido</span>
+          <span className="kpi-card-label">Investido</span>
           <strong className="kpi-card-value">
             {loading ? '—' : displayBrl(summary.totalCost)}
           </strong>
-          <span className="kpi-card-sub">Custo acumulado dos aportes</span>
         </div>
 
         <div className="kpi-card">
-          <span className="kpi-card-label">Resultado Acumulado</span>
+          <span className="kpi-card-label">Resultado</span>
           <strong
             className="kpi-card-value"
             style={{
@@ -602,17 +599,17 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                   : 'var(--negative)',
             }}
           >
-            {summary.totalProfitLossPct != null ? fmtPct(summary.totalProfitLossPct) : 'Sem cotação comparável'}
+            {summary.totalProfitLossPct != null ? fmtPct(summary.totalProfitLossPct) : '—'}
           </span>
         </div>
 
         <div className="kpi-card">
-          <span className="kpi-card-label">Dividendos Estimados / Mês</span>
+          <span className="kpi-card-label">Dividendos/mês (est.)</span>
           <strong className="kpi-card-value" style={{ color: 'var(--positive)' }}>
             {loading ? '—' : displayBrl(summary.estimatedMonthlyDividends)}
           </strong>
           <span className="kpi-card-sub">
-            ~{displayBrl(summary.estimatedAnnualDividends)} / ano (base DY 12m, estimativa)
+            ~{displayBrl(summary.estimatedAnnualDividends)}/ano (DY 12m)
           </span>
         </div>
       </div>
@@ -623,10 +620,6 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
       {section === 'movimentacoes' && importOpen && (
         <>
           <CsvImportPanel onImported={loadPortfolio} />
-          <PortfolioImportPanel
-            onImported={loadPortfolio}
-            onClose={() => setImportOpen(false)}
-          />
         </>
       )}
 
@@ -641,14 +634,14 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
           <div>
             <strong style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>
-              Registrar Movimentação na Carteira
+              Novo lançamento
             </strong>
             <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
               {txType === 'BUY'
-                ? 'Se o ativo já existir na carteira, o preço médio é recalculado automaticamente.'
+                ? 'Preço médio recalculado se já estiver na carteira.'
                 : txType === 'SELL'
-                ? 'Reduz a quantidade em carteira e calcula o resultado realizado.'
-                : 'Registra proventos recebidos no histórico sem alterar a quantidade.'}
+                ? 'Reduz a quantidade e calcula o resultado.'
+                : 'Entra no histórico, sem mudar a quantidade.'}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -677,7 +670,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
         </div>
         <div style={styles.formGrid}>
           <div style={styles.field} className="pf-autocomplete-wrap" ref={acRef}>
-            <label htmlFor="pf-symbol" style={styles.label}>Ticker ou Empresa</label>
+            <label htmlFor="pf-symbol" style={styles.label}>Ativo</label>
             <input
               id="pf-symbol"
               type="text"
@@ -689,12 +682,12 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                 setSelectedQuote(null);
                 setAcOpen(true);
               }}
-              placeholder="Ex: PETR4, MXRF11..."
+              placeholder="PETR4, MXRF11..."
               className="field-input mono"
               required
             />
             {acOpen && suggestions.length > 0 && (
-              <div className="pf-autocomplete-menu" role="listbox" aria-label="Sugestões de ativos da B3">
+              <div className="pf-autocomplete-menu" role="listbox" aria-label="Sugestões">
                 {suggestions.map((item) => (
                   <button
                     key={item.symbol}
@@ -724,7 +717,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
           </div>
           <div style={styles.field}>
             <label htmlFor="pf-qty" style={styles.label}>
-              {txType === 'DIVIDEND' ? 'Cotas Base (opcional)' : 'Quantidade'}
+              {txType === 'DIVIDEND' ? 'Cotas (opcional)' : 'Quantidade'}
             </label>
             <input
               ref={qtyInputRef}
@@ -743,14 +736,14 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
           <div style={styles.field}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.35rem' }}>
               <label htmlFor="pf-avg" style={styles.label}>
-                {txType === 'DIVIDEND' ? 'Valor Recebido (R$)' : txType === 'SELL' ? 'Preço Venda (R$)' : 'Preço Médio (R$)'}
+                {txType === 'DIVIDEND' ? 'Valor recebido (R$)' : txType === 'SELL' ? 'Preço de venda (R$)' : 'Preço médio (R$)'}
               </label>
               {selectedQuote?.price && txType !== 'DIVIDEND' && (
                 <button
                   type="button"
                   onClick={() => setAvgPrice(selectedQuote.price.toFixed(2))}
                   style={{ border: 'none', background: 'transparent', color: 'var(--brand-text)', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                  title="Usar cotação atual de mercado"
+                  title="Usar cotação atual"
                 >
                   Atual: {fmtBrl(selectedQuote.price)}
                 </button>
@@ -782,7 +775,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
           <div style={{ display: 'flex', alignItems: 'flex-end' }}>
             <button type="submit" className="btn btn-primary" disabled={submitting} style={{ width: '100%', justifyContent: 'center' }}>
               <CheckCircleIcon size={15} />
-              {submitting ? 'Salvando...' : txType === 'SELL' ? 'Registrar Venda' : txType === 'DIVIDEND' ? 'Registrar Provento' : 'Registrar Compra'}
+              {submitting ? 'Salvando...' : txType === 'SELL' ? 'Registrar venda' : txType === 'DIVIDEND' ? 'Registrar provento' : 'Registrar compra'}
             </button>
           </div>
         </div>
@@ -795,7 +788,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1rem' }}>
             <h2 className="section-title" style={{ fontSize: '0.96rem', margin: 0 }}>
               <span style={{ color: 'var(--text-muted)', display: 'flex' }}><BarChartIcon size={16} /></span>
-              Alocação por Setor &amp; Classe
+              Alocação
             </h2>
             {byClass.length > 0 && (
               <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
@@ -858,10 +851,9 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
 
       {section === 'dividendos' && !loading && positions.length === 0 && (
         <div className="card empty-state">
-          <h2 className="empty-state-title">Sem posições para projetar dividendos</h2>
+          <h2 className="empty-state-title">Sem posições</h2>
           <p className="empty-state-desc">
-            Adicione posições ou importe sua carteira em Movimentações para ver o calendário
-            estimado de dividendos aqui.
+            Adicione ou importe posições em Movimentações.
           </p>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => goMovimentacoes(() => setImportOpen(true))}>
             Importar carteira
@@ -880,9 +872,9 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
             <span className="empty-state-icon" aria-hidden="true">
               <WalletIcon size={20} />
             </span>
-            <h2 className="empty-state-title">Sua carteira está vazia</h2>
+            <h2 className="empty-state-title">Carteira vazia</h2>
             <p className="empty-state-desc">
-              Registre seus primeiros aportes em Movimentações — ou importe um CSV — para acompanhar patrimônio, resultado e dividendos estimados.
+              Registre aportes em Movimentações ou importe um CSV.
             </p>
             <div style={{ display: 'flex', gap: '0.45rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '0.25rem' }}>
               {['PETR4', 'ITUB4', 'VALE3', 'MXRF11', 'BOVA11'].map((sym) => (
@@ -924,8 +916,8 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                   className="field-input"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Filtrar ticker ou setor..."
-                  aria-label="Filtrar posições por ticker ou setor"
+                  placeholder="Buscar ticker ou setor"
+                  aria-label="Buscar posições"
                   style={{ flex: '1 1 170px', minWidth: 140, height: 38, fontSize: '0.8rem' }}
                 />
                 <select
@@ -935,8 +927,8 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                   aria-label="Ordenar posições"
                   style={{ flex: '1 1 145px', height: 38, fontSize: '0.8rem', minWidth: 140 }}
                 >
-                  <option value="value_desc">Maior valor atual</option>
-                  <option value="profit_desc">Maior retorno (%)</option>
+                  <option value="value_desc">Maior valor</option>
+                  <option value="profit_desc">Maior retorno</option>
                   <option value="symbol_asc">Ticker (A–Z)</option>
                 </select>
               </div>
@@ -946,7 +938,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
             {filteredPositions.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '1.8rem 1rem', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
-                  <span>Nenhuma posição corresponde aos filtros selecionados.</span>
+                  <span>Nada com esses filtros.</span>
                   <button
                     type="button"
                     className="btn btn-ghost"
@@ -1106,7 +1098,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                   <th style={{ textAlign: 'right' }}>Investido</th>
                   <th style={{ textAlign: 'right' }}>Atual</th>
                   <th style={{ textAlign: 'right' }}>Resultado</th>
-                  <th style={{ textAlign: 'right' }}>Div. Est. (Ano)</th>
+                  <th style={{ textAlign: 'right' }}>Div./ano (est.)</th>
                   <th style={{ textAlign: 'center', width: 120 }}>Ações</th>
                 </tr>
               </thead>
@@ -1115,7 +1107,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                   <tr>
                     <td colSpan={9} style={{ textAlign: 'center', padding: '1.8rem', color: 'var(--text-muted)' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
-                        <span>Nenhuma posição corresponde aos filtros selecionados.</span>
+                        <span>Nada com esses filtros.</span>
                         <button
                           type="button"
                           className="btn btn-ghost"
@@ -1312,11 +1304,8 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1.1rem', borderBottom: historyOpen ? '1px solid var(--border-subtle)' : 'none' }}>
             <div>
               <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
-                Histórico de Movimentações ({transactions.length})
+                Histórico ({transactions.length})
               </strong>
-              <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                Registro de compras, vendas e proventos lançados.
-              </div>
             </div>
             <button
               type="button"
@@ -1325,7 +1314,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
               onClick={() => setHistoryOpen((v) => !v)}
               aria-expanded={historyOpen}
             >
-              {historyOpen ? 'Ocultar histórico' : 'Ver histórico'}
+              {historyOpen ? 'Ocultar' : 'Ver'}
             </button>
           </div>
           {historyOpen && (
@@ -1380,9 +1369,9 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
                     <th>Tipo</th>
                     <th>Ativo</th>
                     <th style={{ textAlign: 'right' }}>Qtd.</th>
-                    <th style={{ textAlign: 'right' }}>Valor Unit.</th>
+                    <th style={{ textAlign: 'right' }}>Unit.</th>
                     <th style={{ textAlign: 'right' }}>Total</th>
-                    <th style={{ textAlign: 'right' }}>Lucro/Prej. Realizado</th>
+                    <th style={{ textAlign: 'right' }}>Resultado</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1433,7 +1422,7 @@ function Portfolio({ embedded = false, section = 'resumo', onSectionChange = nul
       )}
 
       <p style={{ marginTop: '0.9rem', fontSize: '0.75rem', color: 'var(--text-subtle)', textAlign: 'center' }}>
-        Valores estimados de dividendos baseiam-se no Dividend Yield dos últimos 12 meses e não representam garantia de pagamento futuro. Conteúdo educacional, sem recomendação personalizada.
+        Dividendos estimados pelo DY de 12 meses — sem garantia de pagamento. Educacional, sem recomendação.
       </p>
     </div>
   );

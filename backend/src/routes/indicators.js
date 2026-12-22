@@ -117,7 +117,7 @@ function enrichAnalysis(data) {
     }
 
     if (score >= 75) {
-      viability = { status: 'azulim', label: 'Atrativa', color: '#059669', bg: '#d1fae5', score, reasons };
+      viability = { status: 'azulim', label: 'Fundamentos fortes', color: '#059669', bg: '#d1fae5', score, reasons };
     } else if (score >= 55) {
       viability = { status: 'viavel', label: 'Viável', color: '#0284c7', bg: '#e0f2fe', score, reasons };
     } else if (score >= 35) {
@@ -301,12 +301,17 @@ router.get('/', async (req, res) => {
         {
           ...item,
           assetType: 'stock',
-          price: live?.close ?? item.price,
-          change: live?.change ?? item.change,
-          volume: live?.volume ?? item.volume,
-          marketCap: live?.market_cap ?? item.marketCap,
+          // Sem cotação ao vivo, preço/variação ficam null (nunca o valor
+          // estático antigo como se fosse atual); fundamentos de referência
+          // seguem rotulados em `source`.
+          price: live?.close ?? null,
+          change: live?.change ?? null,
+          volume: live?.volume ?? null,
+          marketCap: live?.market_cap ?? null,
           logo: live?.logo || `https://icons.brapi.dev/icons/${item.symbol}.svg`,
           livePrice: Boolean(live),
+          source: live ? 'brapi-live+fundamentals' : dbFund?.source || 'static',
+          updatedAt: live ? new Date().toISOString() : dbFund?.updated_at || null,
         },
         dbFund
       );
@@ -387,7 +392,12 @@ router.get('/:symbol/history', async (req, res) => {
       return res.status(400).json({ error: 'Ticker inválido' });
     }
     const allowed = new Set(['1d', '5d', '1mo', '3mo', '6mo', '1y', '5y']);
-    const range = allowed.has(req.query.range) ? req.query.range : '3mo';
+    if (req.query.range !== undefined && !allowed.has(req.query.range)) {
+      return res.status(400).json({
+        error: 'Período inválido. Use um de: 1d, 5d, 1mo, 3mo, 6mo, 1y, 5y.',
+      });
+    }
+    const range = req.query.range || '3mo';
     const intervalMap = { '1d': '15m', '5d': '60m', '1mo': '1d', '3mo': '1d', '6mo': '1d', '1y': '1d', '5y': '1wk' };
     const interval = intervalMap[range] || '1d';
     const daysMap = { '1d': 2, '5d': 8, '1mo': 32, '3mo': 95, '6mo': 185, '1y': 370, '5y': 1830 };
@@ -513,17 +523,17 @@ router.get('/:symbol', async (req, res) => {
         {
           ...base,
           assetType: detectedType,
-          price: liveItem?.price ?? base.price,
-          change: liveItem?.change ?? base.change,
-          volume: liveItem?.volume ?? base.volume,
-          marketCap: liveItem?.marketCap ?? base.marketCap,
+          price: liveItem?.price ?? null,
+          change: liveItem?.change ?? null,
+          volume: liveItem?.volume ?? null,
+          marketCap: liveItem?.marketCap ?? null,
           logo: liveItem?.logo || `https://icons.brapi.dev/icons/${symbol}.svg`,
           source: dbFund?.source
             ? `live-price+${dbFund.source}`
             : liveItem
             ? 'live-price+fundamentals'
             : 'static',
-          updatedAt: new Date().toISOString(),
+          updatedAt: liveItem ? new Date().toISOString() : dbFund?.updated_at || null,
         },
         dbFund
       );

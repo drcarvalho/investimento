@@ -74,7 +74,7 @@ export default function FundamentalsHistoryPanel({ symbol }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
         <div>
           <h2 className="section-title" style={{ margin: 0, fontSize: '1.02rem' }}>
-            Evolução Histórica de Balanços (CVM DFP)
+            Balanços (CVM)
           </h2>
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
             Série anual oficial ({history[0]?.year}–{history[history.length - 1]?.year}) de {symbol}.
@@ -90,7 +90,7 @@ export default function FundamentalsHistoryPanel({ symbol }) {
             )}
           </p>
         </div>
-        <div className="segmented-tabs" role="group" aria-label="Selecionar indicador contábil">
+        <div className="segmented-tabs" role="group" aria-label="Indicador">
           {METRICS.map((m) => (
             <button
               key={m.key}

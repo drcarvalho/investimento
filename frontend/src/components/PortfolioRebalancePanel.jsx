@@ -67,7 +67,7 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
     });
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
-      showToast('Resumo auxiliar de IRPF copiado para a área de transferência.', 'success');
+      showToast('Texto do IRPF copiado.', 'success');
     } catch {
       showToast('Não foi possível copiar o resumo.', 'error');
     }
@@ -82,21 +82,21 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
             className={`pf-pill ${subTab === 'aporte' ? 'active' : ''}`}
             onClick={() => setSubTab('aporte')}
           >
-            Aporte Inteligente (Rebalanceamento)
+            Aporte
           </button>
           <button
             type="button"
             className={`pf-pill ${subTab === 'irpf' ? 'active' : ''}`}
             onClick={() => setSubTab('irpf')}
           >
-            Resumo Auxiliar de IRPF
+            IRPF (auxiliar)
           </button>
         </div>
 
         {subTab === 'aporte' ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <label htmlFor="pf-aporte-val" style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-              Valor do aporte (R$):
+              Aporte (R$):
             </label>
             <input
               id="pf-aporte-val"
@@ -110,12 +110,12 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
               style={{ width: 120, padding: '0.32rem 0.5rem' }}
             />
             <button type="button" className="btn btn-ghost" style={{ fontSize: '0.74rem' }} onClick={handleEqualize}>
-              Pesos Iguais
+              Pesos iguais
             </button>
           </div>
         ) : (
           <button type="button" className="btn btn-ghost" style={{ fontSize: '0.76rem' }} onClick={handleCopyIrpf}>
-            Copiar discriminação IRPF
+            Copiar texto
           </button>
         )}
       </div>
@@ -123,7 +123,7 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
       {subTab === 'aporte' ? (
         <div>
           <div style={{ fontSize: '0.74rem', color: Math.abs(totalTargetPct - 100) <= 1 ? 'var(--positive)' : 'var(--warning)', marginBottom: '0.6rem' }}>
-            Soma das metas: <strong className="num">{totalTargetPct.toFixed(1).replace('.', ',')}%</strong> {Math.abs(totalTargetPct - 100) > 1 ? '(ajuste para somar ~100%)' : '✓'}
+            Metas: <strong className="num">{totalTargetPct.toFixed(1).replace('.', ',')}%</strong> {Math.abs(totalTargetPct - 100) > 1 ? '(ajuste para ~100%)' : '✓'}
           </div>
           <div className="mobile-cards-list" style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', marginBottom: '0.25rem' }}>
             {plan.map((item) => (
@@ -145,7 +145,7 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>Meta na carteira (%)</span>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>Meta (%)</span>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -170,8 +170,8 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
                 <th style={{ textAlign: 'right' }}>Atual</th>
                 <th style={{ textAlign: 'right' }}>Meta (%)</th>
                 <th style={{ textAlign: 'right' }}>Cotação</th>
-                <th style={{ textAlign: 'right' }}>Comprar (Qtd)</th>
-                <th style={{ textAlign: 'right' }}>Valor Estimado</th>
+                <th style={{ textAlign: 'right' }}>Comprar</th>
+                <th style={{ textAlign: 'right' }}>Valor est.</th>
               </tr>
             </thead>
             <tbody>
@@ -233,10 +233,10 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
             <thead>
               <tr>
                 <th>Ativo</th>
-                <th>Grupo / Código IRPF</th>
+                <th>Grupo/código</th>
                 <th style={{ textAlign: 'right' }}>Qtd</th>
                 <th style={{ textAlign: 'right' }}>Preço Médio</th>
-                <th style={{ textAlign: 'right' }}>Custo de Aquisição</th>
+                <th style={{ textAlign: 'right' }}>Custo</th>
               </tr>
             </thead>
             <tbody>
@@ -259,7 +259,7 @@ export default function PortfolioRebalancePanel({ positions, summary }) {
           </table>
           </div>
           <p style={{ margin: '0.75rem 0 0', fontSize: '0.73rem', color: 'var(--text-subtle)' }}>
-            Auxiliar informativo baseado nas posições registradas. Confira sempre com o Informe de Rendimentos oficial da sua corretora e da B3.
+            Auxiliar, com base nas suas posições. Confira com o informe oficial da corretora/B3.
           </p>
         </div>
       )}

@@ -65,12 +65,12 @@ async function countRows(sql, params) {
 }
 
 // Uso atual do usuário nos recursos limitados pelo plano.
-// - alerts: total de alertas cadastrados
+// - alerts: alertas ativos (pausados não consomem o limite; reativar confere)
 // - lists: total de listas (a lista principal conta como a 1 do Free)
 // - favorites: itens da lista principal (primeira lista do usuário)
 async function getUsage(userId) {
   const [alerts, lists, principal] = await Promise.all([
-    countRows('SELECT COUNT(*) AS total FROM user_alerts WHERE user_id = ?', [userId]),
+    countRows('SELECT COUNT(*) AS total FROM user_alerts WHERE user_id = ? AND active = 1', [userId]),
     countRows('SELECT COUNT(*) AS total FROM watchlists WHERE user_id = ?', [userId]),
     db
       .getAsync('SELECT id FROM watchlists WHERE user_id = ? ORDER BY id ASC LIMIT 1', [userId])

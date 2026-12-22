@@ -1,12 +1,9 @@
 const express = require('express');
 const router = express.Router();
+const { resolveUserId } = require('../utils/user');
 const db = require('../models/db');
 const { normalizeTicker } = require('../utils/validation');
 const billing = require('../services/billing');
-
-function resolveUserId(req) {
-  return req.user?.id ? String(req.user.id) : 'default';
-}
 
 // GET /api/watchlists — List all watchlists with their tickers
 router.get('/', async (req, res) => {
@@ -43,7 +40,7 @@ router.get('/', async (req, res) => {
     res.json(
       lists.map((l, idx) => ({
         ...l,
-        isDefault: idx === 0 || Number(l.id) === 1,
+        isDefault: idx === 0,
         symbols: byList.get(l.id) || [],
       }))
     );
@@ -61,8 +58,8 @@ const MAX_ITEMS_PER_LIST = 100;
 // POST /api/watchlists — Create a new custom watchlist
 router.post('/', async (req, res) => {
   try {
-    const rawName = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 60) : '';
-    if (!rawName || rawName.length < 2) {
+    const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (rawName.length < 2 || rawName.length > 60) {
       return res.status(400).json({ error: 'Nome da lista deve ter entre 2 e 60 caracteres' });
     }
     const userId = resolveUserId(req);
@@ -96,7 +93,7 @@ router.delete('/:id', async (req, res) => {
       'SELECT id FROM watchlists WHERE user_id = ? ORDER BY id ASC LIMIT 1',
       [userId]
     );
-    if (id === 1 || (firstList && Number(firstList.id) === id)) {
+    if (firstList && Number(firstList.id) === id) {
       return res.status(400).json({ error: 'A lista principal não pode ser removida' });
     }
     const result = await db.runAsync('DELETE FROM watchlists WHERE id = ? AND user_id = ?', [id, userId]);
@@ -140,10 +137,17 @@ router.post('/:id/items', async (req, res) => {
         }
       }
     } else {
-      const itemCount = await db.getAsync(
-        'SELECT COUNT(*) AS total FROM watchlist_items WHERE watchlist_id = ?',
-        [id]
+      // Re-adicionar ticker já presente é idempotente, mesmo no teto da lista.
+      const alreadyThere = await db.getAsync(
+        'SELECT symbol FROM watchlist_items WHERE watchlist_id = ? AND symbol = ?',
+        [id, symbol]
       );
+      const itemCount = alreadyThere
+        ? { total: 0 }
+        : await db.getAsync(
+            'SELECT COUNT(*) AS total FROM watchlist_items WHERE watchlist_id = ?',
+            [id]
+          );
       if (Number(itemCount?.total || 0) >= MAX_ITEMS_PER_LIST) {
         return res.status(400).json({ error: `Limite máximo de ${MAX_ITEMS_PER_LIST} ativos por lista atingido.` });
       }

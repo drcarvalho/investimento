@@ -11,9 +11,9 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
   const ifixChg = ifix?.change;
 
   return (
-    <section aria-label="Resumo do mercado e indicadores macroeconômicos" className="portal-summary-strip">
+    <section aria-label="Mercado e macro" className="portal-summary-strip">
       {/* 1. IBOVESPA / B3 Top 50 */}
-      <div className="portal-summary-cell" title={market?.ibovespa?.isProxy ? 'Variação ponderada das 50 principais ações da B3 por valor de mercado' : 'Índice Ibovespa (B3)'}>
+      <div className="portal-summary-cell" title={market?.ibovespa?.isProxy ? 'Média ponderada das 50 maiores ações da B3' : 'Ibovespa (B3)'}>
         <div style={styles.cellTop}>
           <span style={styles.cellLabel}>
             {market?.ibovespa?.isProxy ? 'Ibovespa (Top 50)' : market?.ibovespa?.name || 'Ibovespa'}
@@ -62,7 +62,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
       </div>
 
       {/* 2. IFIX / FIIs Líquidos */}
-      <div className="portal-summary-cell" title={ifix?.isProxy ? 'Média dos principais FIIs líquidos listados na B3' : 'Índice de Fundos Imobiliários (IFIX)'}>
+      <div className="portal-summary-cell" title={ifix?.isProxy ? 'Média dos FIIs mais líquidos da B3' : 'IFIX (B3)'}>
         <div style={styles.cellTop}>
           <span style={styles.cellLabel}>{ifix?.isProxy ? 'IFIX (FIIs B3)' : ifix?.name || 'IFIX'}</span>
           <span style={styles.sourceTag}>FIIs</span>
@@ -88,7 +88,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
                 : '—'}
             </div>
             <div className="mono" style={styles.cellMeta}>
-              {ifix?.totalCount > 0 ? `${ifix.upCount}↑ ${ifix.downCount}↓ · ${ifix.totalCount} fundos` : 'Fundos imobiliários'}
+              {ifix?.totalCount > 0 ? `${ifix.upCount}↑ ${ifix.downCount}↓ · ${ifix.totalCount} fundos` : '—'}
             </div>
           </>
         )}
@@ -97,7 +97,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
       {/* 3. Dólar PTAX */}
       <div
         className="portal-summary-cell"
-        title={ptax ? `Fonte oficial: Banco Central (SGS) · Ref. ${ptax.ref_date}` : 'Dólar PTAX (Banco Central)'}
+        title={ptax ? `Banco Central (SGS) · ${ptax.ref_date}` : 'Dólar PTAX (BCB)'}
       >
         <div style={styles.cellTop}>
           <span style={styles.cellLabel}>{ptax?.name || 'Dólar PTAX'}</span>
@@ -111,7 +111,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
               {ptax ? fmtMacroVal(ptax) : '—'}
             </div>
             <div className="mono" style={styles.cellMeta}>
-              {ptax?.ref_date ? `Ref. ${ptax.ref_date}` : 'Indisponível'}
+              {ptax?.ref_date ? `Ref. ${ptax.ref_date}` : '—'}
             </div>
           </>
         )}
@@ -120,7 +120,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
       {/* 4. Meta Selic */}
       <div
         className="portal-summary-cell"
-        title={selic ? `Fonte oficial: Banco Central (SGS) · Ref. ${selic.ref_date}` : 'Meta Selic (Banco Central)'}
+        title={selic ? `Banco Central (SGS) · ${selic.ref_date}` : 'Meta Selic (BCB)'}
       >
         <div style={styles.cellTop}>
           <span style={styles.cellLabel}>{selic?.name || 'Meta Selic'}</span>
@@ -134,7 +134,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
               {selic ? fmtMacroVal(selic) : '—'}
             </div>
             <div className="mono" style={styles.cellMeta}>
-              {selic?.ref_date ? `Ref. ${selic.ref_date}` : 'Indisponível'}
+              {selic?.ref_date ? `Ref. ${selic.ref_date}` : '—'}
             </div>
           </>
         )}
@@ -143,7 +143,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
       {/* 5. IPCA (12m + Mensal) */}
       <div
         className="portal-summary-cell"
-        title={ipca12 ? `Fonte oficial: Banco Central (SGS) · Ref. ${ipca12.ref_date}` : 'IPCA (Banco Central)'}
+        title={ipca12 ? `Banco Central (SGS) · ${ipca12.ref_date}` : 'IPCA (BCB)'}
       >
         <div style={styles.cellTop}>
           <span style={styles.cellLabel}>IPCA (12m)</span>
@@ -161,7 +161,7 @@ export default function HomeMacroStrip({ market, loading, sentiment, upPct, down
                 ? `Mês: ${fmtMacroVal(ipcaMes)} · ${ipca12?.ref_date || ipcaMes.ref_date}`
                 : ipca12?.ref_date
                 ? `Ref. ${ipca12.ref_date}`
-                : 'Indisponível'}
+                : '—'}
             </div>
           </>
         )}

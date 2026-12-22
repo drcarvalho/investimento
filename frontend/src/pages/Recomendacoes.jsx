@@ -4,7 +4,6 @@ import {
   BarChartIcon,
   BookOpenIcon,
   ScaleIcon,
-  InfoIcon,
   TrendingUpIcon,
   AlertTriangleIcon,
   CheckIcon,
@@ -26,37 +25,37 @@ function scoreColor(score) {
 }
 
 function classLabel(score) {
-  if (score >= 76) return 'Oportunidade';
+  if (score >= 76) return 'Fundamentos fortes';
   if (score >= 62) return 'Equilibrada';
   if (score >= 45) return 'Atenção';
-  return 'Alto Risco';
+  return 'Alto risco';
 }
 
 /* Tooltip educativo — aprende sobre cada indicador */
 const METRIC_TIPS = {
   pl: {
     label: 'P/L',
-    desc: 'Preço / Lucro — quantos anos de lucro pagam o preço da ação. Quanto menor (> 0), mais barata.',
+    desc: 'Anos de lucro que pagam o preço. Menor (acima de 0) = mais barato.',
     good: (v) => v > 0 && v <= 12,
   },
   pvp: {
     label: 'P/VP',
-    desc: 'Preço / Valor Patrimonial — compara o preço de mercado com o patrimônio contábil. Abaixo de 1 pode indicar desconto.',
+    desc: 'Preço vs. patrimônio contábil. Abaixo de 1 sugere desconto.',
     good: (v) => v > 0 && v <= 1.5,
   },
   dy: {
     label: 'DY',
-    desc: 'Dividend Yield — percentual de dividendos pagos nos últimos 12 meses. Acima de 6% é considerado atrativo.',
+    desc: 'Dividendos dos últimos 12 meses sobre o preço.',
     good: (v) => v >= 6,
   },
   roe: {
     label: 'ROE',
-    desc: 'Retorno sobre Patrimônio — eficiência da empresa em gerar lucro com capital próprio. Acima de 15% é excelente.',
+    desc: 'Lucro sobre o capital dos acionistas.',
     good: (v) => v >= 15,
   },
   divLiqEbitda: {
     label: 'Dív/EBITDA',
-    desc: 'Dívida Líquida / EBITDA — anos de geração operacional para pagar a dívida. Abaixo de 2,5x é saudável.',
+    desc: 'Anos de geração operacional para pagar a dívida líquida.',
     good: (v) => v != null && v <= 2.5,
   },
 };
@@ -103,12 +102,11 @@ function Recomendacoes({ embedded = false }) {
   return (
     <div>
       <PageHeader embedded={embedded}
-        eyebrow="Seleção Quantitativa · Top 10"
-        title="Destaques de Estudo"
-        subtitle="As 10 empresas mais bem pontuadas pelo modelo fundamentalista, com justificativa dos pilares e cenários para 3M, 6M e 1A."
+        title="Destaques"
+        subtitle="As 10 maiores pontuações do modelo, com cenários."
         actions={(
           <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/inteligencia?tab=cenarios')}>
-            <TrendingUpIcon size={14} /> Ver cenários (3M / 6M / 1A)
+            <TrendingUpIcon size={14} /> Ver cenários
           </button>
         )}
       />
@@ -117,16 +115,15 @@ function Recomendacoes({ embedded = false }) {
       <div className="card disclaimer-banner disclaimer-banner-warn" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
         <span className="icon-badge icon-badge-warn" aria-hidden="true"><AlertTriangleIcon size={14} /></span>
         <div>
-          <strong>Finalidade educativa:</strong> Esta lista é gerada por critérios quantitativos públicos para fins de <strong>aprendizado</strong>.
-          Não constitui recomendação de compra ou venda. Antes de investir, estude por conta própria e consulte um profissional certificado (CEA/CGA).
+          Lista quantitativa para <strong>estudo</strong> — não é recomendação de compra ou venda.
         </div>
       </div>
 
       {/* Guia rápido de indicadores */}
-      <div className="card" style={{ padding: '1rem 1.25rem', marginBottom: '1.15rem' }}>
-        <h2 className="section-title" style={{ fontSize: '0.92rem', marginBottom: '0.6rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+      <details className="card" style={{ padding: '0.85rem 1.25rem', marginBottom: '1.15rem' }}>
+        <summary style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem', minHeight: 44 }}>
           <BookOpenIcon size={16} /> Como ler os indicadores
-        </h2>
+        </summary>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '0.65rem' }}>
           {Object.values(METRIC_TIPS).map((tip) => (
             <div key={tip.label} style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -134,9 +131,9 @@ function Recomendacoes({ embedded = false }) {
             </div>
           ))}
         </div>
-      </div>
+      </details>
 
-      <ErrorBanner message={error ? `Não foi possível carregar as recomendações: ${error}` : null} />
+      <ErrorBanner message={error ? `Não foi possível carregar: ${error}` : null} />
 
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
@@ -144,7 +141,7 @@ function Recomendacoes({ embedded = false }) {
         </div>
       ) : picks.length === 0 ? (
         <div className="card" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-          Nenhum ativo disponível no momento. Os dados serão carregados quando o motor quantitativo completar a primeira análise.
+          Nenhum destaque agora. Volte após a próxima atualização.
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -222,7 +219,7 @@ function Recomendacoes({ embedded = false }) {
                     style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}
                     onClick={() => setExpanded(expanded === item.symbol ? null : item.symbol)}
                   >
-                    <BookOpenIcon size={13} /> {expanded === item.symbol ? 'Fechar explicação' : 'Por que se destaca? (aprender)'}
+                    <BookOpenIcon size={13} /> {expanded === item.symbol ? 'Fechar' : 'Por que se destaca?'}
                   </button>
                   {item.projections && (
                     <button
@@ -230,7 +227,7 @@ function Recomendacoes({ embedded = false }) {
                       style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem', color: 'var(--brand-text)' }}
                       onClick={() => setExpandedProj(expandedProj === item.symbol ? null : item.symbol)}
                     >
-                      <TrendingUpIcon size={13} /> {expandedProj === item.symbol ? 'Ocultar projeções' : 'Projeções 3M / 6M / 1A'}
+                      <TrendingUpIcon size={13} /> {expandedProj === item.symbol ? 'Ocultar cenários' : 'Cenários 3M / 6M / 1A'}
                     </button>
                   )}
                 </div>
@@ -243,7 +240,7 @@ function Recomendacoes({ embedded = false }) {
 
                     <h4 style={{ margin: '0 0 0.4rem', fontSize: '0.82rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                       <span style={{ color: 'var(--brand-text)', display: 'flex' }}><TargetIcon size={14} /></span>
-                      O que aprender com este ativo
+                      Para estudar
                     </h4>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                       {(item.learningPoints || []).map((point, i) => (
@@ -258,10 +255,10 @@ function Recomendacoes({ embedded = false }) {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                       <strong style={{ fontSize: '0.84rem', color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
                         <span style={{ color: 'var(--positive)', display: 'flex' }}><TrendingUpIcon size={15} /></span>
-                        Cenários Estimados de Subidas / Descidas
+                        Cenários estimados
                       </strong>
                       <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>
-                        Modelos Graham + Bazin + ROE + Risco
+                        Graham + Bazin + ROE + risco
                       </span>
                     </div>
 
@@ -298,9 +295,9 @@ function Recomendacoes({ embedded = false }) {
                           <span>Graham: <strong>R$ {fmt(item.projections.fairValue.graham)}</strong></span>
                         )}
                         {item.projections.fairValue.bazin && (
-                          <span>Bazin (Teto): <strong>R$ {fmt(item.projections.fairValue.bazin)}</strong></span>
+                          <span>Bazin: <strong>R$ {fmt(item.projections.fairValue.bazin)}</strong></span>
                         )}
-                        <span>Potencial Justo Médio: <strong style={{ color: item.projections.fairValue.avgUpside >= 0 ? 'var(--positive)' : 'var(--negative)' }}>{item.projections.fairValue.avgUpside >= 0 ? '+' : ''}{fmt(item.projections.fairValue.avgUpside, 1)}%</strong></span>
+                        <span>Média Graham/Bazin: <strong style={{ color: item.projections.fairValue.avgUpside >= 0 ? 'var(--positive)' : 'var(--negative)' }}>{item.projections.fairValue.avgUpside >= 0 ? '+' : ''}{fmt(item.projections.fairValue.avgUpside, 1)}%</strong></span>
                       </div>
                     )}
                   </div>
@@ -312,7 +309,7 @@ function Recomendacoes({ embedded = false }) {
                     style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
                     onClick={() => navigate(`/acoes/${item.symbol}`)}
                   >
-                    <BarChartIcon size={13} /> Ver análise completa
+                    <BarChartIcon size={13} /> Abrir ficha
                   </button>
                   <button
                     className="btn btn-ghost"
@@ -328,21 +325,6 @@ function Recomendacoes({ embedded = false }) {
         </div>
       )}
 
-      {/* Rodapé educativo */}
-      {!loading && picks.length > 0 && (
-        <div className="card" style={{ padding: '1.1rem 1.3rem', marginTop: '1.25rem' }}>
-          <h3 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <InfoIcon size={15} /> Próximos passos para aprender
-          </h3>
-          <ol style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.84rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-            <li><strong>Clique em um ativo</strong> e estude seus gráficos históricos, fundamentos completos e preço justo (Graham e Bazin).</li>
-            <li><strong>Compare ativos do mesmo setor</strong> usando o botão "Comparar" para entender diferenças de valuation.</li>
-            <li><strong>Consulte a aba "Estudos"</strong> para revisar a metodologia e fórmulas utilizadas no cálculo de cada indicador.</li>
-            <li><strong>Acompanhe ao longo do tempo</strong> — adicione ativos à sua Carteira e observe como os fundamentos evoluem.</li>
-            <li><strong>Nunca invista sem entender</strong> — se um indicador é desconhecido, passe o mouse sobre as pills coloridas acima para aprender.</li>
-          </ol>
-        </div>
-      )}
     </div>
   );
 }

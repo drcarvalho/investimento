@@ -175,7 +175,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
               <h3 style={styles.title}>Desempenho de Preço · {symbol}</h3>
               {history?.source && history.source !== 'unavailable' && (
                 <span className="pill pill-neutral" style={{ fontSize: '0.65rem' }}>
-                  {history.source === 'brapi-live' ? 'B3 (via brapi)' : 'Histórico B3'}
+                  {history.source === 'brapi-live' ? 'B3 (via brapi)' : 'Histórico'}
                 </span>
               )}
             </div>
@@ -266,7 +266,7 @@ function PriceChart({ symbol, compact = false, embedded = false, defaultRange = 
             border: '1px dashed var(--border-strong)',
           }}
         >
-          {history?.message || 'Histórico real indisponível para este período no momento.'}
+          {history?.message || 'Sem histórico para este período.'}
         </div>
       ) : (
         <div

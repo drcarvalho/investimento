@@ -1,11 +1,8 @@
 const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
+const { resolveUserId } = require('../utils/user');
 const billing = require('../services/billing');
-
-function resolveUserId(req) {
-  return req.user?.id ? String(req.user.id) : 'default';
-}
 
 // GET /api/billing/status — plano, limites e uso
 router.get('/status', async (req, res) => {

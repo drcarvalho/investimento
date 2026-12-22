@@ -133,6 +133,14 @@ test('Alertas: CRUD, validação e limite do plano Free (3) com 402 plan_limit',
 
   const badPatch = await req('PATCH', `/api/alerts/${a3.data.alert.id}`, { threshold: 500 });
   assert.equal(badPatch.status, 400);
+
+  // Limite conta alertas ATIVOS: pausado libera vaga; reativar confere o limite
+  const a4 = await req('POST', '/api/alerts', { symbol: 'MXRF11', type: 'dividend', threshold: 0 });
+  assert.equal(a4.status, 201);
+  const reactivateOverLimit = await req('PATCH', `/api/alerts/${a3.data.alert.id}`, { active: true });
+  assert.equal(reactivateOverLimit.status, 402);
+  assert.equal(reactivateOverLimit.data.code, 'plan_limit');
+  assert.equal((await req('DELETE', `/api/alerts/${a4.data.alert.id}`)).status, 200);
   const missingPatch = await req('PATCH', '/api/alerts/999999', { active: true });
   assert.equal(missingPatch.status, 404);
 
@@ -247,7 +255,7 @@ test('Bot Telegram: código de uso único/expiração, comandos sem token e secr
   );
   const wallet = await req('POST', '/api/bot/webhook', telegramUpdate(111, '/carteira'));
   assert.ok(wallet.data.reply.includes('PETR4'));
-  assert.ok(wallet.data.reply.includes('3000.00'));
+  assert.ok(wallet.data.reply.includes('3.000,00')); // formato pt-BR
 
   const unlinkedChat = await req('POST', '/api/bot/webhook', telegramUpdate(999, '/alertas'));
   assert.ok(unlinkedChat.data.reply.includes('não está vinculado'));
@@ -283,6 +291,20 @@ test('Bot Telegram: código de uso único/expiração, comandos sem token e secr
 
   const startHelp = await req('POST', '/api/bot/webhook', telegramUpdate(999, '/start'));
   assert.ok(startHelp.data.reply.includes('/start SEUCODIGO'));
+
+  // Um chat pertence a uma conta por vez: vincular transfere e desvincula a outra
+  await db.runAsync(
+    "INSERT INTO telegram_links (user_id, chat_id, preferences, linked_at) VALUES ('outra-conta', '555', '{}', ?) ON CONFLICT(user_id) DO UPDATE SET chat_id = '555'",
+    [new Date().toISOString()]
+  );
+  const transferCode = await req('POST', '/api/bot/link-code', {});
+  const transferred = await req('POST', '/api/bot/webhook', telegramUpdate(555, `/start ${transferCode.data.code}`));
+  assert.ok(transferred.data.reply.includes('vinculado com sucesso'));
+  const otherLink = await db.getAsync("SELECT chat_id FROM telegram_links WHERE user_id = 'outra-conta'");
+  assert.equal(otherLink.chat_id, null);
+  assert.equal((await req('GET', '/api/bot/status')).data.linked, true);
+  await req('POST', '/api/bot/webhook', telegramUpdate(555, '/parar'));
+  assert.equal((await req('GET', '/api/bot/status')).data.linked, false);
 });
 
 test('Billing: entitlements, checkout demo honesto, webhook HMAC e limites de listas/favoritos', async () => {

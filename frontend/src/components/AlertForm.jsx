@@ -35,14 +35,14 @@ export default function AlertForm({ symbol: fixedSymbol, onCreated, onCancel }) 
     e.preventDefault();
     const sym = sanitizeTicker(fixedSymbol || symbol);
     if (!sym) {
-      setError('Informe um ticker válido da B3 (ex.: PETR4).');
+      setError('Ticker inválido (ex.: PETR4).');
       return;
     }
     let thresholdValue = null;
     if (typeDef.needsThreshold) {
       thresholdValue = Number(String(threshold).replace(',', '.'));
       if (!Number.isFinite(thresholdValue) || thresholdValue <= 0) {
-        setError('Informe um valor positivo para o alerta.');
+        setError('Informe um valor positivo.');
         return;
       }
     }
@@ -62,9 +62,9 @@ export default function AlertForm({ symbol: fixedSymbol, onCreated, onCancel }) 
     } catch (err) {
       if (isPlanLimitError(err)) {
         setPlanLimit(true);
-        setError(err.message || 'Você atingiu o limite de alertas do seu plano.');
+        setError(err.message || 'Limite de alertas do plano atingido.');
       } else {
-        setError(err.message || 'Não foi possível criar o alerta agora. Tente novamente.');
+        setError(err.message || 'Não foi possível criar o alerta.');
       }
     } finally {
       setSaving(false);
@@ -88,7 +88,7 @@ export default function AlertForm({ symbol: fixedSymbol, onCreated, onCancel }) 
           </div>
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', flex: '2 1 200px' }}>
-          <label htmlFor="alert-type" style={labelStyle}>Tipo de alerta</label>
+          <label htmlFor="alert-type" style={labelStyle}>Tipo</label>
           <select
             id="alert-type"
             className="field-input"
@@ -130,8 +130,7 @@ export default function AlertForm({ symbol: fixedSymbol, onCreated, onCancel }) 
         </p>
       )}
       <p style={{ margin: '0.5rem 0 0', fontSize: '0.74rem', color: 'var(--text-subtle)' }}>
-        Alertas são avisos informativos com base em dados que podem ter atraso — não são
-        recomendação de compra ou venda.
+        Dados podem ter atraso. Alerta não é recomendação.
       </p>
     </form>
   );

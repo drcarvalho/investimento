@@ -1,4 +1,4 @@
-# Melhorias aplicadas — Investimento Flash (entrega v4)
+# Melhorias aplicadas — Investimento Flash (entrega v5)
 
 Documento da entrega v4: o produto foi enxugado e preparado para uso
 comercial honesto, em quatro fases. Nada foi enviado ao GitHub nesta rodada:
@@ -177,3 +177,72 @@ docker compose up --build
 - Envio real ao Telegram e cobrança real dependem das credenciais/variáveis acima; sem elas, tudo degrada honestamente (nada finge enviar ou cobrar).
 - A página de planos não exibe preço porque nenhum preço foi definido — definir preço é decisão comercial do Daniel.
 - Não houve verificação visual em navegador neste ambiente; revisar temas claro/escuro e mobile ao abrir.
+
+---
+
+# Rodada v5 — git pull + textos menos poluídos + ajustes
+
+## Git pull
+
+- Backup do trabalho local não commitado antes de mexer
+  (`~/workspace/projetos/backups/investimento-pre-v5/` + stash no repo).
+- O `origin/main` estava **4 commits à frente** (as rodadas v1–v4 já
+  subidas pelo Daniel). Pull **fast-forward, sem conflitos**: o estado
+  local era subconjunto do GitHub, exceto a limpeza de skills `.agents`
+  não usadas e os arquivos mortos `MacroBar.jsx`/`Search.jsx`, reaplicadas.
+- Ajuste necessário: removida a pasta aninhada `investimento/` (cópia
+  parcial antiga dentro do próprio repo, 88 arquivos) que veio no pull.
+
+## Textos menos poluídos (−30% de palavras visíveis aprox.)
+
+Contagem aproximada e comparável de strings visíveis por tela
+(6.414 → 4.482 palavras): Hoje −26%, Explorar −21%, Inteligência −37%,
+Carteira −33%, ficha do ativo −21%, Comparar −26%, Planos −25%,
+Onboarding −34%, Alertas e bot −26%, Legal −41%, Sobre/metodologia −40%.
+
+- Cabeçalho curto + no máximo uma linha de apoio; eyebrows e subtítulos
+  que repetiam o óbvio removidos.
+- Duplicações removidas: dois painéis de importação CSV na Carteira
+  (ficou o com prévia/confirmação), linha de fonte duplicada, disclaimer
+  de alerta duplicado, breadcrumb que repetia Voltar/H1, pill de fonte em
+  cada card.
+- Botões curtos verbo+resultado, um primário por contexto; cards/tabelas
+  com menos metadado e número importante primeiro; ausência = `—`.
+- Textos errados corrigidos: "Cotações em tempo real" no compartilhamento
+  virou aviso de possível atraso; "garantir DY de 6%" (Bazin) virou
+  referência sem garantia; nomes antigos de tela atualizados.
+- Linguagem educacional alinhada: "Oportunidade Forte/Atrativa" →
+  **"Fundamentos fortes"** (frontend, backend e engine); "recomendação"
+  só aparece negada nos disclaimers.
+- Disclaimers jurídicos mantidos uma vez por contexto, discretos e
+  encurtados — nenhum removido onde protege.
+- Respiro: controles de 44px, menos sombras/bordas redundantes; paleta e
+  contraste AA intocados. Código morto de frontend removido
+  (1.624 linhas, referências verificadas).
+
+## Ajustes necessários (auditoria backend/engine/docs)
+
+- **Dado honesto**: preço estático antigo não é mais exibido como atual
+  quando falta cotação ao vivo — vira `null`/`—` com fonte e horário
+  honestos. Removido `backend/seed.js`, que inseria preços inventados.
+- Limite de alertas conta só os **ativos** (como a doc dizia) e reativar
+  acima do limite retorna 402; um chat do Telegram vinculado a uma conta
+  só (vincular transfere); totais do `/carteira` do bot sobre todas as
+  posições, números pt-BR.
+- `range` inválido no histórico retorna 400 (antes trocava em silêncio);
+  watchlists com validação e idempotência corrigidas; OpenAPI completado
+  de 31 para 51 rotas.
+- `.env.example` completo, Docker Compose recebendo variáveis de
+  auth/Telegram/pagamento, CI com ruff/mypy pinados, workflow diário com
+  concorrência/timeout, RLS do Supabase reescrito (não executado ao vivo),
+  índices duplicados removidos, README/CONTEXTO_IA corrigidos.
+
+## Validação v5
+
+- Backend: lint limpo, **53/53 testes**. Frontend: lint sem erros
+  (3 warnings pré-existentes), **11/11 testes**, build de produção ok.
+  Engine: **18/18 testes**, Ruff e mypy limpos.
+- Pendências do Daniel: credenciais Telegram/pagamento e preço dos
+  planos, revisão jurídica/CVM, licença comercial de dados e do código,
+  autor dos commits, Postgres/RLS ao vivo, destino do entrypoint
+  serverless legado `api/index.js` e revisão visual nos dois temas.

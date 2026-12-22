@@ -23,7 +23,7 @@ export default function AuthModal({ open, onClose, auth }) {
       if (accessToken) {
         setStoredAuthToken(accessToken);
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        showToast('Login realizado com sucesso!', 'success');
+        showToast('Login feito.', 'success');
       }
     }
   }, []);
@@ -56,7 +56,7 @@ export default function AuthModal({ open, onClose, auth }) {
     if (!cleaned) return;
     setStoredAuthToken(cleaned);
     setTokenInput('');
-    showToast('Sessão autenticada com sucesso.', 'success');
+    showToast('Sessão ativa.', 'success');
     onClose();
   };
 
@@ -80,16 +80,16 @@ export default function AuthModal({ open, onClose, auth }) {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.55rem' }}>
           <div>
-            <span className="page-eyebrow" style={{ marginBottom: '0.15rem' }}>Conta &amp; Sincronização</span>
+            <span className="page-eyebrow" style={{ marginBottom: '0.15rem' }}>Conta</span>
             <h2 id="auth-modal-title" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              {auth.authenticated ? 'Conta Conectada' : 'Entrar no Investimento Flash'}
+              {auth.authenticated ? 'Sua conta' : 'Entrar'}
             </h2>
           </div>
           <button
             type="button"
             className="icon-btn"
             onClick={onClose}
-            aria-label="Fechar janela de autenticação"
+            aria-label="Fechar"
             style={{ padding: '0.32rem' }}
           >
             <XIcon size={15} />
@@ -109,7 +109,7 @@ export default function AuthModal({ open, onClose, auth }) {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
-              Salve sua carteira, favoritos e teses de estudo com segurança.
+              Carteira, favoritos e teses salvos na sua conta.
             </p>
 
             {authBaseUrl && (
@@ -139,7 +139,7 @@ export default function AuthModal({ open, onClose, auth }) {
               style={{ fontSize: '0.75rem', justifyContent: 'center' }}
               onClick={() => setShowAdvanced((v) => !v)}
             >
-              {showAdvanced ? 'Ocultar acesso via Token JWT' : 'Acessar com Token JWT (avançado)'}
+              {showAdvanced ? 'Ocultar token' : 'Token JWT (avançado)'}
             </button>
 
             {showAdvanced && (

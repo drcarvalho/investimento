@@ -59,7 +59,7 @@ function WatchlistsManager({ navigate }) {
     e.preventDefault();
     const sym = sanitizeTicker(tickerInputs[listId] || '');
     if (!sym) {
-      showToast('Ticker inválido (ex: PETR4, MXRF11).', 'error');
+      showToast('Ticker inválido (ex.: PETR4).', 'error');
       return;
     }
     try {
@@ -92,19 +92,19 @@ function WatchlistsManager({ navigate }) {
       <div className="section-heading" style={{ flexWrap: 'wrap' }}>
         <h2 className="section-title">
           <span style={{ color: 'var(--gold)', display: 'flex' }}><StarIcon size={18} filled /></span>
-          Listas de Acompanhamento
+          Listas
         </h2>
         <form onSubmit={createList} style={{ display: 'flex', gap: '0.45rem', flex: '1 1 260px', maxWidth: 360 }}>
           <input
             type="text"
             value={newListName}
             onChange={(e) => setNewListName(e.target.value)}
-            placeholder="Nova lista (ex: Dividendos, FIIs...)"
+            placeholder="Nova lista (Dividendos, FIIs...)"
             className="field-input"
             style={{ flex: 1, minWidth: 0, padding: '0.42rem 0.65rem', fontSize: '0.82rem' }}
           />
           <button type="submit" className="btn btn-primary" style={{ padding: '0.42rem 0.85rem', fontSize: '0.8rem', flexShrink: 0 }}>
-            + Criar Lista
+            + Criar
           </button>
         </form>
       </div>
@@ -161,7 +161,7 @@ function WatchlistsManager({ navigate }) {
 
             <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', minHeight: 28 }}>
               {list.symbols.length === 0 ? (
-                <span style={{ fontSize: '0.76rem', color: 'var(--text-subtle)' }}>Nenhum ativo nesta lista.</span>
+                <span style={{ fontSize: '0.76rem', color: 'var(--text-subtle)' }}>Lista vazia.</span>
               ) : (
                 list.symbols.map((sym) => {
                   const key = `${list.id}:${sym}`;
@@ -210,7 +210,7 @@ function WatchlistsManager({ navigate }) {
                 type="text"
                 value={tickerInputs[list.id] || ''}
                 onChange={(e) => setTickerInputs((prev) => ({ ...prev, [list.id]: e.target.value }))}
-                placeholder="Adicionar ticker (ex: PETR4, MXRF11)"
+                placeholder="Adicionar ticker"
                 className="field-input mono"
                 style={{ fontSize: '0.78rem', padding: '0.38rem 0.6rem' }}
               />
@@ -279,9 +279,8 @@ function Studies({ embedded = false }) {
   return (
     <div>
       <PageHeader embedded={embedded}
-        eyebrow="Acompanhamento Pessoal"
-        title="Caderno de Teses"
-        subtitle="Organize suas listas de acompanhamento e compare o preço-alvo de cada tese com a cotação atual."
+        title="Listas e teses"
+        subtitle="Listas e preço-alvo de cada tese vs. cotação."
         actions={(
           <button type="button" className="btn btn-ghost btn-sm" onClick={loadData}>
             <RefreshIcon size={14} /> Atualizar
@@ -290,7 +289,7 @@ function Studies({ embedded = false }) {
       />
 
       <ErrorBanner
-        message={error ? `Falha ao carregar seus estudos: ${error}` : null}
+        message={error ? `Não foi possível carregar: ${error}` : null}
         onRetry={loadData}
       />
 
@@ -300,15 +299,15 @@ function Studies({ embedded = false }) {
       {/* Summary Metrics */}
       <div className="kpi-grid-responsive">
         <div className="kpi-card">
-          <span className="kpi-card-label">Teses Salvas</span>
+          <span className="kpi-card-label">Teses</span>
           <strong className="kpi-card-value">{notes.length}</strong>
         </div>
         <div className="kpi-card">
-          <span className="kpi-card-label">Abaixo do Preço-Alvo</span>
+          <span className="kpi-card-label">Abaixo do alvo</span>
           <strong className="kpi-card-value" style={{ color: 'var(--positive)' }}>{belowTargetCount}</strong>
         </div>
         <div className="kpi-card">
-          <span className="kpi-card-label">Progresso Médio Checklist</span>
+          <span className="kpi-card-label">Checklist médio</span>
           <strong className="kpi-card-value" style={{ color: 'var(--brand-text)' }}>{avgProgress}%</strong>
         </div>
       </div>
@@ -328,19 +327,19 @@ function Studies({ embedded = false }) {
           <span className="empty-state-icon" aria-hidden="true">
             <BookOpenIcon size={20} />
           </span>
-          <h2 className="empty-state-title">Nenhuma tese registrada ainda</h2>
+          <h2 className="empty-state-title">Nenhuma tese ainda</h2>
           <p className="empty-state-desc">
-            Abra qualquer ação, clique na aba <strong>Caderno de Tese</strong> e salve sua análise, riscos, preço-alvo e checklist. Tudo aparecerá organizado aqui.
+            Na ficha de uma ação, abra <strong>Tese</strong> e salve análise, riscos e preço-alvo.
           </p>
           <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '0.25rem' }}>
             {['PETR4', 'VALE3', 'ITUB4', 'BBAS3', 'WEGE3'].map((sym) => (
               <button
                 key={sym}
                 type="button"
-                className="btn btn-primary btn-sm mono"
+                className="chip-btn mono"
                 onClick={() => navigate(`/acoes/${sym}?tab=tese`)}
               >
-                Estudar {sym} →
+                {sym}
               </button>
             ))}
           </div>
@@ -394,11 +393,11 @@ function Studies({ embedded = false }) {
                 {/* Live Price vs Personal Target */}
                 <div style={styles.priceBox}>
                   <div>
-                    <div style={styles.microLabel}>Cotação Atual</div>
+                    <div style={styles.microLabel}>Cotação</div>
                     <strong className="num" style={{ fontSize: '0.96rem' }}>{fmtBrl(livePrice)}</strong>
                   </div>
                   <div>
-                    <div style={styles.microLabel}>Seu Preço-Alvo</div>
+                    <div style={styles.microLabel}>Preço-alvo</div>
                     <strong className="num" style={{ fontSize: '0.96rem', color: 'var(--brand-text)' }}>{fmtBrl(n.target_price)}</strong>
                   </div>
                   <div style={{ textAlign: 'right' }}>
@@ -415,14 +414,14 @@ function Studies({ embedded = false }) {
 
                 {/* Thesis excerpt */}
                 <p style={styles.excerpt}>
-                  {n.thesis ? n.thesis : <span style={{ fontStyle: 'italic', color: 'var(--text-subtle)' }}>Sem tese escrita ainda.</span>}
+                  {n.thesis ? n.thesis : <span style={{ fontStyle: 'italic', color: 'var(--text-subtle)' }}>Sem tese escrita.</span>}
                 </p>
 
                 {/* Checklist progress */}
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: 4 }}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                      <CheckCircleIcon size={13} /> Checklist de estudo
+                      <CheckCircleIcon size={13} /> Checklist
                     </span>
                     <span className="num">{doneChecks}/{totalChecks} ({checkPct}%)</span>
                   </div>
@@ -436,7 +435,7 @@ function Studies({ embedded = false }) {
                     {n.updated_at ? `Salvo em ${new Date(n.updated_at).toLocaleDateString('pt-BR')}` : ''}
                   </span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: '0.8rem', fontWeight: 700, color: 'var(--brand-text)' }}>
-                    Editar tese <ChevronRightIcon size={14} />
+                    Editar <ChevronRightIcon size={14} />
                   </span>
                 </div>
               </div>

@@ -26,10 +26,15 @@ on:
         type: boolean
         default: false
 
+concurrency:
+  group: daily-engine
+  cancel-in-progress: false
+
 jobs:
   sync-supabase:
     name: Sync BCB + B3 + CVM -> Supabase
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 

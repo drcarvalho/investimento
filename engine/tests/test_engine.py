@@ -46,7 +46,7 @@ class EngineTests(unittest.TestCase):
             selic=13.75,
         )
         self.assertGreaterEqual(strong["score"], 80.0)
-        self.assertEqual(strong["classification"], "Oportunidade Forte")
+        self.assertEqual(strong["classification"], "Fundamentos Fortes")
         self.assertEqual(strong["deterioration_flags"], [])
 
         weak = evaluate_company(
@@ -88,7 +88,7 @@ class EngineTests(unittest.TestCase):
         bot_res = run_daily_bot(self.conn, top_n=3, send_telegram=False, run_date_str="2026-11-10")
         self.assertEqual(bot_res["count"], 1)
         self.assertIn("PETR4", bot_res["report"])
-        self.assertIn("Aviso:", bot_res["report"])
+        self.assertIn("Não é recomendação de compra ou venda", bot_res["report"])
 
         # Simulate price rising from 40.0 -> 44.0 (+10%) and re-evaluate
         self.conn.execute("UPDATE assets SET price = 44.0 WHERE symbol = 'PETR4'")
@@ -122,7 +122,7 @@ class EngineTests(unittest.TestCase):
         self.assertIn("ROE &lt; 0%", txt)
         self.assertIn("Resumo com &lt;tag&gt; &amp; destaque em BBAS3.", txt)
         self.assertIn("Meta Selic", txt)
-        self.assertIn("Nao representa recomendacao", txt)
+        self.assertIn("Não é recomendação de compra ou venda", txt)
 
     def test_cvm_cnpj_map_preserves_distinct_tickers(self) -> None:
         self.assertEqual(CNPJ_TO_TICKER.get("02846056000197"), "CCRO3")
@@ -241,7 +241,7 @@ class EngineTests(unittest.TestCase):
 
         fii = evaluate_fii({"symbol": "HGLG11", "sector": "Logística", "pvp": 0.90, "dy": 11.2, "market_cap": 1_200_000_000}, selic=10.5)
         self.assertGreaterEqual(fii["score"], 80.0)
-        self.assertEqual(fii["classification"], "Oportunidade Forte")
+        self.assertEqual(fii["classification"], "Fundamentos Fortes")
 
 
 

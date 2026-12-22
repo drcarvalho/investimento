@@ -1,13 +1,10 @@
 const express = require('express');
 const router = express.Router();
+const { resolveUserId } = require('../utils/user');
 const db = require('../models/db');
 const telegram = require('../services/telegram');
 const billing = require('../services/billing');
 const alertsService = require('../services/alerts');
-
-function resolveUserId(req) {
-  return req.user?.id ? String(req.user.id) : 'default';
-}
 
 function safeParseChecklist(raw) {
   try {

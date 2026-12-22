@@ -154,15 +154,15 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.85rem' }}>
         <div>
           <h2 className="section-title" style={{ fontSize: '0.98rem', margin: 0 }}>
-            Evolução Patrimonial ({snapshots.length} {snapshots.length === 1 ? 'registro' : 'registros'})
+            Evolução ({snapshots.length} {snapshots.length === 1 ? 'registro' : 'registros'})
           </h2>
           <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
             {isPct
-              ? `Variação acumulada da carteira vs. Selic pro-rata (${formatDateBr(first.date)} – ${formatDateBr(latest.date)}).`
-              : `Patrimônio atualizado vs. custo investido (${formatDateBr(first.date)} – ${formatDateBr(latest.date)}).`}
+              ? `Carteira vs. Selic (${formatDateBr(first.date)} – ${formatDateBr(latest.date)}).`
+              : `Patrimônio vs. custo (${formatDateBr(first.date)} – ${formatDateBr(latest.date)}).`}
           </div>
         </div>
-        <div className="segmented-tabs" role="group" aria-label="Modo de visualização patrimonial">
+        <div className="segmented-tabs" role="group" aria-label="Modo do gráfico">
           <button
             type="button"
             className={`segmented-tab ${mode === 'value' ? 'active' : ''}`}
@@ -175,7 +175,7 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
             className={`segmented-tab ${mode === 'pct' ? 'active' : ''}`}
             onClick={() => setMode('pct')}
           >
-            Rentab. (%) vs. Selic
+            % vs. Selic
           </button>
         </div>
       </div>
@@ -191,7 +191,7 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
         {hasSecondary && (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)' }}>
             <span style={{ width: 12, height: 2, borderTop: '2px dashed var(--text-subtle)', display: 'inline-block' }} />
-            {isPct ? 'Selic período:' : 'Custo:'}{' '}
+            {isPct ? 'Selic:' : 'Custo:'}{' '}
             <strong className="num">
               {isPct ? fmtPctSigned(latestPoint.selicCumPct ?? 0) : displayBrl(latest.totalCost)}
             </strong>
@@ -199,12 +199,12 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
         )}
         {alphaVsSelic != null && (
           <span className={`pill num ${alphaVsSelic >= 0 ? 'pill-pos' : 'pill-warn'}`} style={{ fontSize: '0.69rem' }}>
-            Alpha: {alphaVsSelic >= 0 ? '+' : ''}{fmtNum(alphaVsSelic, 2, ' p.p.')}
+            Diferença: {alphaVsSelic >= 0 ? '+' : ''}{fmtNum(alphaVsSelic, 2, ' p.p.')}
           </span>
         )}
         {selicAnnual != null && !isPct && (
           <span className="pill pill-neutral num" style={{ fontSize: '0.69rem' }}>
-            Ref. Selic: {fmtNum(selicAnnual, 2, '% a.a.')}
+            Selic: {fmtNum(selicAnnual, 2, '% a.a.')}
           </span>
         )}
       </div>
@@ -248,7 +248,7 @@ export default function PortfolioEvolutionChart({ refreshKey, displayBrl }) {
           viewBox={`0 0 ${W} ${H}`}
           style={{ width: '100%', height: 'auto', display: 'block', cursor: series.length > 1 ? 'crosshair' : 'default', touchAction: 'pan-y' }}
           role="img"
-          aria-label={isPct ? 'Gráfico de rentabilidade acumulada da carteira versus Selic' : 'Gráfico de evolução patrimonial da carteira'}
+          aria-label={isPct ? 'Carteira vs. Selic' : 'Evolução do patrimônio'}
           onMouseMove={(e) => updatePointer(e.clientX, e.currentTarget)}
           onMouseLeave={() => setHoverIdx(null)}
           onTouchStart={(e) => { if (e.touches[0]) updatePointer(e.touches[0].clientX, e.currentTarget); }}

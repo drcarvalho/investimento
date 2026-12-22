@@ -15,7 +15,7 @@ const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 function validateThreshold(type, rawThreshold) {
   const threshold = Number(rawThreshold);
   if (!Number.isFinite(threshold)) {
-    return { error: 'Threshold deve ser um número válido' };
+    return { error: 'Valor do alerta deve ser um número válido' };
   }
   switch (type) {
     case 'price_above':

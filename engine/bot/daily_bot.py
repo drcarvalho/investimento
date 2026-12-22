@@ -1,4 +1,4 @@
-"""Daily Suggestions Bot — generates transparent quantitative report, saves history, and sends to Telegram."""
+"""Daily bot — transparent quantitative report for study, saved to history and sent to Telegram."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from typing import Any
 from engine.bot.target_alerts import check_target_price_alerts, format_target_alerts_html
 
 DISCLAIMER = (
-    "Aviso: Relatorio estritamente informativo baseado em dados publicos e criterios "
-    "quantitativos transparentes. Nao representa recomendacao de compra/venda nem garantia de rentabilidade."
+    "Conteúdo educacional baseado em dados públicos e critérios quantitativos. "
+    "Não é recomendação de compra ou venda nem garantia de rentabilidade."
 )
 
 
@@ -114,7 +114,7 @@ def run_daily_bot(
     run_date_str: str | None = None,
     ai_summary: str | None = None,
 ) -> dict[str, Any]:
-    """Select top quantitative opportunities, persist daily recommendation history, and optionally notify Telegram."""
+    """Select top quantitative highlights, persist daily history, and optionally notify Telegram."""
     today = run_date_str or date.today().isoformat()
 
     rows = conn.execute(

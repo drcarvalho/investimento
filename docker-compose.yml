@@ -1,3 +1,6 @@
+# Modo local/self-hosted com SQLite compartilhado (backend + engine no mesmo
+# volume). Postgres de produção roda via Vercel + GitHub Actions — não defina
+# DATABASE_URL aqui, ou backend e engine passariam a usar bancos diferentes.
 services:
   backend:
     build:
@@ -15,6 +18,19 @@ services:
       - WRITE_API_KEY=${WRITE_API_KEY:-}
       - READ_ONLY_MODE=${READ_ONLY_MODE:-false}
       - METRICS_TOKEN=${METRICS_TOKEN:-}
+      - REQUIRE_USER_AUTH=${REQUIRE_USER_AUTH:-false}
+      - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET:-}
+      - AUTH_JWKS_URL=${AUTH_JWKS_URL:-}
+      - NEON_AUTH_URL=${NEON_AUTH_URL:-}
+      - AUTH_JWT_ISSUER=${AUTH_JWT_ISSUER:-}
+      - AUTH_JWT_AUDIENCE=${AUTH_JWT_AUDIENCE:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_BOT_USERNAME=${TELEGRAM_BOT_USERNAME:-}
+      - TELEGRAM_WEBHOOK_SECRET=${TELEGRAM_WEBHOOK_SECRET:-}
+      - PAYMENT_PROVIDER=${PAYMENT_PROVIDER:-}
+      - PAYMENT_CHECKOUT_URL=${PAYMENT_CHECKOUT_URL:-}
+      - PAYMENT_WEBHOOK_SECRET=${PAYMENT_WEBHOOK_SECRET:-}
+      - BILLING_DEMO_MODE=${BILLING_DEMO_MODE:-false}
     volumes:
       - sqlite_data:/app/data
     cap_drop:
@@ -60,6 +76,8 @@ services:
       - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - BOT_FLAGS=${BOT_FLAGS:-}
+      - BRAPI_DETAILED_TICKERS=${BRAPI_DETAILED_TICKERS:-}
+      - TARGET_ALERT_USER_ID=${TARGET_ALERT_USER_ID:-default}
     volumes:
       - sqlite_data:/app/data
     depends_on:

@@ -47,7 +47,7 @@ export default function DataFreshness({ source, delayMinutes, delayLabel, update
         gap: '0.3rem',
         ...style,
       }}
-      title="Fonte e frescor dos dados exibidos. Cotações podem ter atraso em relação ao pregão."
+      title="Fonte dos dados. Cotações podem ter atraso."
     >
       {parts.join(' · ')}
     </span>

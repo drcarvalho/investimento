@@ -1,11 +1,8 @@
 const express = require('express');
 const router = express.Router();
+const { resolveUserId } = require('../utils/user');
 const db = require('../models/db');
 const { normalizeTicker, validateNotePayload } = require('../utils/validation');
-
-function resolveUserId(req) {
-  return req.user?.id ? String(req.user.id) : 'default';
-}
 
 // GET /api/notes — List all saved study notes
 router.get('/', async (req, res) => {

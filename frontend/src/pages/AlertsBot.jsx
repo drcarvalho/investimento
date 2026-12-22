@@ -65,7 +65,7 @@ export default function AlertsBot() {
         if (failures.some(isPlanLimitError)) setPlanLimit(true);
         setError(
           failures[0]?.message ||
-            'Alertas e bot estão indisponíveis agora. O restante do portal segue funcionando.'
+            'Alertas indisponíveis agora. O resto segue funcionando.'
         );
       }
       setLoading(false);
@@ -158,7 +158,7 @@ export default function AlertsBot() {
   };
 
   const unlink = async () => {
-    if (!window.confirm('Desvincular o Telegram? Você deixará de receber avisos do bot.')) return;
+    if (!window.confirm('Desvincular o Telegram? Você para de receber avisos.')) return;
     setBusy(true);
     try {
       await apiFetch('/api/bot/link', { method: 'DELETE' });
@@ -184,23 +184,22 @@ export default function AlertsBot() {
       <ErrorBanner message={error} onRetry={load} />
       {planLimit && (
         <div className="card" style={{ padding: '1rem 1.2rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }} role="status">
-          Você atingiu um limite do seu plano atual.{' '}
-          <Link to="/planos">Conheça o plano Pro</Link> para ampliar alertas, favoritos e listas.
+          Limite do plano atingido.{' '}
+          <Link to="/planos">Conheça o plano Pro</Link> para ampliar os limites.
         </div>
       )}
 
       <section className="card" style={{ padding: '1.15rem 1.25rem' }} aria-label="Meus alertas">
         <h2 className="section-title" style={{ marginTop: 0 }}>Meus alertas</h2>
         <p style={descStyle}>
-          Avisos informativos sobre preço, variação, dividendos e score dos seus ativos.
-          Dados podem ter atraso; alerta não é recomendação de compra ou venda.
+          Preço, variação, dividendos e score.
         </p>
         <AlertForm onCreated={load} />
         <div style={{ marginTop: '1rem' }}>
           {alerts.length === 0 ? (
             <EmptyState
               title="Nenhum alerta ainda"
-              description="Crie o primeiro alerta acima ou direto na ficha de um ativo."
+              description="Crie acima ou na ficha de um ativo."
             />
           ) : (
             alerts.map((alert) => (
@@ -222,7 +221,7 @@ export default function AlertsBot() {
                 </button>
                 {alert.threshold != null && (
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => editThreshold(alert)}>
-                    Editar valor
+                    Editar
                   </button>
                 )}
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => deleteAlert(alert)}>
@@ -238,22 +237,19 @@ export default function AlertsBot() {
         <h2 className="section-title" style={{ marginTop: 0 }}>Bot no Telegram</h2>
         {bot && bot.telegramConfigured === false ? (
           <p style={descStyle} role="status">
-            O bot está em modo degradado: o Telegram ainda não foi configurado neste
-            servidor, então o vínculo e os envios estão indisponíveis por enquanto. Seus
-            alertas continuam salvos e o histórico abaixo segue acessível.
+            Telegram não configurado neste servidor: vínculo e envios indisponíveis. Seus alertas e o histórico seguem salvos.
           </p>
         ) : bot?.linked ? (
           <>
             <p style={descStyle}>
-              Telegram vinculado{bot.botUsername ? ` ao bot @${bot.botUsername}` : ''}. Escolha
-              o que receber e em que horário.
+              Telegram vinculado{bot.botUsername ? ` (@${bot.botUsername})` : ''}. Escolha o que receber.
             </p>
             {prefs && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
                 {[
-                  ['alerts', 'Alertas dos meus ativos'],
+                  ['alerts', 'Alertas'],
                   ['dailySummary', 'Resumo do dia'],
-                  ['dividends', 'Dividendos da minha carteira'],
+                  ['dividends', 'Dividendos da carteira'],
                 ].map(([key, label]) => (
                   <label key={key} style={{ display: 'flex', gap: '0.55rem', alignItems: 'center', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
                     <input
@@ -298,7 +294,7 @@ export default function AlertsBot() {
                 </div>
                 <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={optOut}>
-                    Parar de receber mensagens (opt-out)
+                    Parar mensagens (opt-out)
                   </button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={unlink} disabled={busy}>
                     Desvincular Telegram
@@ -310,13 +306,12 @@ export default function AlertsBot() {
         ) : (
           <>
             <p style={descStyle}>
-              Vincule seu Telegram para receber alertas, dividendos da carteira e o resumo do
-              dia{bot?.botUsername ? ` pelo bot @${bot.botUsername}` : ''}.
+              Receba alertas, dividendos e o resumo do dia{bot?.botUsername ? ` pelo @${bot.botUsername}` : ''}.
             </p>
             {linkCode ? (
               <div role="status" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                 <p style={{ margin: '0 0 0.4rem' }}>
-                  Seu código de vínculo: <strong className="mono" style={{ fontSize: '1.1rem' }}>{linkCode.code}</strong>
+                  Código: <strong className="mono" style={{ fontSize: '1.1rem' }}>{linkCode.code}</strong>
                   {linkCode.expiresAt && <> (válido até {fmtDateTime(linkCode.expiresAt)})</>}
                 </p>
                 <p style={{ margin: 0 }}>
@@ -324,16 +319,16 @@ export default function AlertsBot() {
                     `Abra o Telegram, fale com ${bot?.botUsername ? `@${bot.botUsername}` : 'o bot'} e envie o código acima.`}
                 </p>
                 <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: '0.6rem' }} onClick={load}>
-                  Já vinculei — verificar status
+                  Já vinculei
                 </button>
               </div>
             ) : (
               <button type="button" className="btn btn-primary btn-sm" onClick={generateCode} disabled={busy || !bot}>
-                {busy ? 'Gerando código...' : 'Gerar código de vínculo'}
+                {busy ? 'Gerando código...' : 'Gerar código'}
               </button>
             )}
             {!bot && (
-              <p style={descStyle}>Não foi possível consultar o status do bot agora.</p>
+              <p style={descStyle}>Não foi possível consultar o bot agora.</p>
             )}
           </>
         )}
@@ -344,7 +339,7 @@ export default function AlertsBot() {
         {events.length === 0 ? (
           <EmptyState
             title="Nenhum disparo ainda"
-            description="Quando um alerta for acionado, ele aparece aqui (e no Telegram, se vinculado)."
+            description="Disparos aparecem aqui e no Telegram, se vinculado."
           />
         ) : (
           events.slice(0, 30).map((ev, i) => (

@@ -35,9 +35,8 @@ export default function DividendAgenda({ embedded = false }) {
   return (
     <div>
       <PageHeader embedded={embedded}
-        eyebrow="Proventos da B3"
-        title="Agenda de Dividendos & JCP"
-        subtitle="Pagamentos recentes e programados de ações e fundos imobiliários sincronizados da B3."
+        title="Dividendos"
+        subtitle="Pagamentos recentes e programados (B3)."
         actions={(
           <div className="segmented-tabs" role="group" aria-label="Filtrar classe de ativo">
             {[
@@ -59,7 +58,7 @@ export default function DividendAgenda({ embedded = false }) {
       />
 
       <ErrorBanner
-        message={error ? `Não foi possível carregar a agenda de dividendos: ${error}` : null}
+        message={error ? `Não foi possível carregar a agenda: ${error}` : null}
         onRetry={loadAgenda}
       />
 
@@ -72,7 +71,7 @@ export default function DividendAgenda({ embedded = false }) {
           <EmptyState
             icon={<CalendarIcon size={20} />}
             title="Nenhum provento sincronizado"
-            description="Nenhum pagamento de provento encontrado para este filtro no momento. Abra a aba Dividendos de qualquer ativo para consultar o histórico individual."
+            description="Nenhum pagamento com esse filtro. O histórico fica na ficha de cada ativo."
           />
         ) : (
           <>
@@ -107,7 +106,7 @@ export default function DividendAgenda({ embedded = false }) {
                 </div>
                 {ev.yieldOnPay != null && (
                   <div className="mobile-asset-footer" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                    <span>Yield no evento</span>
+                    <span>Yield</span>
                     <strong className="num" style={{ color: 'var(--text-primary)' }}>{fmtNum(ev.yieldOnPay, 2, '%')}</strong>
                   </div>
                 )}
@@ -120,9 +119,9 @@ export default function DividendAgenda({ embedded = false }) {
                 <tr>
                   <th className="sticky-col">Ativo</th>
                   <th>Tipo</th>
-                  <th>Data Pagamento</th>
-                  <th style={{ textAlign: 'right' }}>Valor / Cota</th>
-                  <th style={{ textAlign: 'right' }}>Yield no Evento</th>
+                  <th>Pagamento</th>
+                  <th style={{ textAlign: 'right' }}>Valor</th>
+                  <th style={{ textAlign: 'right' }}>Yield</th>
                 </tr>
               </thead>
               <tbody>

@@ -112,7 +112,7 @@ def evaluate_fii(row: dict[str, Any], selic: float | None = None) -> dict[str, A
 
     total = round(min(100.0, pvp_score + dy_score + liq_score), 1)
     if total >= 76 and not deterioration:
-        classification = "Oportunidade Forte"
+        classification = "Fundamentos Fortes"
     elif total >= 60 and not deterioration:
         classification = "Fundamentos Sólidos"
     elif total >= 42:
@@ -346,7 +346,7 @@ def evaluate_company(row: dict[str, Any], sector_medians: dict[str, float | None
     total_score = round(min(100.0, val_score + prof_score + div_score + debt_score + growth_score), 1)
 
     if total_score >= 76 and not deterioration:
-        classification = "Oportunidade Forte"
+        classification = "Fundamentos Fortes"
     elif total_score >= 62 and len(deterioration) <= 1:
         classification = "Fundamentos Sólidos"
     elif total_score >= 45:

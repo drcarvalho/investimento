@@ -108,12 +108,11 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
     <div className="card" style={{ padding: '1.2rem 1.4rem', marginBottom: '1.2rem', borderTop: '3px solid var(--brand)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.8rem', marginBottom: '0.9rem' }}>
         <div>
-          <span className="page-eyebrow">Simulador Educativo de Carteira</span>
           <h2 style={{ margin: '0.15rem 0 0.2rem', fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-            Simulador de Aporte (ex.: R$ 10.000)
+            Simulador de aporte
           </h2>
           <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            Combina Renda Fixa (Selic/CDI) com as ações mais bem ranqueadas pelo motor quantitativo.
+            Renda fixa (Selic/CDI) + ações do topo do ranking. Simulação educacional.
           </p>
         </div>
       </div>
@@ -164,7 +163,7 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
           />
         </div>
         <label htmlFor="proj-selic" style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-          Taxa Renda Fixa (% a.a.)
+          Renda fixa (% a.a.)
           <input
             id="proj-selic"
             type="number"
@@ -198,9 +197,9 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
       {/* Scenario summary cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginBottom: '0.9rem' }}>
         {[
-          { key: 'bear', title: 'Pessimista (Bear)', color: 'var(--negative)' },
-          { key: 'base', title: 'Base (Neutro)', color: 'var(--brand-text)' },
-          { key: 'bull', title: 'Otimista (Bull)', color: 'var(--positive)' },
+          { key: 'bear', title: 'Pessimista', color: 'var(--negative)' },
+          { key: 'base', title: 'Base', color: 'var(--brand-text)' },
+          { key: 'bull', title: 'Otimista', color: 'var(--positive)' },
         ].map(({ key, title, color }) => {
           const item = sim.scenarios[key];
           return (
@@ -219,7 +218,7 @@ function PortfolioAllocationSimulator({ assets, initialSelic = 12 }) {
 
       {/* Allocation pills */}
       <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
-        <strong>Divisão aplicada:</strong>
+        <strong>Divisão:</strong>
         {sim.rfWeightPct > 0 && (
           <span className="pill pill-neutral num">
             Renda Fixa ({sim.rfWeightPct}%): {fmtBrl(sim.rfPrincipal)}
@@ -254,7 +253,7 @@ function Projecoes({ embedded = false }) {
       if (projRes.status === 'fulfilled') {
         setData(projRes.value);
       } else {
-        setError(projRes.reason?.message || 'Erro ao carregar projeções');
+        setError(projRes.reason?.message || 'Erro ao carregar cenários');
       }
       if (macroRes.status === 'fulfilled') {
         const selicItem = (macroRes.value?.indicators || []).find((i) => i.key === 'selic');
@@ -271,18 +270,15 @@ function Projecoes({ embedded = false }) {
   return (
     <div>
       <PageHeader embedded={embedded}
-        eyebrow="Modelos Fundamentalistas · 3M / 6M / 1A"
-        title="Projeções de Preço"
-        subtitle="Cenários otimista, base e pessimista estimados a partir de Graham, Bazin, crescimento orgânico (ROE) e risco de alavancagem."
+        title="Cenários"
+        subtitle="Pessimista, base e otimista (Graham, Bazin, ROE e dívida)."
       />
 
       {/* Disclaimer */}
       <div className="card disclaimer-banner disclaimer-banner-danger" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
         <span className="icon-badge icon-badge-neg" aria-hidden="true"><AlertTriangleIcon size={14} /></span>
         <div>
-          <strong>Importante:</strong> Estas projeções são <strong>estimativas educativas</strong> baseadas exclusivamente em indicadores fundamentalistas públicos.
-          O mercado real é influenciado por fatores macroeconômicos, políticos e comportamentais que nenhum modelo captura completamente.
-          <strong> Nunca tome decisões de investimento baseado apenas em projeções quantitativas.</strong>
+          <strong>Estimativas educativas</strong>, sem garantia: o mercado real tem fatores que nenhum modelo captura. Não decida só por cenários.
         </div>
       </div>
 
@@ -293,12 +289,12 @@ function Projecoes({ embedded = false }) {
           style={{ fontSize: '0.82rem', padding: '0.3rem 0.6rem', marginBottom: showMethodology ? '0.7rem' : 0 }}
           onClick={() => setShowMethodology(!showMethodology)}
         >
-          <BookOpenIcon size={14} /> {showMethodology ? 'Ocultar metodologia' : 'Como são calculadas as projeções? (clique para aprender)'}
+          <BookOpenIcon size={14} /> {showMethodology ? 'Ocultar metodologia' : 'Como é calculado?'}
         </button>
 
         {showMethodology && (
           <div style={{ padding: '0.8rem 1rem', background: 'var(--bg-surface-subtle)', borderRadius: 8, borderLeft: '3px solid var(--brand)' }}>
-            <h3 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem', color: 'var(--text-primary)' }}>Metodologia das Projeções</h3>
+            <h3 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem', color: 'var(--text-primary)' }}>Metodologia</h3>
             <ol style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
               {(data?.methodologyOverview || []).map((m, i) => (
                 <li key={i}>{m}</li>
@@ -315,7 +311,7 @@ function Projecoes({ embedded = false }) {
         )}
       </div>
 
-      <ErrorBanner message={error ? `Não foi possível carregar as projeções: ${error}` : null} />
+      <ErrorBanner message={error ? `Não foi possível carregar: ${error}` : null} />
 
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
@@ -323,7 +319,7 @@ function Projecoes({ embedded = false }) {
         </div>
       ) : assets.length === 0 ? (
         <div className="card" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-          Nenhum ativo disponível para projeção no momento.
+          Nenhum cenário agora.
         </div>
       ) : (
         <>
@@ -354,7 +350,7 @@ function Projecoes({ embedded = false }) {
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Preço Atual</div>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Preço</div>
                     <div className="num" style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)' }}>
                       R$ {fmt(proj.currentPrice)}
                     </div>
@@ -378,24 +374,23 @@ function Projecoes({ embedded = false }) {
                   )}
                   {proj.fairValue.bazin && (
                     <div className="card" style={{ padding: '0.6rem 0.85rem', flex: '1 1 180px', background: 'var(--bg-surface-subtle)' }}>
-                      <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Bazin (Teto)</div>
+                      <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Bazin</div>
                       <div className="num" style={{ fontSize: '1.1rem', fontWeight: 800, color: proj.fairValue.bazin > proj.currentPrice ? 'var(--positive)' : 'var(--negative)' }}>
                         R$ {fmt(proj.fairValue.bazin)}
                       </div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-subtle)' }}>
                         {proj.fairValue.bazin > proj.currentPrice
-                          ? `Preço abaixo do teto de renda`
+                          ? `Abaixo do teto (DY 6%)`
                           : `Acima do teto para DY 6%`}
                       </div>
                     </div>
                   )}
                   <div className="card" style={{ padding: '0.6rem 0.85rem', flex: '1 1 180px', background: 'var(--bg-surface-subtle)' }}>
-                    <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Potencial Justo</div>
+                    <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Média Graham/Bazin</div>
                     <div className="num" style={{ fontSize: '1.1rem', fontWeight: 800, color: pctColor(proj.fairValue.avgUpside) }}>
                       {proj.fairValue.avgUpside >= 0 ? '+' : ''}{fmt(proj.fairValue.avgUpside, 1)}%
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-subtle)' }}>Média Graham + Bazin</div>
-                  </div>
+                                      </div>
                 </div>
 
                 {/* Scenario bars for each horizon */}
@@ -432,12 +427,12 @@ function Projecoes({ embedded = false }) {
                   style={{ fontSize: '0.76rem', padding: '0.25rem 0.55rem' }}
                   onClick={() => setExpanded(expanded === item.symbol ? null : item.symbol)}
                 >
-                  <InfoIcon size={12} /> {expanded === item.symbol ? 'Fechar cálculos' : 'Ver cálculos utilizados'}
+                  <InfoIcon size={12} /> {expanded === item.symbol ? 'Fechar cálculos' : 'Ver cálculos'}
                 </button>
 
                 {expanded === item.symbol && (
                   <div style={{ marginTop: '0.5rem', padding: '0.7rem 0.9rem', background: 'var(--bg-surface-subtle)', borderRadius: 8, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    <strong style={{ color: 'var(--text-primary)' }}>Critérios aplicados a {item.symbol}:</strong>
+                    <strong style={{ color: 'var(--text-primary)' }}>Critérios ({item.symbol}):</strong>
                     <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                       {(proj.methodology || []).map((m, i) => <li key={i}>{m}</li>)}
                     </ul>
@@ -447,7 +442,7 @@ function Projecoes({ embedded = false }) {
                 {/* Actions */}
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.6rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.6rem' }}>
                   <button className="btn btn-primary" style={{ padding: '0.3rem 0.7rem', fontSize: '0.76rem' }} onClick={() => navigate(`/acoes/${item.symbol}`)}>
-                    <BarChartIcon size={13} /> Análise completa
+                    <BarChartIcon size={13} /> Abrir ficha
                   </button>
                   <button className="btn btn-ghost" style={{ padding: '0.3rem 0.7rem', fontSize: '0.76rem' }} onClick={() => navigate(`/comparar?tickers=${item.symbol}`)}>
                     Comparar
@@ -464,13 +459,13 @@ function Projecoes({ embedded = false }) {
       {!loading && assets.length > 0 && (
         <div className="card" style={{ padding: '1.05rem 1.25rem', marginTop: '1.2rem', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
           <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-primary)' }}>
-            <BookOpenIcon size={15} /> Como interpretar as projeções:
+            <BookOpenIcon size={15} /> Como ler:
           </strong>
           <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem' }}>
-            <li><span style={{ color: 'var(--positive)' }}>Cenário otimista</span>: supõe que o preço converge ao valor justo (Graham/Bazin), com crescimento forte e dividendos reinvestidos.</li>
-            <li><span style={{ color: 'var(--brand-text)' }}>Cenário base</span>: convergência parcial ao valor justo, apenas crescimento orgânico e dividendos normais.</li>
-            <li><span style={{ color: 'var(--negative)' }}>Cenário pessimista</span>: sem recuperação de valor, com impacto de risco de endividamento e ambiente macroeconômico adverso.</li>
-            <li>As projeções <strong>não</strong> consideram eventos extraordinários (M&A, regulação, crises globais, mudanças na Selic).</li>
+            <li><span style={{ color: 'var(--positive)' }}>Otimista</span>: preço converge ao valor justo, com crescimento e dividendos reinvestidos.</li>
+            <li><span style={{ color: 'var(--brand-text)' }}>Base</span>: convergência parcial, crescimento orgânico e dividendos normais.</li>
+            <li><span style={{ color: 'var(--negative)' }}>Pessimista</span>: sem recuperação, com risco de dívida e macro adversa.</li>
+            <li>Não considera eventos extraordinários (M&A, regulação, crises, Selic).</li>
           </ul>
         </div>
       )}

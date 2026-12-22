@@ -55,10 +55,10 @@ function DividendsPanel({ symbol }) {
     return (
       <div className="card" style={{ padding: '2.25rem 1.5rem', textAlign: 'center' }}>
         <h3 style={{ margin: '0 0 0.45rem 0', fontSize: '1rem', color: 'var(--text-primary)' }}>
-          Histórico de proventos ainda não disponível para {symbol}
+          Sem proventos registrados para {symbol}
         </h3>
         <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-muted)', maxWidth: 520, marginInline: 'auto', lineHeight: 1.55 }}>
-          Exibimos apenas pagamentos oficiais confirmados, sem estimativas artificiais. Atualmente, os proventos detalhados estão ativos no plano gratuito para <strong>PETR4, VALE3, ITUB4 e MGLU3</strong>.
+          Só pagamentos oficiais, sem estimativas. Detalhado hoje para <strong>PETR4, VALE3, ITUB4 e MGLU3</strong>.
         </p>
       </div>
     );
@@ -91,10 +91,10 @@ function DividendsPanel({ symbol }) {
           <div>
             <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-primary)' }}>
               <span style={{ color: 'var(--positive)', display: 'flex' }}><BarChartIcon size={18} /></span>
-              Proventos Pagos por Ano ({symbol})
+              Proventos por ano
             </h3>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>
-              Soma anual por ação baseada em pagamentos oficiais registrados.
+              Soma por ação, de pagamentos oficiais.
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -110,7 +110,7 @@ function DividendsPanel({ symbol }) {
             )}
             {data.total12m != null && (
               <span className="pill pill-pos num" style={{ fontSize: '0.8rem', padding: '0.28rem 0.7rem' }}>
-                Últimos 12m: R$ {fmtNum(data.total12m)} / ação
+                12m: R$ {fmtNum(data.total12m)} / ação
               </span>
             )}
           </div>
@@ -237,9 +237,9 @@ function DividendsPanel({ symbol }) {
           <table className="data-table compact">
             <thead>
               <tr>
-                <th>Data de Pagamento</th>
+                <th>Pagamento</th>
                 <th>Tipo</th>
-                <th style={{ textAlign: 'right' }}>Valor por Ação</th>
+                <th style={{ textAlign: 'right' }}>Valor/ação</th>
                 <th>Fonte</th>
               </tr>
             </thead>

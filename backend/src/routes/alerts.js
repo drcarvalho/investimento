@@ -1,12 +1,9 @@
 const express = require('express');
 const router = express.Router();
+const { resolveUserId } = require('../utils/user');
 const db = require('../models/db');
 const alertsService = require('../services/alerts');
 const billing = require('../services/billing');
-
-function resolveUserId(req) {
-  return req.user?.id ? String(req.user.id) : 'default';
-}
 
 // GET /api/alerts — Alertas do usuário
 router.get('/', async (req, res) => {
@@ -117,6 +114,14 @@ router.patch('/:id', async (req, res) => {
       const validation = alertsService.validateThreshold(existing.type, req.body.threshold);
       if (validation.error) return res.status(400).json({ error: validation.error });
       threshold = validation.threshold;
+    }
+
+    // Reativar consome o limite de alertas ativos do plano (como criar).
+    if (active && !Number(existing.active)) {
+      const check = await billing.checkLimit(userId, 'alerts');
+      if (!check.allowed) {
+        return res.status(402).json(billing.planLimitBody(check, 'alertas'));
+      }
     }
 
     await db.runAsync('UPDATE user_alerts SET active = ?, threshold = ? WHERE id = ? AND user_id = ?', [
